@@ -1,11 +1,10 @@
 name: CI
 
-# Every pull request into main runs the tests on Linux.
+# Every pull request runs the tests on Linux, including stacked pull requests
+# into other branches.
 on:
   workflow_dispatch:
   pull_request:
-    branches:
-      - main
 
 # A new push to a pull request cancels its previous run.
 concurrency:
