@@ -1,0 +1,9 @@
+# args: --dump
+# exit: 0
+Is it clean? Yes! Stop. And no full stop at the end
+--- expected ---
+paragraph 1
+  sentence 1:1 Is|it|clean|?
+  sentence 1:14 Yes|!
+  sentence 1:19 Stop|.
+  sentence 1:25 And|no|full|stop|at|the|end

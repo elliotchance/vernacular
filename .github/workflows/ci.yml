@@ -1,0 +1,47 @@
+name: CI
+
+# Every pull request into main runs the tests on Linux and macOS.
+on:
+  workflow_dispatch:
+  pull_request:
+    branches:
+      - main
+
+# A new push to a pull request cancels its previous run.
+concurrency:
+  group: ci-${{ github.event.pull_request.number || github.run_id }}
+  cancel-in-progress: true
+
+jobs:
+  # vernacular is built from V master, like users get from "v up".
+  test:
+    name: ${{ matrix.name }}
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - name: Linux
+            runner: ubuntu-latest
+          - name: macOS
+            runner: macos-latest
+    runs-on: ${{ matrix.runner }}
+    timeout-minutes: 30
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v7
+
+      - name: Set up V
+        run: .github/workflows/setup-v.sh
+
+      - name: Show version
+        run: v version
+
+      - name: Check formatting
+        if: runner.os == 'Linux'
+        run: v fmt -verify .
+
+      - name: Build
+        run: v .
+
+      - name: Test
+        run: ./vernacular test

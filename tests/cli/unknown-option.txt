@@ -1,0 +1,5 @@
+# exit: 2
+# args: --nope
+Clean the filter.
+--- expected ---
+vernacular: unknown option "--nope"

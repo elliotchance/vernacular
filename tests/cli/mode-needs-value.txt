@@ -1,0 +1,5 @@
+# exit: 2
+# args: --mode
+Clean the filter.
+--- expected ---
+vernacular: --mode needs a value

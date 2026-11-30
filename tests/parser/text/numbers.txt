@@ -1,0 +1,7 @@
+# args: --dump
+# exit: 0
+Set the gap to 1.5. Then set it to 2,000 mm.
+--- expected ---
+paragraph 1
+  sentence 1:1 Set|the|gap|to|1.5|.
+  sentence 1:21 Then|set|it|to|2|,|000|mm|.
