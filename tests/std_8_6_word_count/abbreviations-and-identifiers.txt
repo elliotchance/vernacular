@@ -1,0 +1,6 @@
+# args: --dump
+# exit: 0
+Obey the NASA rules and examine the No. 1 bearing near breaker 36L7.
+--- expected ---
+paragraph 1
+  sentence 1:1 [12 words] Obey|the|NASA|rules|and|examine|the|No.|1|bearing|near|breaker|36L7|.

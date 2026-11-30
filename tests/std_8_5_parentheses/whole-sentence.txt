@@ -1,0 +1,7 @@
+# args: --dump
+# exit: 0
+Remove the cover. (Refer to the figure for the location.)
+--- expected ---
+paragraph 1
+  sentence 1:1 [3 words] Remove|the|cover|.
+  sentence 1:19 [7 words] (|Refer|to|the|figure|for|the|location|.|)

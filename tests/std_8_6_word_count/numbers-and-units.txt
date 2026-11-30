@@ -1,0 +1,10 @@
+# args: --dump
+# exit: 0
+The unit weighs 20 kg and the cable is 1,500 mm long.
+Set the temperature to 10 °C or 10 degrees Celsius at 9 a.m. each day.
+Do steps 3 thru 6 at 15% power.
+--- expected ---
+paragraph 1
+  sentence 1:1 [10 words] The|unit|weighs|20|kg|and|the|cable|is|1,500|mm|long|.
+  sentence 2:1 [11 words] Set|the|temperature|to|10|°|C|or|10|degrees|Celsius|at|9|a.m.|each|day|.
+  sentence 3:1 [8 words] Do|steps|3|thru|6|at|15|%|power|.

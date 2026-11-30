@@ -1,0 +1,6 @@
+Before you start the engine on the ground for the first time after the overhaul, make sure that you have:
+- A fire extinguisher that is ready to use near the engine
+- A second person who can see the engine exhaust and the area behind the aircraft at all times during the test
+--- expected ---
+<stdin>:3:3: STE 5.1: procedural sentence has 21 words (max 20)
+1 problem

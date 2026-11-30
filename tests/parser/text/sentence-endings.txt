@@ -3,7 +3,7 @@
 Is it clean? Yes! Stop. And no full stop at the end
 --- expected ---
 paragraph 1
-  sentence 1:1 Is|it|clean|?
-  sentence 1:14 Yes|!
-  sentence 1:19 Stop|.
-  sentence 1:25 And|no|full|stop|at|the|end
+  sentence 1:1 [3 words] Is|it|clean|?
+  sentence 1:14 [1 word] Yes|!
+  sentence 1:19 [1 word] Stop|.
+  sentence 1:25 [7 words] And|no|full|stop|at|the|end

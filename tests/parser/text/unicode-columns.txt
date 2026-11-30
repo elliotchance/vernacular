@@ -3,5 +3,5 @@
 Clean the café filter. Then stop.
 --- expected ---
 paragraph 1
-  sentence 1:1 Clean|the|café|filter|.
-  sentence 1:24 Then|stop|.
+  sentence 1:1 [4 words] Clean|the|café|filter|.
+  sentence 1:24 [2 words] Then|stop|.

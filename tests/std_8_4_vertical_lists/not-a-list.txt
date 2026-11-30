@@ -1,0 +1,7 @@
+# args: --dump
+# exit: 0
+The range is -5 to 5. A-frame stands are used.
+--- expected ---
+paragraph 1
+  sentence 1:1 [6 words] The|range|is|-|5|to|5|.
+  sentence 1:23 [4 words] A-frame|stands|are|used|.

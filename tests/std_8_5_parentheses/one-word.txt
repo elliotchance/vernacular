@@ -1,0 +1,10 @@
+# args: --dump
+# exit: 0
+Make sure that the pump is off (the green light is on).
+Remove the clamp (4).
+--- expected ---
+paragraph 1
+  sentence 1:1 [8 words] Make|sure|that|the|pump|is|off|(|the|green|light|is|on|)|.
+    parentheses 1:33 [5 words] the|green|light|is|on
+  sentence 2:1 [4 words] Remove|the|clamp|(|4|)|.
+    parentheses 2:19 [1 word] 4

@@ -23,19 +23,41 @@ pub fn (t Token) is_word() bool {
 	return false
 }
 
+// Sentence is a sentence, or an item of a vertical list. A sentence that
+// introduces a vertical list (usually ending with ":") has the list's items.
+// A list without one has no tokens, only items.
 pub struct Sentence {
 pub:
 	tokens []Token
+	items  []Sentence
 }
 
-// words is the sentence's tokens without its punctuation.
-pub fn (s Sentence) words() []Token {
-	return s.tokens.filter(it.is_word())
+// first is the first token of the sentence, or of its first item.
+pub fn (s Sentence) first() ?Token {
+	if s.tokens.len > 0 {
+		return s.tokens[0]
+	}
+	for item in s.items {
+		if t := item.first() {
+			return t
+		}
+	}
+	return none
 }
 
 pub struct Paragraph {
 pub:
 	sentences []Sentence
+}
+
+// first is the first token of the paragraph.
+pub fn (p Paragraph) first() ?Token {
+	for sentence in p.sentences {
+		if t := sentence.first() {
+			return t
+		}
+	}
+	return none
 }
 
 pub struct Document {
@@ -44,17 +66,36 @@ pub:
 }
 
 // dump shows how the document was split, for "vernacular --dump". Each
-// sentence starts with the position of its first token, and its tokens are
-// separated by "|".
+// sentence, list item and text in parentheses starts with its position and
+// its word count, then its tokens separated by "|".
 pub fn (d Document) dump() string {
 	mut lines := []string{}
 	for i, paragraph in d.paragraphs {
 		lines << 'paragraph ${i + 1}'
 		for sentence in paragraph.sentences {
-			first := sentence.tokens[0]
-			texts := sentence.tokens.map(it.text)
-			lines << '  sentence ${first.line}:${first.col} ${texts.join('|')}'
+			dump_sentence(mut lines, sentence, 'sentence', '  ')
 		}
 	}
 	return lines.map(it + '\n').join('')
+}
+
+fn dump_sentence(mut lines []string, s Sentence, kind string, indent string) {
+	if s.tokens.len == 0 {
+		lines << '${indent}list'
+	} else {
+		first := s.tokens[0]
+		texts := s.tokens.map(it.text)
+		lines << '${indent}${kind} ${first.line}:${first.col} [${plural(s.word_count(),
+			'word')}] ${texts.join('|')}'
+	}
+	for group in s.parentheses() {
+		dump_sentence(mut lines, group, 'parentheses', indent + '  ')
+	}
+	for item in s.items {
+		dump_sentence(mut lines, item, 'item', indent + '  ')
+	}
+}
+
+fn plural(n int, word string) string {
+	return if n == 1 { '1 ${word}' } else { '${n} ${word}s' }
 }

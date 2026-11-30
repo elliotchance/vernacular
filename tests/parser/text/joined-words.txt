@@ -3,4 +3,4 @@
 Don't use the well-known method; it’s slow!
 --- expected ---
 paragraph 1
-  sentence 1:1 Don't|use|the|well-known|method|;|it’s|slow|!
+  sentence 1:1 [7 words] Don't|use|the|well-known|method|;|it’s|slow|!

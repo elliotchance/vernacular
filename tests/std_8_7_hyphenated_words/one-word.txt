@@ -1,0 +1,6 @@
+# args: --dump
+# exit: 0
+Use the trial-and-error method on the main-gear-door winch with twenty-one turns.
+--- expected ---
+paragraph 1
+  sentence 1:1 [11 words] Use|the|trial-and-error|method|on|the|main-gear-door|winch|with|twenty-one|turns|.

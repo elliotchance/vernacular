@@ -7,7 +7,7 @@ Then remove the cover.
 Install the new filter
 --- expected ---
 paragraph 1
-  sentence 1:1 Clean|the|filter|.
-  sentence 2:1 Then|remove|the|cover|.
+  sentence 1:1 [3 words] Clean|the|filter|.
+  sentence 2:1 [4 words] Then|remove|the|cover|.
 paragraph 2
-  sentence 5:1 Install|the|new|filter
+  sentence 5:1 [4 words] Install|the|new|filter
