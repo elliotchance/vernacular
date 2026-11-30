@@ -1,5 +1,6 @@
-// Package rules has the checks. Each rule is in its own file, and its id is
-// also the name of its directory in tests/.
+// Package rules has the checks. Each rule is an STE rule, with its number as
+// its id (such as "5.1"). Like vsql, its file and its directory in tests/ are
+// named after it: "std_5_1_sentence_length".
 module rules
 
 import document
@@ -32,7 +33,7 @@ pub interface Rule {
 
 // all is every rule, in the order they're run.
 pub fn all() []Rule {
-	return [Rule(SentenceLength{})]
+	return [Rule(ProcedureSentenceLength{}), DescriptionSentenceLength{}]
 }
 
 // check runs every rule and sorts the problems by where they are.

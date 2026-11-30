@@ -1,3 +1,0 @@
-# args: --mode description
-The pump moves the fuel from the tank to the engine through two filters and a valve that controls the pressure.
---- expected ---

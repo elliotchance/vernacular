@@ -70,9 +70,11 @@ fn run_tests(args []string, mut out strings.Builder) int {
 	}
 
 	if check_coverage {
+		dirs := os.ls(tests_dir) or { []string{} }
 		for rule in rules.all() {
-			if !os.is_dir(os.join_path(tests_dir, rule.id())) {
-				out.write_string('FAIL rule "${rule.id()}" has no tests in ${tests_dir}/${rule.id()}/\n')
+			prefix := 'std_${rule.id().replace('.', '_')}_'
+			if !dirs.any(it.starts_with(prefix) && os.is_dir(os.join_path(tests_dir, it))) {
+				out.write_string('FAIL rule ${rule.id()} has no tests in ${tests_dir}/${prefix}*/\n')
 				failed++
 			}
 		}

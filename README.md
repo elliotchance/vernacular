@@ -18,7 +18,7 @@ printed on its own line:
 
 ```
 $ vernacular install.txt
-install.txt:14:1: sentence-too-long: procedural sentence has 23 words (max 20)
+install.txt:14:1: STE 5.1: procedural sentence has 23 words (max 20)
 1 problem
 ```
 
@@ -36,9 +36,14 @@ It isn't included in this repository, since ASD keeps the copyright.
 
 ## Rules
 
+Each rule is named after its number in the standard.
+
 | Rule | Checks |
 |---|---|
-| `sentence-too-long` | At most 20 words in a procedural sentence and 25 in a descriptive one. Numbers count as words, punctuation doesn't. |
+| 5.1 | At most 20 words in a sentence of a procedure (the default `--mode`). |
+| 6.3 | At most 25 words in a sentence of a description (`--mode description`). |
+
+Numbers count as words, and punctuation doesn't.
 
 ## Development
 
@@ -62,7 +67,10 @@ The pump moves the fuel from the tank to the engine through two filters.
 - `# args:` lines at the top are passed to vernacular.
 - A `# exit:` line at the top gives the exit status. Without one, it must be `0`
   when the expected output is empty, and not `0` otherwise.
-- Every rule must have a directory in `tests/` named after it.
+- Like [vsql](https://github.com/elliotchance/vsql), files and test
+  directories for a rule of the standard start with `std_` and its number, such
+  as `rules/std_5_1_sentence_length.v` and `tests/std_5_1_sentence_length/`.
+  Every rule must have a test directory.
 - `--dump` (used by `tests/parser/`) prints how the input was split into
   paragraphs, sentences and tokens.
 

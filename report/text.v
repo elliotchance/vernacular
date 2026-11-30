@@ -10,7 +10,7 @@ pub:
 	problems []rules.Problem
 }
 
-// text is one "path:line:col: rule: message" line per problem, then the
+// text is one "path:line:col: STE rule: message" line per problem, then the
 // number of problems. It's empty when there are none.
 pub fn text(files []File) string {
 	mut lines := []string{}
@@ -18,7 +18,7 @@ pub fn text(files []File) string {
 	mut with_problems := 0
 	for file in files {
 		for p in file.problems {
-			lines << '${file.path}:${p.line}:${p.col}: ${p.rule}: ${p.message}'
+			lines << '${file.path}:${p.line}:${p.col}: STE ${p.rule}: ${p.message}'
 		}
 		total += file.problems.len
 		if file.problems.len > 0 {
