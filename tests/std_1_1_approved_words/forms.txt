@@ -1,0 +1,5 @@
+The team utilized the tool and modifies the panel.
+--- expected ---
+<stdin>:1:10: STE 1.1: "utilized" is not approved (use "used")
+<stdin>:1:32: STE 1.1: "modifies" is not approved (use "changes")
+2 problems

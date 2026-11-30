@@ -1,0 +1,2 @@
+The label says “Stop; wait”.
+--- expected ---

@@ -1,0 +1,85 @@
+# Words that are not approved in Simplified Technical English, and approved
+# alternatives for them. This list is vernacular's own, not the dictionary of
+# ASD-STE100, which can't be copied. It has common words that have a simpler
+# approved alternative.
+#
+# Each line has the forms of a word (or a phrase), its part of speech, and an
+# alternative for each form, separated by "|":
+#
+#   utilize, utilizes, utilized | v | use, uses, used
+#
+# When there's only one alternative, it's for every form. An alternative can
+# have choices, separated by " or ". Leave out forms that are often a
+# different part of speech (such as "provided", which is also a conjunction).
+#
+# Parts of speech: n (noun), v (verb), adj (adjective), adv (adverb), prep
+# (preposition), conj (conjunction).
+
+# Verbs
+accomplish, accomplishes, accomplished | v | do, does, did or done
+allow, allows, allowed | v | let, lets, let or permitted
+assist, assists, assisted | v | help, helps, helped
+attempt, attempts, attempted | v | try, tries, tried
+commence, commences, commenced | v | start, starts, started
+comprise, comprises, comprised | v | include, includes, included
+demonstrate, demonstrates, demonstrated | v | show, shows, showed or shown
+determine, determines, determined | v | find, finds, found
+eliminate, eliminates, eliminated | v | remove, removes, removed
+employ, employs, employed | v | use, uses, used
+endeavor, endeavors, endeavored | v | try, tries, tried
+ensure, ensures, ensured | v | make sure, makes sure, made sure
+exhibit, exhibits, exhibited | v | show, shows, showed or shown
+facilitate, facilitates, facilitated | v | help, helps, helped
+indicate, indicates, indicated | v | show, shows, showed or shown
+inform, informs, informed | v | tell, tells, told
+initiate, initiates, initiated | v | start, starts, started
+inspect, inspects, inspected | v | examine, examines, examined
+locate, locates | v | find, finds
+maintain, maintains, maintained | v | keep, keeps, kept
+modify, modifies, modified | v | change, changes, changed
+notify, notifies, notified | v | tell, tells, told
+obtain, obtains, obtained | v | get, gets, got
+observe, observes, observed | v | see, sees, saw or seen
+perform, performs, performed | v | do, does, did or done
+possess, possesses, possessed | v | have, has, had
+proceed, proceeds, proceeded | v | continue, continues, continued
+provide, provides | v | give, gives
+retain, retains, retained | v | keep, keeps, kept
+reveal, reveals, revealed | v | show, shows, showed or shown
+terminate, terminates, terminated | v | stop, stops, stopped
+utilize, utilizes, utilized | v | use, uses, used
+verify, verifies, verified | v | make sure, makes sure, made sure
+
+# Nouns
+assistance | n | help
+commencement | n | start
+methodology, methodologies | n | method, methods
+modification, modifications | n | change, changes
+utilization | n | use
+
+# Adjectives
+additional | adj | more
+adequate | adj | sufficient
+appropriate | adj | applicable or correct
+capable | adj | able
+essential | adj | necessary
+numerous | adj | many
+
+# Adverbs
+however | adv | but
+in addition | adv | also
+nevertheless | adv | but
+subsequently | adv | then
+therefore | adv | thus
+
+# Prepositions and conjunctions
+beneath | prep | below
+concerning | prep | about
+due to | prep | because of
+in order to | prep | to
+prior to | prep | before
+regarding | prep | about
+subsequent to | prep | after
+upon | prep | on
+via | prep | through
+whilst | conj | while

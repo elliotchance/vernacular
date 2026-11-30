@@ -1,0 +1,7 @@
+Use the appropriate tool, however do it slowly.
+The crew performed the test.
+--- expected ---
+<stdin>:1:9: STE 1.1: "appropriate" is not approved (use "applicable" or "correct")
+<stdin>:1:27: STE 1.1: "however" is not approved (use "but")
+<stdin>:2:10: STE 1.1: "performed" is not approved (use "did" or "done")
+3 problems

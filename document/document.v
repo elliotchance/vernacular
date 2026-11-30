@@ -83,6 +83,38 @@ fn sentence_tokens(mut tokens []Token, s Sentence) {
 	}
 }
 
+// unquoted_tokens is every token in the document that isn't quoted text,
+// such as a label or text on a screen, which can't be changed. Quoted text is
+// between “ and ”, or between two " in the same sentence.
+pub fn (d Document) unquoted_tokens() []Token {
+	mut tokens := []Token{}
+	for paragraph in d.paragraphs {
+		for sentence in paragraph.sentences {
+			unquoted_sentence_tokens(mut tokens, sentence)
+		}
+	}
+	return tokens
+}
+
+fn unquoted_sentence_tokens(mut tokens []Token, s Sentence) {
+	mut i := 0
+	for i < s.tokens.len {
+		text := s.tokens[i].text
+		if text == '“' || text == '"' {
+			close := if text == '“' { '”' } else { '"' }
+			if end := find_token(s.tokens, i + 1, close) {
+				i = end + 1
+				continue
+			}
+		}
+		tokens << s.tokens[i]
+		i++
+	}
+	for item in s.items {
+		unquoted_sentence_tokens(mut tokens, item)
+	}
+}
+
 // dump shows how the document was split, for "vernacular --dump". Each
 // sentence, list item and text in parentheses starts with its position and
 // its word count, then its tokens separated by "|".

@@ -3,7 +3,7 @@ module rules
 import document
 
 // Semicolons is STE rule 8.1: don't use the semicolon. Write two sentences
-// instead.
+// instead. Quoted text isn't checked, since it can't be changed.
 pub struct Semicolons {}
 
 pub fn (r Semicolons) id() string {
@@ -12,7 +12,7 @@ pub fn (r Semicolons) id() string {
 
 pub fn (r Semicolons) check(doc document.Document, opts Options) []Problem {
 	mut problems := []Problem{}
-	for token in doc.tokens() {
+	for token in doc.unquoted_tokens() {
 		if token.text == ';' {
 			problems << Problem{
 				rule:    r.id()

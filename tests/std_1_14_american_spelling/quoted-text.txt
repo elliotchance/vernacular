@@ -1,0 +1,2 @@
+Select “Colour Settings” on the screen.
+--- expected ---

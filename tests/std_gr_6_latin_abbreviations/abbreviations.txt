@@ -1,0 +1,11 @@
+Discard the parts (e.g. washers and nuts) each time.
+Use red, green, etc. on the wires.
+Smith et al. wrote the report, i.e. the manual.
+N.B. Do not touch.
+--- expected ---
+<stdin>:1:20: STE GR-6: "e.g." is a Latin abbreviation (write "for example")
+<stdin>:2:17: STE GR-6: "etc." is a Latin abbreviation (write all the items, or "and other ...")
+<stdin>:3:7: STE GR-6: "et al." is a Latin abbreviation (write "and others")
+<stdin>:3:32: STE GR-6: "i.e." is a Latin abbreviation (write "that is")
+<stdin>:4:1: STE GR-6: "N.B." is a Latin abbreviation (write "note")
+5 problems

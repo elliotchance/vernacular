@@ -4,7 +4,7 @@ import document
 
 // Contractions is STE rule 4.2 (in part): don't use contractions. Write the
 // words in full. The rest of the rule (don't leave out words) needs a person
-// to check it.
+// to check it. Quoted text isn't checked, since it can't be changed.
 pub struct Contractions {}
 
 // Endings of contractions, after the apostrophe. "'s" is also the possessive,
@@ -59,7 +59,7 @@ pub fn (r Contractions) id() string {
 
 pub fn (r Contractions) check(doc document.Document, opts Options) []Problem {
 	mut problems := []Problem{}
-	for token in doc.tokens() {
+	for token in doc.unquoted_tokens() {
 		word := token.text.replace('’', "'")
 		lower := word.to_lower()
 		is_contraction := contraction_endings.any(lower.ends_with(it))
@@ -82,16 +82,4 @@ pub fn (r Contractions) check(doc document.Document, opts Options) []Problem {
 		}
 	}
 	return problems
-}
-
-// match_case gives full the case of word: "Don't" is "Do not", and "DON'T"
-// is "DO NOT".
-fn match_case(full string, word string) string {
-	if word.len > 1 && word.to_upper() == word {
-		return full.to_upper()
-	}
-	if word.len > 0 && word[0].is_capital() {
-		return full.capitalize()
-	}
-	return full
 }

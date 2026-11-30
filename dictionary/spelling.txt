@@ -1,0 +1,74 @@
+# British English spellings and their American English spellings (STE rule
+# 1.14). Each line has the British forms of a word, then "|", then the American
+# forms in the same order.
+#
+# Only list forms that are always British. For example, "analyses" isn't here,
+# since it's also the plural of "analysis".
+
+aluminium | aluminum
+analogue | analog
+analyse, analysed, analysing | analyze, analyzed, analyzing
+armour, armoured | armor, armored
+artefact, artefacts | artifact, artifacts
+authorise, authorises, authorised, authorising, authorisation | authorize, authorizes, authorized, authorizing, authorization
+behaviour, behaviours | behavior, behaviors
+calibre | caliber
+cancelled, cancelling | canceled, canceling
+catalogue, catalogues | catalog, catalogs
+centimetre, centimetres | centimeter, centimeters
+centre, centres, centred, centring | center, centers, centered, centering
+channelled, channelling | channeled, channeling
+colour, colours, coloured, colouring | color, colors, colored, coloring
+customise, customises, customised | customize, customizes, customized
+de-energise, de-energises, de-energised | de-energize, de-energizes, de-energized
+defence | defense
+depressurise, depressurises, depressurised | depressurize, depressurizes, depressurized
+draught, draughts | draft, drafts
+energise, energises, energised | energize, energizes, energized
+equalled, equalling | equaled, equaling
+favour, favours, favoured, favourable | favor, favors, favored, favorable
+fibre, fibres | fiber, fibers
+fuelled, fuelling | fueled, fueling
+fulfil, fulfils | fulfill, fulfills
+grey | gray
+harbour, harbours | harbor, harbors
+honour, honours, honoured | honor, honors, honored
+immobilise, immobilises, immobilised | immobilize, immobilizes, immobilized
+initialise, initialises, initialised | initialize, initializes, initialized
+judgement | judgment
+kilometre, kilometres | kilometer, kilometers
+labelled, labelling | labeled, labeling
+labour, labours, laboured | labor, labors, labored
+levelled, levelling | leveled, leveling
+licence, licences | license, licenses
+litre, litres | liter, liters
+manoeuvre, manoeuvres, manoeuvred | maneuver, maneuvers, maneuvered
+maximise, maximises, maximised | maximize, maximizes, maximized
+metre, metres | meter, meters
+millimetre, millimetres | millimeter, millimeters
+minimise, minimises, minimised | minimize, minimizes, minimized
+modelled, modelling | modeled, modeling
+mould, moulds, moulded | mold, molds, molded
+neighbour, neighbours, neighbouring | neighbor, neighbors, neighboring
+neutralise, neutralises, neutralised | neutralize, neutralizes, neutralized
+odour, odours | odor, odors
+offence | offense
+optimise, optimises, optimised | optimize, optimizes, optimized
+organisation, organisations | organization, organizations
+organise, organises, organised | organize, organizes, organized
+practise, practises, practised | practice, practices, practiced
+pressurise, pressurises, pressurised, pressurisation | pressurize, pressurizes, pressurized, pressurization
+programme, programmes | program, programs
+realise, realises, realised | realize, realizes, realized
+recognise, recognises, recognised | recognize, recognizes, recognized
+signalled, signalling | signaled, signaling
+skilful | skillful
+stabilise, stabilises, stabilised | stabilize, stabilizes, stabilized
+standardise, standardised, standardisation | standardize, standardized, standardization
+sterilise, sterilises, sterilised | sterilize, sterilizes, sterilized
+sulphur | sulfur
+synchronise, synchronises, synchronised | synchronize, synchronizes, synchronized
+totalled, totalling | totaled, totaling
+travelled, travelling | traveled, traveling
+tyre, tyres | tire, tires
+vapour, vapours | vapor, vapors
