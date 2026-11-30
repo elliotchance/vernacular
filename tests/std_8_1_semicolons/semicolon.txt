@@ -1,0 +1,7 @@
+Examine the parts; replace the bad ones.
+The battery is old; replace it; then test it.
+--- expected ---
+<stdin>:1:18: STE 8.1: do not use a semicolon (write two sentences)
+<stdin>:2:19: STE 8.1: do not use a semicolon (write two sentences)
+<stdin>:2:31: STE 8.1: do not use a semicolon (write two sentences)
+3 problems

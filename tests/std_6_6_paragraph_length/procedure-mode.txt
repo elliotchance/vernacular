@@ -1,0 +1,2 @@
+Open the door. Find the pump. Remove the cover. Clean the filter. Install the cover. Close the door. Start the engine.
+--- expected ---

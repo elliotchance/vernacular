@@ -1,0 +1,6 @@
+Don't touch the cable. It’s hot, and you can't remove it.
+--- expected ---
+<stdin>:1:1: STE 4.2: "Don't" is a contraction (write "Do not")
+<stdin>:1:24: STE 4.2: "It’s" is a contraction (write "It is")
+<stdin>:1:42: STE 4.2: "can't" is a contraction (write "cannot")
+3 problems

@@ -1,0 +1,5 @@
+I'd stop the engine if he's near it.
+--- expected ---
+<stdin>:1:1: STE 4.2: "I'd" is a contraction (write the words in full)
+<stdin>:1:24: STE 4.2: "he's" is a contraction (write the words in full)
+2 problems

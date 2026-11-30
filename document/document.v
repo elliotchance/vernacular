@@ -65,6 +65,24 @@ pub:
 	paragraphs []Paragraph
 }
 
+// tokens is every token in the document, in order.
+pub fn (d Document) tokens() []Token {
+	mut tokens := []Token{}
+	for paragraph in d.paragraphs {
+		for sentence in paragraph.sentences {
+			sentence_tokens(mut tokens, sentence)
+		}
+	}
+	return tokens
+}
+
+fn sentence_tokens(mut tokens []Token, s Sentence) {
+	tokens << s.tokens
+	for item in s.items {
+		sentence_tokens(mut tokens, item)
+	}
+}
+
 // dump shows how the document was split, for "vernacular --dump". Each
 // sentence, list item and text in parentheses starts with its position and
 // its word count, then its tokens separated by "|".
@@ -85,8 +103,7 @@ fn dump_sentence(mut lines []string, s Sentence, kind string, indent string) {
 	} else {
 		first := s.tokens[0]
 		texts := s.tokens.map(it.text)
-		lines << '${indent}${kind} ${first.line}:${first.col} [${plural(s.word_count(),
-			'word')}] ${texts.join('|')}'
+		lines << '${indent}${kind} ${first.line}:${first.col} [${plural(s.word_count(), 'word')}] ${texts.join('|')}'
 	}
 	for group in s.parentheses() {
 		dump_sentence(mut lines, group, 'parentheses', indent + '  ')
