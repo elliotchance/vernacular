@@ -30,6 +30,10 @@ Options:
 The exit status is `0` if there are no problems, `1` if there are, and `2` for
 errors.
 
+The standard itself is free from ASD:
+[ASD-STE100 Issue 9](https://www.asd-ste100.org/assets/files/ASD-STE100_ISSUE9.pdf).
+It isn't included in this repository, since ASD keeps the copyright.
+
 ## Rules
 
 | Rule | Checks |
