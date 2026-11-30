@@ -52,8 +52,31 @@ v . && ./vernacular test
 ```
 
 `vernacular test` runs every test in `tests/`, or only the files and
-directories given. `vernacular test --update` rewrites the expected output of
-each test from what vernacular actually prints.
+directories given, and prints the results in
+[TAP](https://testanything.org) version 13. A failed test has a YAML block with
+why it failed, and the expected and actual output:
+
+```
+TAP version 13
+1..2
+not ok 1 - tests/std_5_1_sentence_length/too-long.txt
+  ---
+  message: 'output differs'
+  expected: |
+    <stdin>:1:1: STE 5.1: procedural sentence has 20 words (max 20)
+    1 problem
+  actual: |
+    <stdin>:1:1: STE 5.1: procedural sentence has 21 words (max 20)
+    1 problem
+  ...
+ok 2 - rule 5.1 has tests in tests/std_5_1_*/
+```
+
+To read it in a terminal, pipe it to a TAP reporter, such as
+`./vernacular test | prove -e cat /dev/stdin`, or any reporter from npm.
+
+`vernacular test --update` rewrites the expected output of each test from what
+vernacular actually prints.
 
 Each test is a text file with the input, a `--- expected ---` line, and the
 exact output:
