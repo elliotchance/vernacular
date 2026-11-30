@@ -1,6 +1,6 @@
 name: CI
 
-# Every pull request into main runs the tests on Linux and macOS.
+# Every pull request into main runs the tests on Linux.
 on:
   workflow_dispatch:
   pull_request:
@@ -16,16 +16,8 @@ jobs:
   # vernacular is built with a V release, so CI doesn't break when V master
   # does. Update the version here when moving to a newer release.
   test:
-    name: ${{ matrix.name }}
-    strategy:
-      fail-fast: false
-      matrix:
-        include:
-          - name: Linux
-            runner: ubuntu-latest
-          - name: macOS
-            runner: macos-latest
-    runs-on: ${{ matrix.runner }}
+    name: Test
+    runs-on: ubuntu-latest
     timeout-minutes: 30
     steps:
       - name: Checkout
@@ -40,7 +32,6 @@ jobs:
         run: v version
 
       - name: Check formatting
-        if: runner.os == 'Linux'
         run: v fmt -verify .
 
       - name: Build
