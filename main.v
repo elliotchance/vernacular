@@ -133,9 +133,8 @@ fn run(args []string, read_stdin fn () string, mut out strings.Builder) int {
 			if config != '' {
 				settings = load_config(config) or { return fail(mut out, err.msg()) }
 			}
-			options[config] = settings.merge(cli).options() or {
-				return fail(mut out, err.msg())
-			}
+			merged := settings.merge(cli)
+			options[config] = merged.options() or { return fail(mut out, err.msg()) }
 		}
 
 		mut name := path
