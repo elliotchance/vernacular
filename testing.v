@@ -6,8 +6,8 @@ import strings
 
 // "vernacular test" runs the tests in tests/. Each test is a file with the
 // input, then a "--- expected ---" line, then the exact output. Lines at the
-// top starting with "# args:" are passed to vernacular as arguments. The
-// input is given on stdin. A "# exit:" line at the top gives the exit status.
+// top starting with "# args:" are passed to vernacular as arguments, after
+// --no-config. The input is given on stdin. A "# exit:" line at the top gives the exit status.
 // Without one, the exit status must be 0 when the expected output is empty,
 // and not 0 otherwise.
 //
@@ -111,7 +111,10 @@ fn run_test(path string, update bool) !Failure {
 
 	input := test.input
 	mut buf := strings.new_builder(1024)
-	code := run(test.args, fn [input] () string {
+	// A .vernacular.toml above the tests mustn't change them.
+	mut args := ['--no-config']
+	args << test.args
+	code := run(args, fn [input] () string {
 		return input
 	}, mut buf)
 	actual := buf.str()

@@ -1,0 +1,5 @@
+# args: --config tests/cli/config/unknown-setting.toml
+# exit: 2
+Clean the filter.
+--- expected ---
+vernacular: tests/cli/config/unknown-setting.toml: unknown setting "modee"

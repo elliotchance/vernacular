@@ -83,20 +83,31 @@ fn sentence_tokens(mut tokens []Token, s Sentence) {
 	}
 }
 
-// unquoted_tokens is every token in the document that isn't quoted text,
-// such as a label or text on a screen, which can't be changed. Quoted text is
-// between “ and ”, or between two " in the same sentence.
-pub fn (d Document) unquoted_tokens() []Token {
-	mut tokens := []Token{}
+// unquoted_sentences is the tokens of each sentence and list item in the
+// document, without quoted text, such as a label or text on a screen, which
+// can't be changed. Quoted text is between “ and ”, or between two " in the
+// same sentence.
+pub fn (d Document) unquoted_sentences() [][]Token {
+	mut sentences := [][]Token{}
 	for paragraph in d.paragraphs {
 		for sentence in paragraph.sentences {
-			unquoted_sentence_tokens(mut tokens, sentence)
+			unquoted_sentence(mut sentences, sentence)
 		}
+	}
+	return sentences
+}
+
+// unquoted_tokens is the tokens of unquoted_sentences, in order.
+pub fn (d Document) unquoted_tokens() []Token {
+	mut tokens := []Token{}
+	for sentence in d.unquoted_sentences() {
+		tokens << sentence
 	}
 	return tokens
 }
 
-fn unquoted_sentence_tokens(mut tokens []Token, s Sentence) {
+fn unquoted_sentence(mut sentences [][]Token, s Sentence) {
+	mut tokens := []Token{}
 	mut i := 0
 	for i < s.tokens.len {
 		text := s.tokens[i].text
@@ -110,8 +121,11 @@ fn unquoted_sentence_tokens(mut tokens []Token, s Sentence) {
 		tokens << s.tokens[i]
 		i++
 	}
+	if tokens.len > 0 {
+		sentences << tokens
+	}
 	for item in s.items {
-		unquoted_sentence_tokens(mut tokens, item)
+		unquoted_sentence(mut sentences, item)
 	}
 }
 

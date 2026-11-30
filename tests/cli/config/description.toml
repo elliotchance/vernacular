@@ -1,0 +1,3 @@
+mode = "description"
+disable = ["GR-6"]
+dictionaries = ["project.dict"]

@@ -1,0 +1,5 @@
+# args: --dictionary tests/std_1_1_approved_words/project.dict
+Leverage the tool and ensure that it works.
+--- expected ---
+<stdin>:1:1: STE 1.1: "Leverage" is not approved (use "Use")
+1 problem

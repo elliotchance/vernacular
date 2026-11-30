@@ -1,0 +1,3 @@
+# args: --disable 8.1 --disable=GR-6
+Examine the parts; e.g. the bolt.
+--- expected ---

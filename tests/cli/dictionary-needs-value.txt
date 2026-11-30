@@ -1,0 +1,5 @@
+# args: --dictionary
+# exit: 2
+Clean the filter.
+--- expected ---
+vernacular: --dictionary needs a value

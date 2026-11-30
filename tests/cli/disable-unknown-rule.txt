@@ -1,0 +1,5 @@
+# args: --disable 9.9
+# exit: 2
+Clean the filter.
+--- expected ---
+vernacular: unknown rule "9.9"

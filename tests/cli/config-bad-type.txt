@@ -1,0 +1,5 @@
+# args: --config tests/cli/config/bad-type.toml
+# exit: 2
+Clean the filter.
+--- expected ---
+vernacular: tests/cli/config/bad-type.toml: "strict" must be true or false

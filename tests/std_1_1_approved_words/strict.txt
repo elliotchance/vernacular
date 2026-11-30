@@ -1,0 +1,10 @@
+# args: --strict --dictionary tests/std_1_1_approved_words/approved.dict
+Ream the bushing with a reamer.
+Remove the cover of Pump 3.
+Make sure that the 20 kg NASA cover's bushing is clean.
+Remove the cover-bushing and the long-cover.
+--- expected ---
+<stdin>:1:25: STE 1.1: "reamer" is not in the dictionary
+<stdin>:2:18: STE 1.1: "of" is not in the dictionary
+<stdin>:4:34: STE 1.1: "long-cover" is not in the dictionary
+3 problems

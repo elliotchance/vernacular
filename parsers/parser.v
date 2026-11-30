@@ -1,6 +1,6 @@
-// Package parser turns input into a Document. There's one parser for each
+// Package parsers turns input into a Document. There's one parser for each
 // input format.
-module parser
+module parsers
 
 import document
 

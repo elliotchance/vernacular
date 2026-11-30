@@ -1,0 +1,5 @@
+# args: --dictionary tests/cli/missing.dict
+# exit: 2
+Clean the filter.
+--- expected ---
+vernacular: cannot read dictionary tests/cli/missing.dict: failed to open file "tests/cli/missing.dict"; code: 2
