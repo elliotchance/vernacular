@@ -14,7 +14,7 @@ concurrency:
 
 jobs:
   # vernacular is built with a V release, so CI doesn't break when V master
-  # does. Update the version here when moving to a newer release.
+  # does. Update V_VERSION when moving to a newer release.
   test:
     name: Test
     runs-on: ubuntu-latest
@@ -23,10 +23,15 @@ jobs:
       - name: Checkout
         uses: actions/checkout@v7
 
+      # The prebuilt release, since building V from source fails when V's
+      # generated C (vlang/vc) has moved on since the release.
       - name: Set up V
-        uses: vlang/setup-v@v1.7
-        with:
-          version: 0.5.2
+        env:
+          V_VERSION: 0.5.2
+        run: |
+          curl -fsSL -o "$RUNNER_TEMP/v.zip" "https://github.com/vlang/v/releases/download/$V_VERSION/v_linux.zip"
+          unzip -q "$RUNNER_TEMP/v.zip" -d "$RUNNER_TEMP"
+          echo "$RUNNER_TEMP/v" >> "$GITHUB_PATH"
 
       - name: Show version
         run: v version
