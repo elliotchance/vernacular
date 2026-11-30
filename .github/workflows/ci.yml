@@ -13,7 +13,8 @@ concurrency:
   cancel-in-progress: true
 
 jobs:
-  # vernacular is built from V master, like users get from "v up".
+  # vernacular is built with a V release, so CI doesn't break when V master
+  # does. Update the version here when moving to a newer release.
   test:
     name: ${{ matrix.name }}
     strategy:
@@ -31,7 +32,9 @@ jobs:
         uses: actions/checkout@v7
 
       - name: Set up V
-        run: .github/workflows/setup-v.sh
+        uses: vlang/setup-v@v1.7
+        with:
+          version: 0.5.2
 
       - name: Show version
         run: v version
