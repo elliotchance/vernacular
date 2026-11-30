@@ -30,11 +30,12 @@ pub fn (r ApprovedWords) check(doc document.Document, opts Options) []Problem {
 			form := words.map(it.text.to_lower().replace('’', "'")).join(' ')
 			if entry := dictionary.not_approved_form(form) {
 				text := words.map(it.text).join(' ')
+				choices := quote_choices(entry.alternatives, text)
 				problems << Problem{
 					rule:    r.id()
 					line:    words[0].line
 					col:     words[0].col
-					message: '"${text}" is not approved (use ${quote_choices(entry.alternatives, text)})'
+					message: '"${text}" is not approved (use ${choices})'
 				}
 				i += n
 				continue outer

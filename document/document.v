@@ -134,8 +134,9 @@ fn dump_sentence(mut lines []string, s Sentence, kind string, indent string) {
 		lines << '${indent}list'
 	} else {
 		first := s.tokens[0]
-		texts := s.tokens.map(it.text)
-		lines << '${indent}${kind} ${first.line}:${first.col} [${plural(s.word_count(), 'word')}] ${texts.join('|')}'
+		count := plural(s.word_count(), 'word')
+		texts := s.tokens.map(it.text).join('|')
+		lines << '${indent}${kind} ${first.line}:${first.col} [${count}] ${texts}'
 	}
 	for group in s.parentheses() {
 		dump_sentence(mut lines, group, 'parentheses', indent + '  ')

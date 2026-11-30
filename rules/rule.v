@@ -34,8 +34,16 @@ pub interface Rule {
 
 // all is every rule, in the order they're run.
 pub fn all() []Rule {
-	return [Rule(ApprovedWords{}), AmericanSpelling{}, Contractions{}, ProcedureSentenceLength{},
-		DescriptionSentenceLength{}, ParagraphLength{}, Semicolons{}, LatinAbbreviations{}]
+	mut all_rules := []Rule{}
+	all_rules << ApprovedWords{}
+	all_rules << AmericanSpelling{}
+	all_rules << Contractions{}
+	all_rules << ProcedureSentenceLength{}
+	all_rules << DescriptionSentenceLength{}
+	all_rules << ParagraphLength{}
+	all_rules << Semicolons{}
+	all_rules << LatinAbbreviations{}
+	return all_rules
 }
 
 // check runs every rule and sorts the problems by where they are.
