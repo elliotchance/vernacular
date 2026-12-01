@@ -1,0 +1,26 @@
+# args: --input rst --dump
+# exit: 0
+Do these steps:
+
+#. Remove the **cover**.
+#. Install the seal.
+
+- Dividing two integers gives an integer. Write 2.0 to keep the
+  fraction.
++ Text is in single quotes.
+(a) The first.
+1) The second.
+Then start the engine.
+--- expected ---
+paragraph 1
+  sentence 1:1 [3 words] Do|these|steps|:
+    item 3:4 [3 words] Remove|the|cover|.
+    item 4:4 [3 words] Install|the|seal|.
+paragraph 2
+  list
+    item 6:3 [6 words] Dividing|two|integers|gives|an|integer|.
+    item 6:43 [6 words] Write|2.0|to|keep|the|fraction|.
+    item 8:3 [5 words] Text|is|in|single|quotes|.
+    item 9:5 [2 words] The|first|.
+    item 10:4 [2 words] The|second|.
+  sentence 11:1 [4 words] Then|start|the|engine|.

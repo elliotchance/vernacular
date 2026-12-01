@@ -1,0 +1,52 @@
+# args: --input rst --dump
+# exit: 0
+.. list-table::
+  :header-rows: 1
+
+  * - Name
+    - Description
+  * - Pump
+    - It moves the fuel.
+
+======= ======================
+Name    Description
+======= ======================
+Pump    It moves the fuel to
+        the engine.
+Valve   It stops the fuel.
+======= ======================
+
++------+--------------------+
+| Name | Description        |
++======+====================+
+| Pump | It moves the fuel. |
++------+--------------------+
+--- expected ---
+paragraph 1
+  sentence 4:7 [1 word] Name
+paragraph 2
+  sentence 5:7 [1 word] Description
+paragraph 3
+  sentence 6:7 [1 word] Pump
+paragraph 4
+  sentence 7:7 [4 words] It|moves|the|fuel|.
+paragraph 5
+  sentence 10:1 [1 word] Name
+paragraph 6
+  sentence 10:9 [1 word] Description
+paragraph 7
+  sentence 12:1 [1 word] Pump
+paragraph 8
+  sentence 12:9 [7 words] It|moves|the|fuel|to|the|engine|.
+paragraph 9
+  sentence 14:1 [1 word] Valve
+paragraph 10
+  sentence 14:9 [4 words] It|stops|the|fuel|.
+paragraph 11
+  sentence 18:3 [1 word] Name
+paragraph 12
+  sentence 18:10 [1 word] Description
+paragraph 13
+  sentence 20:3 [1 word] Pump
+paragraph 14
+  sentence 20:10 [4 words] It|moves|the|fuel|.

@@ -1,0 +1,11 @@
+# args: --input rst
+Use the ``TEST`` switch; **don't** utilize :ref:`the other switch <other>`.
+
+.. warning:: SOLVENTS ARE POISONOUS.
+--- expected ---
+<stdin>:1:24: STE 8.1: do not use a semicolon (write two sentences)
+<stdin>:1:28: STE 4.2: "don't" is a contraction (write "do not")
+<stdin>:1:36: STE 1.1: "utilize" is not approved (use "use")
+<stdin>:3:4: STE 7.3 (warning): give the risk or the possible result in the safety instruction ("... CAN CAUSE INJURY")
+<stdin>:3:14: STE 7.2 (warning): start a safety instruction with a command or a condition, not "SOLVENTS"
+5 problems (2 warnings)

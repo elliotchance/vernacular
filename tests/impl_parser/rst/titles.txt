@@ -1,0 +1,22 @@
+# args: --input rst --dump
+# exit: 0
+=================
+ String Functions
+=================
+
+BASE64_TO_BINARY
+^^^^^^^^^^^^^^^^
+Remove the cover.
+
+----
+
+After the transition.
+--- expected ---
+paragraph 1
+  sentence 2:2 [2 words] String|Functions
+paragraph 2
+  sentence 5:1 [1 word] BASE64_TO_BINARY
+paragraph 3
+  sentence 7:1 [3 words] Remove|the|cover|.
+paragraph 4
+  sentence 11:1 [3 words] After|the|transition|.

@@ -1,0 +1,37 @@
+# args: --input rst --dump
+# exit: 0
+.. contents::
+   :local:
+
+.. code-block:: sql
+
+   SELECT 1;
+
+.. vfunc:: pub fn build_c_compiler() string
+
+   :vfunc:`build_c_compiler` returns the C compiler, such as "clang".
+
+   .. code-block:: v
+
+      println(build_c_compiler())
+
+.. note:: The pump is heavy.
+
+.. warning::
+
+   DO NOT TOUCH THE TERMINALS. THEY CAN CAUSE INJURY.
+
+.. [1] A footnote that is here.
+.. This is a comment.
+.. _target:
+.. |version| replace:: 1.0
+--- expected ---
+paragraph 1
+  sentence 10:11 [8 words] "|build_c_compiler|"|returns|the|C|compiler|,|such|as|"|clang|"|.
+paragraph 2
+  sentence 16:4 [5 words] NOTE|:|The|pump|is|heavy|.
+paragraph 3
+  sentence 18:4 [6 words] WARNING|:|DO|NOT|TOUCH|THE|TERMINALS|.
+  sentence 20:32 [4 words] THEY|CAN|CAUSE|INJURY|.
+paragraph 4
+  sentence 22:8 [5 words] A|footnote|that|is|here|.

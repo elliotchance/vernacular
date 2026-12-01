@@ -36,7 +36,7 @@ Options:
 - `--strict`: also report words that aren't in a dictionary (rule 1.1). Needs a
   dictionary with approved words.
 - `--disable RULE[,RULE...]`: don't check these rules, such as `6.6` or `GR-6`.
-- `--input text|markdown|html|code`: the format of the input (see
+- `--input text|markdown|html|rst|code`: the format of the input (see
   [Formats](#formats)). By default, it's from the file's extension, and `text`
   for stdin.
 - `--output text|json`: the format of the report (see [JSON](#json)). The
@@ -89,7 +89,9 @@ The parser is chosen from the file's extension, ignoring case, or with
 | `.mdown` | `markdown` |
 | `.mjs` | `code` |
 | `.mkd` | `markdown` |
+| `.rest` | `rst` |
 | `.rs` | `code` |
+| `.rst` | `rst` |
 | `.scala` | `code` |
 | `.swift` | `code` |
 | `.ts` | `code` |
@@ -110,6 +112,17 @@ The parser is chosen from the file's extension, ignoring case, or with
   paragraphs of their own, and list items are items of a vertical list. Code
   blocks, front matter, HTML comments, images and URLs aren't checked. Inline
   code (`` `ON` ``) is quoted text, like a label. Links are their text.
+- **reStructuredText** (`rst`): section titles and the cells of tables (grid,
+  simple and `list-table`) are paragraphs of their own, and bullet and
+  enumerated lists are vertical lists. Literal blocks (after `::`), code and
+  navigation directives (such as `code-block`, `literalinclude`, `toctree`
+  and `contents`), comments and targets aren't checked. The `note`, `warning`,
+  `caution` and `danger` admonitions start with `NOTE:`, `WARNING:`, ..., so
+  that the rules for notes and safety instructions check them. Other
+  directives (such as Sphinx's `function`) have a signature, which isn't
+  checked, and a description, which is. Inline literals (``` ``x`` ```) and roles
+  for code (`` :func:`x` ``) are quoted text, and `` :ref:`Title <label>` ``
+  and `` `text <url>`_ `` are their text.
 - **Code** (`code`): only the comments in source code are checked: `//` to the
   end of the line, and `/*` to `*/`. `//` comments on lines after each other
   are one comment, and a line with only `//` separates paragraphs. A comment
@@ -129,8 +142,8 @@ The parser is chosen from the file's extension, ignoring case, or with
   list. `<head>`, `<script>`, `<style>`, `<pre>` and comments aren't checked.
   `<code>` is quoted text.
 
-In Markdown and HTML, a list after a paragraph that ends with `:` ("Do these
-steps:") belongs to it, as in plain text.
+In Markdown, HTML and reStructuredText, a list after a paragraph that ends
+with `:` ("Do these steps:") belongs to it, as in plain text.
 
 ### JSON
 
