@@ -33,7 +33,8 @@ pub interface Rule {
 
 // all is every rule, in the order they're run.
 pub fn all() []Rule {
-	return [Rule(ProcedureSentenceLength{}), DescriptionSentenceLength{}]
+	return [Rule(Contractions{}), ProcedureSentenceLength{}, DescriptionSentenceLength{},
+		ParagraphLength{}, Semicolons{}]
 }
 
 // check runs every rule and sorts the problems by where they are.

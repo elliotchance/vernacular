@@ -1,0 +1,6 @@
+# args: --dump
+# exit: 0
+MAKE SURE THAT THE SYSTEM IS NOT PRESSURIZED.
+--- expected ---
+paragraph 1
+  sentence 1:1 [8 words] MAKE|SURE|THAT|THE|SYSTEM|IS|NOT|PRESSURIZED|.

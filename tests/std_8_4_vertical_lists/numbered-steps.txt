@@ -1,0 +1,14 @@
+# args: --dump
+# exit: 0
+Do these steps:
+1. Remove the cover.
+2) Clean the filter.
+(3) Install the cover.
+Then start the engine.
+--- expected ---
+paragraph 1
+  sentence 1:1 [3 words] Do|these|steps|:
+    item 2:4 [3 words] Remove|the|cover|.
+    item 3:4 [3 words] Clean|the|filter|.
+    item 4:5 [3 words] Install|the|cover|.
+  sentence 5:1 [4 words] Then|start|the|engine|.

@@ -1,0 +1,4 @@
+Remove the cover (do this only if the green light on the panel at the left side of the engine is off and the pump is stopped).
+--- expected ---
+<stdin>:1:19: STE 5.1: procedural sentence has 24 words (max 20)
+1 problem

@@ -1,0 +1,12 @@
+# args: --dump
+# exit: 0
+Fire extinguishers are installed in these areas:
+- The cockpit
+- The cargo compartment
+- The crew rest area.
+--- expected ---
+paragraph 1
+  sentence 1:1 [7 words] Fire|extinguishers|are|installed|in|these|areas|:
+    item 2:3 [2 words] The|cockpit
+    item 3:3 [3 words] The|cargo|compartment
+    item 4:3 [4 words] The|crew|rest|area|.

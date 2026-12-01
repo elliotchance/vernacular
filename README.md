@@ -5,7 +5,7 @@ vernacular checks that text follows
 controlled language for technical documentation.
 
 > [!NOTE]
-> vernacular is early work. It only checks sentence length so far.
+> vernacular is early work. It checks only a few of the rules so far.
 
 ## Usage
 
@@ -40,10 +40,26 @@ Each rule is named after its number in the standard.
 
 | Rule | Checks |
 |---|---|
+| 4.2 | No contractions ("don't", "it's"). Leaving out words, the rest of the rule, isn't checked. |
 | 5.1 | At most 20 words in a sentence of a procedure (the default `--mode`). |
 | 6.3 | At most 25 words in a sentence of a description (`--mode description`). |
+| 6.6 | At most six sentences in a paragraph of a description (`--mode description`). |
+| 8.1 | No semicolons. |
 
-Numbers count as words, and punctuation doesn't.
+Words are counted for sentence length as rules 8.4 to 8.7 say:
+
+- Each item of a vertical list is a sentence of its own, separate from the
+  sentence before the list. A line that starts with `-`, `*`, `•`, `1.`, `a)`
+  or `(1)` is an item, and the marker isn't counted.
+- Text in parentheses counts as one word, and is also a sentence of its own.
+- A number together with its unit of measurement counts as one word (`20 kg`,
+  `10 °C`, `10 degrees Celsius`), and so do `No. 1`, abbreviations,
+  alphanumeric identifiers (`36L7`) and hyphenated words.
+- Quoted text counts as one word, in quotation marks or in uppercase letters
+  (`the TEST POWER switch`).
+- A run of capitalized words, not at the start of a sentence, counts as one
+  word, since it's usually a proper noun, title or heading (`the United States
+  of America`, `refer to Fault Isolation`).
 
 ## Development
 
@@ -94,8 +110,9 @@ The pump moves the fuel from the tank to the engine through two filters.
   directories for a rule of the standard start with `std_` and its number, such
   as `rules/std_5_1_sentence_length.v` and `tests/std_5_1_sentence_length/`.
   Every rule must have a test directory.
-- `--dump` (used by `tests/parser/`) prints how the input was split into
-  paragraphs, sentences and tokens.
+- `--dump` (used by `tests/parser/` and the word count tests) prints how the
+  input was split into paragraphs, sentences, list items, text in parentheses
+  and tokens, and the word count of each.
 
 ## License
 

@@ -1,0 +1,8 @@
+# args: --dump
+# exit: 0
+Send the report to the World Health Organization in the United States of America.
+Refer to Testing and Fault Isolation for the procedure.
+--- expected ---
+paragraph 1
+  sentence 1:1 [9 words] Send|the|report|to|the|World|Health|Organization|in|the|United|States|of|America|.
+  sentence 2:1 [6 words] Refer|to|Testing|and|Fault|Isolation|for|the|procedure|.

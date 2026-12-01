@@ -1,0 +1,6 @@
+# args: --mode description
+The pump moves fuel. The valve controls the flow. The filter removes dirt. The tank holds the fuel. The pipe connects the tank. The manifold has:
+- Two valves.
+- A pressure sensor.
+- Three fittings.
+--- expected ---

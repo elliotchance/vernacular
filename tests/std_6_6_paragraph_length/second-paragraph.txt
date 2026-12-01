@@ -1,0 +1,7 @@
+# args: --mode description
+The pump moves fuel.
+
+  The pump moves fuel. The valve controls the flow. The filter removes dirt. The tank holds the fuel. The pipe connects the tank. The gauge shows the level. The light comes on.
+--- expected ---
+<stdin>:3:3: STE 6.6: paragraph has 7 sentences (max 6)
+1 problem

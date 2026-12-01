@@ -1,0 +1,13 @@
+# args: --dump
+# exit: 0
+The valve body has:
+* An aluminum alloy ball that
+  turns in the housing
+• Two seals
+The spring holds the ball.
+--- expected ---
+paragraph 1
+  sentence 1:1 [4 words] The|valve|body|has|:
+    item 2:3 [9 words] An|aluminum|alloy|ball|that|turns|in|the|housing
+    item 4:3 [2 words] Two|seals
+  sentence 5:1 [5 words] The|spring|holds|the|ball|.

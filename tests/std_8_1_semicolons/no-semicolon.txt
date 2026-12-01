@@ -1,0 +1,2 @@
+Examine the parts. Replace the bad ones: the cover, the bolt and the nut.
+--- expected ---

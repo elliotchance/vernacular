@@ -1,0 +1,8 @@
+# args: --dump
+# exit: 0
+Push the “Start Engine” button, then set the TEST POWER switch to “ON”.
+Push the "Start Engine" button.
+--- expected ---
+paragraph 1
+  sentence 1:1 [11 words] Push|the|“|Start|Engine|”|button|,|then|set|the|TEST|POWER|switch|to|“|ON|”|.
+  sentence 2:1 [4 words] Push|the|"|Start|Engine|"|button|.

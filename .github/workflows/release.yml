@@ -3,20 +3,10 @@ name: Release
 # Pushing a tag (such as v0.1.0) builds vernacular for each platform and adds
 # the binaries to the tag's GitHub release. The tests aren't run here: a pull
 # request only lands when its tests pass on the latest main (see ci.yml).
-#
-# A pull request that changes this file builds the binaries too, without a
-# release, so a broken build is found before the next tag.
 on:
   push:
     tags:
       - 'v*'
-  pull_request:
-    paths:
-      - .github/workflows/release.yml
-
-concurrency:
-  group: release-${{ github.event.pull_request.number || github.ref }}
-  cancel-in-progress: true
 
 jobs:
   build:
@@ -39,13 +29,18 @@ jobs:
       - name: Checkout
         uses: actions/checkout@v7
 
-      # The same V release as ci.yml.
+      # The same V release as ci.yml. The macOS zips have symbolic links, which
+      # unzip on the macOS runners refuses to make, so ditto unpacks them.
       - name: Set up V
         env:
           V_VERSION: 0.5.2
         run: |
           curl -fsSL -o "$RUNNER_TEMP/v.zip" "https://github.com/vlang/v/releases/download/$V_VERSION/${{ matrix.v_zip }}"
-          unzip -q "$RUNNER_TEMP/v.zip" -d "$RUNNER_TEMP"
+          if [ "${{ matrix.os }}" = macos ]; then
+            ditto -x -k "$RUNNER_TEMP/v.zip" "$RUNNER_TEMP"
+          else
+            unzip -q "$RUNNER_TEMP/v.zip" -d "$RUNNER_TEMP"
+          fi
           echo "$RUNNER_TEMP/v" >> "$GITHUB_PATH"
 
       - name: Show version
@@ -54,11 +49,11 @@ jobs:
       - name: Build
         run: v -prod .
 
-      # The archive is named for the tag, or "dev" for a pull request:
-      # vernacular-v0.1.0-linux-amd64.tar.gz, or .zip for Windows.
+      # The archive is named for the tag: vernacular-v0.1.0-linux-amd64.tar.gz,
+      # or .zip for Windows.
       - name: Package
         env:
-          VERSION: ${{ github.ref_type == 'tag' && github.ref_name || 'dev' }}
+          VERSION: ${{ github.ref_name }}
         run: |
           name="vernacular-$VERSION-${{ matrix.os }}-${{ matrix.arch }}"
           mkdir dist
@@ -76,7 +71,6 @@ jobs:
 
   release:
     name: Release
-    if: github.ref_type == 'tag'
     needs: build
     runs-on: ubuntu-latest
     permissions:

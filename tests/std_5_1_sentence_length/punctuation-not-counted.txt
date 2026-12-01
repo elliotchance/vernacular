@@ -1,2 +1,2 @@
-Remove the four bolts, the two washers, and the cover; then lift the cover away from the housing (slowly).
+Remove the four bolts, the two washers, and the cover: then lift the cover away from the housing (slowly).
 --- expected ---

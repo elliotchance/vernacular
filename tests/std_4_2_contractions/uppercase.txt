@@ -1,0 +1,4 @@
+WARNING: DON'T TOUCH THE CABLE.
+--- expected ---
+<stdin>:1:10: STE 4.2: "DON'T" is a contraction (write "DO NOT")
+1 problem

@@ -1,0 +1,2 @@
+Remove the four bolts from the cover and carefully lift the cover away from the housing (do this slowly and carefully).
+--- expected ---
