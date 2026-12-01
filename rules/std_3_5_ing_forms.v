@@ -7,7 +7,8 @@ import tagger
 // noun or as a modifier in a technical noun. These aren't reported:
 //
 // - Words that the dictionary has, approved or not: "opening" is an approved
-//   noun, and rule 1.1 reports the words that aren't approved.
+//   noun, and rule 1.1 reports the words that aren't approved. That includes
+//   the words of a phrase that it has as a noun: "grouping error | tn".
 // - Words after an article or other determiner, which are nouns or modifiers
 //   in a technical noun: "the bushing", "a grinding wheel".
 // - Words before a noun, at the start of a sentence or in a noun phrase,

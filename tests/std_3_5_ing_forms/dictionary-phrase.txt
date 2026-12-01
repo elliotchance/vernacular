@@ -1,0 +1,6 @@
+# args: --dictionary tests/std_3_5_ing_forms/phrases.dict
+The query stops with grouping error 42803.
+The query stops with grouping rows.
+--- expected ---
+<stdin>:2:22: STE 3.5 (warning): "grouping" is the "-ing" form of a verb (use a different verb form)
+1 problem (1 warning)
