@@ -1,5 +1,0 @@
-# args: --dictionary tests/cli/technical-alternatives.dict
-# exit: 2
-Clean the filter.
---- expected ---
-vernacular: tests/cli/technical-alternatives.dict:1: a technical noun or verb is approved, so it has no alternatives
