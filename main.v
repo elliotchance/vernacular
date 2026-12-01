@@ -27,8 +27,8 @@ Options:
       Do not check these rules, such as "6.6" or "GR-6".
   --input text|markdown|html
       The format of the input. The default is from the extension of the
-      file (.md and .markdown are Markdown, .html and .htm are HTML), and
-      text for other files and stdin.
+      file: .md, .markdown, .mdown and .mkd are markdown, .html, .htm and
+      .xhtml are html, and other files and stdin are text.
   --output text|json
       The format of the report (default: text).
   --config FILE

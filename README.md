@@ -63,18 +63,26 @@ It isn't included in this repository, since ASD keeps the copyright.
 
 ### Formats
 
+The parser is chosen from the file's extension, ignoring case, or with
+`--input`:
+
+| Extension | Parser |
+|---|---|
+| `.md`, `.markdown`, `.mdown`, `.mkd` | `markdown` |
+| `.html`, `.htm`, `.xhtml` | `html` |
+| Any other extension, no extension, and stdin | `text` |
+
 - **Plain text** (`text`): paragraphs are separated by blank lines. A line
   that starts with a list marker (`-`, `1.`, `a)`, `A.`, `(1)`) is an item of
   a vertical list.
-- **Markdown** (`markdown`, for `.md` and `.markdown` files): headings, table
-  cells and block quotes are paragraphs of their own, and list items are items
-  of a vertical list. Code blocks, front matter, HTML comments, images and URLs
-  aren't checked. Inline code (`` `ON` ``) is quoted text, like a label. Links
-  are their text.
-- **HTML** (`html`, for `.html` and `.htm` files): block elements (such as
-  `<p>`, `<h1>`, `<td>` and `<div>`) are paragraphs of their own, and `<li>` is
-  an item of a vertical list. `<head>`, `<script>`, `<style>`, `<pre>` and
-  comments aren't checked. `<code>` is quoted text.
+- **Markdown** (`markdown`): headings, table cells and block quotes are
+  paragraphs of their own, and list items are items of a vertical list. Code
+  blocks, front matter, HTML comments, images and URLs aren't checked. Inline
+  code (`` `ON` ``) is quoted text, like a label. Links are their text.
+- **HTML** (`html`): block elements (such as `<p>`, `<h1>`, `<td>` and
+  `<div>`) are paragraphs of their own, and `<li>` is an item of a vertical
+  list. `<head>`, `<script>`, `<style>`, `<pre>` and comments aren't checked.
+  `<code>` is quoted text.
 
 In Markdown and HTML, a list after a paragraph that ends with `:` ("Do these
 steps:") belongs to it, as in plain text.
