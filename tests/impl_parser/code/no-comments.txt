@@ -1,0 +1,6 @@
+# args: --input code --dump
+# exit: 0
+fn main() {
+	println('hello')
+}
+--- expected ---

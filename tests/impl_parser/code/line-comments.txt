@@ -1,0 +1,23 @@
+# args: --input code --dump
+# exit: 0
+module main
+
+// The pump moves the fuel.
+// It is heavy.
+//
+// Remove the cover before the test.
+fn main() {
+	x := 1 // The value is one.
+	// The loop starts here.
+	println(x)
+}
+--- expected ---
+paragraph 1
+  sentence 3:4 [5 words] The|pump|moves|the|fuel|.
+  sentence 4:4 [3 words] It|is|heavy|.
+paragraph 2
+  sentence 6:4 [6 words] Remove|the|cover|before|the|test|.
+paragraph 3
+  sentence 8:12 [4 words] The|value|is|one|.
+paragraph 4
+  sentence 9:5 [4 words] The|loop|starts|here|.

@@ -1,0 +1,14 @@
+# args: --input code --dump
+# exit: 0
+url := 'https://example.com' // The URL has two slashes.
+s := "not // a comment"
+r := `/* not a comment */`
+c := `'` // A rune.
+// After the strings.
+--- expected ---
+paragraph 1
+  sentence 1:33 [5 words] The|URL|has|two|slashes|.
+paragraph 2
+  sentence 4:13 [2 words] A|rune|.
+paragraph 3
+  sentence 5:4 [3 words] After|the|strings|.
