@@ -1,0 +1,5 @@
+# args: --dictionary tests/impl_cli/bad-part-of-speech.dict
+# exit: 2
+Clean the filter.
+--- expected ---
+vernacular: tests/impl_cli/bad-part-of-speech.dict:1: unknown part of speech "noun" (use one of n, v, adj, adv, prep, conj, pron, art, tn, tv)

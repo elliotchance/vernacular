@@ -1,4 +1,4 @@
-# args: --tags --dictionary tests/tagger/words.dict
+# args: --tags --dictionary tests/impl_tagger/words.dict
 # exit: 0
 Remove the damaged cover, and clean the sealing surface.
 --- expected ---

@@ -5,11 +5,12 @@ import rules
 import strings
 
 // "vernacular test" runs the tests in tests/. Each test is a file with the
-// input, then a "--- expected ---" line, then the exact output. Lines at the
-// top starting with "# args:" are passed to vernacular as arguments, after
-// --no-config. The input is given on stdin. A "# exit:" line at the top gives
-// the exit status. Without one, the exit status must be 0 when the expected
-// output is empty or only has warnings, and not 0 otherwise.
+// input, then a "--- expected ---" line, then the exact output (stdout, then
+// stderr). Lines at the top starting with "# args:" are passed to vernacular
+// as arguments, after --no-config. The input is given on stdin. A "# exit:"
+// line at the top gives the exit status. Without one, the exit status must be
+// 0 when the expected output is empty or only has warnings, and not 0
+// otherwise.
 //
 // The results are in TAP version 13 (https://testanything.org), so that other
 // tools can read them. A failure has a YAML block with why it failed and, when
@@ -36,14 +37,14 @@ struct Failure {
 	actual   ?string
 }
 
-fn run_tests(args []string, mut out strings.Builder) int {
+fn run_tests(args []string, mut out strings.Builder, mut errors strings.Builder) int {
 	mut update := false
 	mut paths := []string{}
 	for arg in args {
 		if arg == '--update' {
 			update = true
 		} else if arg.starts_with('-') {
-			return fail(mut out, 'unknown option "${arg}"')
+			return fail(mut errors, 'unknown option "${arg}"')
 		} else {
 			paths << arg
 		}
@@ -64,7 +65,7 @@ fn run_tests(args []string, mut out strings.Builder) int {
 		} else if os.is_file(path) {
 			files << path
 		} else {
-			return fail(mut out, 'no such test file or directory: ${path}')
+			return fail(mut errors, 'no such test file or directory: ${path}')
 		}
 	}
 	files.sort()
@@ -111,14 +112,16 @@ fn run_test(path string, update bool) !Failure {
 	test := parse_test(os.read_file(path)!)!
 
 	input := test.input
-	mut buf := strings.new_builder(1024)
+	mut out := strings.new_builder(1024)
+	mut errors := strings.new_builder(256)
 	// A .vernacular.toml above the tests mustn't change them.
 	mut args := ['--no-config']
 	args << test.args
 	code := run(args, fn [input] () string {
 		return input
-	}, mut buf)
-	actual := buf.str()
+	}, mut out, mut errors)
+	// stdout, then stderr.
+	actual := out.str() + errors.str()
 
 	if update {
 		mut lines := test.header.clone()

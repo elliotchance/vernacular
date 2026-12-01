@@ -1,4 +1,4 @@
-# args: --config tests/cli/config/strict.toml
+# args: --config tests/impl_cli/config/strict.toml
 # exit: 2
 Clean the filter.
 --- expected ---

@@ -54,8 +54,8 @@ install.txt:3:20: STE 3.6 (warning): "is held" is the passive voice (make the ag
 ```
 
 The exit status is `0` if there are no problems or only warnings, `1` if there
-are other problems, and `2` for errors. To stop a rule's warnings, use
-`--disable`.
+are other problems, and `2` for errors (such as an unknown option), which are
+written to stderr. To stop a rule's warnings, use `--disable`.
 
 The standard itself is free from ASD:
 [ASD-STE100 Issue 9](https://www.asd-ste100.org/assets/files/ASD-STE100_ISSUE9.pdf).
@@ -253,7 +253,7 @@ To read it in a terminal, pipe it to a TAP reporter, such as
 vernacular actually prints.
 
 Each test is a text file with the input, a `--- expected ---` line, and the
-exact output:
+exact output (stdout, then stderr):
 
 ```
 # args: --mode description
@@ -264,18 +264,21 @@ The pump moves the fuel from the tank to the engine through two filters.
 - `# args:` lines at the top are passed to vernacular, after `--no-config`, so
   that a `.vernacular.toml` above the tests doesn't change them. Files that
   tests use (such as dictionaries) have extensions other than `.txt`, or are
-  in a `files/` directory, such as `tests/cli/files/`.
+  in a `files/` directory, such as `tests/impl_cli/files/`.
 - A `# exit:` line at the top gives the exit status. Without one, it must be `0`
   when the expected output is empty or only has warnings, and not `0`
   otherwise.
 - Like [vsql](https://github.com/elliotchance/vsql), files and test
   directories for a rule of the standard start with `std_` and its number, such
   as `rules/std_5_1_sentence_length.v` and `tests/std_5_1_sentence_length/`.
-  Every rule must have a test directory.
-- `--dump` (used by `tests/parser/` and the word count tests) prints how the
-  input was split into paragraphs, sentences, list items, text in parentheses
-  and tokens, and the word count of each. `--tags` (used by `tests/tagger/`)
-  prints the part of speech that the tagger guessed for each word.
+  Every rule must have a test directory. Tests of vernacular itself start with
+  `impl_`: `tests/impl_cli/` (options and output), `tests/impl_parser/` and
+  `tests/impl_tagger/`.
+- `--dump` (used by `tests/impl_parser/` and the word count tests) prints how
+  the input was split into paragraphs, sentences, list items, text in
+  parentheses and tokens, and the word count of each. `--tags` (used by
+  `tests/impl_tagger/`) prints the part of speech that the tagger guessed for
+  each word.
 
 ## License
 

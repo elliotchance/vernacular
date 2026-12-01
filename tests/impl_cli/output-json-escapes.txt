@@ -1,4 +1,4 @@
-# args: --output json --dictionary tests/cli/files/quote.dict
+# args: --output json --dictionary tests/impl_cli/files/quote.dict
 # exit: 1
 Utilize the cover.
 --- expected ---

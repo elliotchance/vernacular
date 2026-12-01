@@ -1,4 +1,4 @@
-# args: --config tests/cli/config/description.toml
+# args: --config tests/impl_cli/config/description.toml
 The pump moves the fuel from the tank to the engine through two filters and a valve that controls the pressure in the fuel line.
 Leverage the valve, e.g. the main one.
 --- expected ---

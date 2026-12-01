@@ -10,8 +10,8 @@ import tagger
 
 const help = 'Usage: vernacular [options] [file ...]
 
-Checks that text follows Simplified Technical English (ASD-STE100). Reads
-stdin if no files are given, or for a file named "-".
+Checks that text follows Simplified Technical English (ASD-STE100 Issue 9).
+Reads stdin if no files are given, or for a file named "-".
 
 Options:
   --mode auto|procedure|description
@@ -40,7 +40,7 @@ Options:
 
 Some rules guess, so they report warnings, which a person must check. Exit
 status is 0 if there are no problems or only warnings, 1 if there are other
-problems, and 2 for errors.
+problems, and 2 for errors, which are written to stderr.
 '
 
 // Options that are followed by a value, as "--mode x" or "--mode=x".
@@ -48,8 +48,10 @@ const value_options = ['--mode', '--dictionary', '--disable', '--config', '--inp
 
 fn main() {
 	mut out := strings.new_builder(1024)
-	code := run(os.args[1..], read_all_stdin, mut out)
+	mut errors := strings.new_builder(256)
+	code := run(os.args[1..], read_all_stdin, mut out, mut errors)
 	print(out.str())
+	eprint(errors.str())
 	exit(code)
 }
 
@@ -62,9 +64,9 @@ fn read_all_stdin() string {
 
 // run is the whole command line. It reads stdin only through read_stdin and
 // writes only to out, so that "vernacular test" can run it the same way.
-fn run(args []string, read_stdin fn () string, mut out strings.Builder) int {
+fn run(args []string, read_stdin fn () string, mut out strings.Builder, mut errors strings.Builder) int {
 	if args.len > 0 && args[0] == 'test' {
-		return run_tests(args[1..], mut out)
+		return run_tests(args[1..], mut out, mut errors)
 	}
 
 	mut cli := Settings{}
@@ -89,7 +91,7 @@ fn run(args []string, read_stdin fn () string, mut out strings.Builder) int {
 				value = args[i]
 				i++
 			} else {
-				return fail(mut out, '${arg} needs a value')
+				return fail(mut errors, '${arg} needs a value')
 			}
 			arg = name
 		}
@@ -108,7 +110,7 @@ fn run(args []string, read_stdin fn () string, mut out strings.Builder) int {
 				show_tags = true
 			}
 			'--mode' {
-				cli.mode = parse_mode(value) or { return fail(mut out, err.msg()) }
+				cli.mode = parse_mode(value) or { return fail(mut errors, err.msg()) }
 			}
 			'--dictionary' {
 				cli.dictionaries << value
@@ -119,20 +121,20 @@ fn run(args []string, read_stdin fn () string, mut out strings.Builder) int {
 			'--disable' {
 				for id in value.split(',') {
 					cli.disabled << parse_rule_id(id.trim_space()) or {
-						return fail(mut out, err.msg())
+						return fail(mut errors, err.msg())
 					}
 				}
 			}
 			'--input' {
 				if value !in parsers.names {
-					return fail(mut out,
+					return fail(mut errors,
 						'unknown input "${value}" (use ${parsers.names.join(', ')})')
 				}
 				input = value
 			}
 			'--output' {
 				if value !in ['text', 'json'] {
-					return fail(mut out, 'unknown output "${value}" (use text or json)')
+					return fail(mut errors, 'unknown output "${value}" (use text or json)')
 				}
 				output = value
 			}
@@ -144,7 +146,7 @@ fn run(args []string, read_stdin fn () string, mut out strings.Builder) int {
 			}
 			else {
 				if arg.starts_with('-') && arg != '-' {
-					return fail(mut out, 'unknown option "${arg}"')
+					return fail(mut errors, 'unknown option "${arg}"')
 				}
 				paths << arg
 			}
@@ -168,10 +170,10 @@ fn run(args []string, read_stdin fn () string, mut out strings.Builder) int {
 		if config !in options {
 			mut settings := Settings{}
 			if config != '' {
-				settings = load_config(config) or { return fail(mut out, err.msg()) }
+				settings = load_config(config) or { return fail(mut errors, err.msg()) }
 			}
 			merged := settings.merge(cli)
-			options[config] = merged.options() or { return fail(mut out, err.msg()) }
+			options[config] = merged.options() or { return fail(mut errors, err.msg()) }
 		}
 
 		mut name := path
@@ -180,7 +182,7 @@ fn run(args []string, read_stdin fn () string, mut out strings.Builder) int {
 			name = '<stdin>'
 			src = read_stdin()
 		} else {
-			src = os.read_file(path) or { return fail(mut out, 'cannot read ${path}: ${err}') }
+			src = os.read_file(path) or { return fail(mut errors, 'cannot read ${path}: ${err}') }
 		}
 
 		parser := parsers.for_name(input) or { parsers.for_path(path) }
@@ -208,7 +210,8 @@ fn run(args []string, read_stdin fn () string, mut out strings.Builder) int {
 	return if files.any(it.problems.any(it.severity == .error)) { 1 } else { 0 }
 }
 
-fn fail(mut out strings.Builder, message string) int {
-	out.write_string('vernacular: ${message}\n')
+// fail writes an error to stderr, for the exit status 2.
+fn fail(mut errors strings.Builder, message string) int {
+	errors.write_string('vernacular: ${message}\n')
 	return 2
 }
