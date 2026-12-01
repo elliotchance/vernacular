@@ -1,0 +1,16 @@
+# args: --input asciidoc --dump
+# exit: 0
+The {product} pump is *heavy* and _hot_. See <<install,the installation>> and <<removal>>.
+Use `make test` or +SELECT 1+, then press kbd:[Ctrl+C] and btn:[OK].
+Read https://example.com[the docs], link:other.html[the guide] and https://example.com.
+A footnote.footnote:[Not checked.] An anchor [[here]] and a ((term)) and (((index, entry))).
+An escaped \*star\* and AT&amp;T.
+--- expected ---
+paragraph 1
+  sentence 1:1 [7 words] The|"|product|"|pump|is|heavy|and|hot|.
+  sentence 1:42 [5 words] See|the|installation|and|"|removal|"|.
+  sentence 2:1 [9 words] Use|"|make|test|"|or|"|SELECT|1|"|,|then|press|"|Ctrl|+|C|"|and|"|OK|"|.
+  sentence 3:1 [6 words] Read|the|docs|,|the|guide|and|.
+  sentence 4:1 [2 words] A|footnote|.
+  sentence 4:36 [6 words] An|anchor|and|a|term|and|.
+  sentence 5:1 [6 words] An|escaped|*|star|*|and|AT|&|T|.

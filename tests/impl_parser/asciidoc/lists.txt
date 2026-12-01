@@ -1,0 +1,32 @@
+# args: --input asciidoc --dump
+# exit: 0
+Do these steps:
+
+. Remove the four bolts.
+. Lift the pump away
+from the housing.
++
+It is heavy.
+* [x] Done.
+** Nested.
+1. Numbered.
+
+CPU:: The processor.
+RAM;; The memory.
+
+After the lists.
+--- expected ---
+paragraph 1
+  sentence 1:1 [3 words] Do|these|steps|:
+    item 3:3 [4 words] Remove|the|four|bolts|.
+    item 4:3 [7 words] Lift|the|pump|away|from|the|housing|.
+    item 7:1 [3 words] It|is|heavy|.
+    item 8:7 [1 word] Done|.
+    item 9:4 [1 word] Nested|.
+    item 10:4 [1 word] Numbered|.
+paragraph 2
+  list
+    item 12:1 [3 words] CPU|:|The|processor|.
+    item 13:1 [3 words] RAM|:|The|memory|.
+paragraph 3
+  sentence 15:1 [3 words] After|the|lists|.

@@ -1,0 +1,26 @@
+# args: --input asciidoc --dump
+# exit: 0
+= Fuel Pump Removal
+Elliot Chance <elliot@example.com>
+v1.0, 2026-12-01
+:toc:
+
+// A comment.
+:product: vsql
+
+== Before you start ==
+Remove the cover.
+
+.Steps to remove the pump
+Remove the bolts.
+--- expected ---
+paragraph 1
+  sentence 1:3 [2 words] Fuel|Pump|Removal
+paragraph 2
+  sentence 9:4 [3 words] Before|you|start
+paragraph 3
+  sentence 10:1 [3 words] Remove|the|cover|.
+paragraph 4
+  sentence 12:2 [5 words] Steps|to|remove|the|pump
+paragraph 5
+  sentence 13:1 [3 words] Remove|the|bolts|.

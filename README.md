@@ -38,7 +38,8 @@ Options:
 - `--strict`: also report words that aren't in a dictionary (rule 1.1). Needs a
   dictionary with approved words.
 - `--disable RULE[,RULE...]`: don't check these rules, such as `6.6` or `GR-6`.
-- `--input text|markdown|html|rst|code|notebook`: the format of the input (see
+- `--input text|markdown|html|rst|asciidoc|code|notebook`: the format of the
+  input (see
   [Formats](#formats)). By default, it's from the file's extension, and `text`
   for stdin.
 - `--output text|json`: the format of the report (see [JSON](#json)). The
@@ -70,6 +71,9 @@ The parser is chosen from the file's extension, ignoring case, or with
 
 | Extension | Parser |
 |---|---|
+| `.adoc` | `asciidoc` |
+| `.asc` | `asciidoc` |
+| `.asciidoc` | `asciidoc` |
 | `.bash` | `code` |
 | `.c` | `code` |
 | `.cc` | `code` |
@@ -154,6 +158,18 @@ The parser is chosen from the file's extension, ignoring case, or with
   checked, and a description, which is. Inline literals (``` ``x`` ```) and roles
   for code (`` :func:`x` ``) are quoted text, and `` :ref:`Title <label>` ``
   and `` `text <url>`_ `` are their text.
+- **AsciiDoc** (`asciidoc`): section titles (`== Title`), block titles
+  (`.Title`) and table cells (`|===`) are paragraphs of their own, and lists
+  (`*`, `-`, `.`, `1.`, checklists and `term:: text`) are vertical lists, with
+  `+` continuing an item. Listing, literal, passthrough and comment blocks
+  (`----`, `....`, `++++`, `////`), blocks with a style such as `[source]`,
+  literal (indented) paragraphs, comments, attribute entries, block macros
+  (`image::`, `include::`) and the document header aren't checked.
+  Admonitions (`NOTE: ...`, or `[NOTE]` and a block) start with `NOTE:`,
+  `WARNING:`, ..., for the rules about notes and safety instructions.
+  Monospace (`` `x` ``, `+x+`), attribute references (`{name}`) and `kbd:[]`,
+  `btn:[]` and `menu:[]` are quoted text, and links and cross references are
+  their text.
 - **Code** (`code`): only the comments in source code are checked. Each
   language has its comment syntax, from the file's extension (`--input code`
   is `//`):
@@ -205,8 +221,8 @@ The parser is chosen from the file's extension, ignoring case, or with
   list. `<head>`, `<script>`, `<style>`, `<pre>` and comments aren't checked.
   `<code>` is quoted text.
 
-In Markdown, HTML and reStructuredText, a list after a paragraph that ends
-with `:` ("Do these steps:") belongs to it, as in plain text.
+In Markdown, HTML, reStructuredText and AsciiDoc, a list after a paragraph
+that ends with `:` ("Do these steps:") belongs to it, as in plain text.
 
 ### JSON
 

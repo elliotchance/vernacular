@@ -1,0 +1,5 @@
+# args: tests/impl_cli/files/steps.adoc
+--- expected ---
+tests/impl_cli/files/steps.adoc:3:19: STE 8.1: do not use a semicolon (write two sentences)
+tests/impl_cli/files/steps.adoc:3:28: STE 1.1: "utilize" is not approved (use "use")
+2 problems

@@ -9,7 +9,7 @@ pub interface Parser {
 }
 
 // names are the parsers for --input.
-pub const names = ['text', 'markdown', 'html', 'rst', 'code', 'notebook']
+pub const names = ['text', 'markdown', 'html', 'rst', 'asciidoc', 'code', 'notebook']
 
 // for_name is the parser for a name in names.
 pub fn for_name(name string) ?Parser {
@@ -18,6 +18,7 @@ pub fn for_name(name string) ?Parser {
 		'markdown' { Parser(MarkdownParser{}) }
 		'html' { Parser(HtmlParser{}) }
 		'rst' { Parser(RstParser{}) }
+		'asciidoc' { Parser(AsciidocParser{}) }
 		'code' { Parser(CodeParser{}) }
 		'notebook' { Parser(NotebookParser{}) }
 		else { none }
@@ -72,6 +73,9 @@ pub fn for_path(path string) Parser {
 		}
 		'rst', 'rest' {
 			Parser(RstParser{})
+		}
+		'adoc', 'asciidoc', 'asc' {
+			Parser(AsciidocParser{})
 		}
 		'txt' {
 			Parser(TextParser{})
