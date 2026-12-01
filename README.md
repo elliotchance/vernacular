@@ -35,8 +35,17 @@ Options:
   `.vernacular.toml`.
 - `--no-config`: don't use a `.vernacular.toml`.
 
-The exit status is `0` if there are no problems, `1` if there are, and `2` for
-errors.
+Some rules guess, so they report warnings, which a person must check:
+
+```
+$ vernacular install.txt
+install.txt:3:20: STE 3.6 (warning): "is held" is the passive voice (make the agent after "by" the subject)
+1 problem (1 warning)
+```
+
+The exit status is `0` if there are no problems or only warnings, `1` if there
+are other problems, and `2` for errors. To stop a rule's warnings, use
+`--disable`.
 
 The standard itself is free from ASD:
 [ASD-STE100 Issue 9](https://www.asd-ste100.org/assets/files/ASD-STE100_ISSUE9.pdf).
@@ -50,15 +59,28 @@ Each rule is named after its number in the standard.
 |---|---|
 | 1.1 | Words that vernacular's dictionary knows are not approved, with approved alternatives (`"utilize" is not approved (use "use")`). |
 | 1.14 | American English spelling (`colour`, `centre`, `standardise`). |
+| 3.2 | Progressive tenses (`is adjusting`, `was turning`). Warning. |
+| 3.4 | Perfect tenses (`has adjusted`), and the passive voice with another auxiliary verb (`can be adjusted`, `is to be installed`). Warning. |
+| 3.5 | The `-ing` form of a verb, other than in a technical noun (`before installing`). Warning. |
+| 3.6 | The passive voice with an agent (`is held by the side stay`). Without `by`, it's usually a condition (rule 3.3), such as `the valve is closed`. Warning. |
 | 4.2 | No contractions ("don't", "it's"). Leaving out words, the rest of the rule, isn't checked. |
 | 5.1 | At most 20 words in a sentence of a procedure (the default `--mode`). |
 | 6.3 | At most 25 words in a sentence of a description (`--mode description`). |
 | 6.6 | At most six sentences in a paragraph of a description (`--mode description`). |
 | 8.1 | No semicolons. |
+| 9.3 | Phrasal verbs, from vernacular's list (`put out` is `extinguish`). Warning. |
 | GR-6 | No Latin abbreviations (`e.g.`, `i.e.`, `etc.`). |
 
-Quoted text isn't checked by 1.1, 1.14, 4.2, 8.1 or GR-6, since it's usually a
-label or text on a screen that can't be changed.
+Quoted text isn't checked for words or grammar, since it's usually a label or
+text on a screen that can't be changed. It still counts as one word in a
+sentence.
+
+The warnings come from rules about grammar. vernacular doesn't parse
+sentences: it guesses the part of speech of each word from a list of function
+words (such as "the", "by" and "is"), the dictionaries, and the word's ending
+(`-ly`, `-ing`, `-ed`). So it can be wrong, such as when a past participle is
+an adjective. A dictionary that gives a word's part of speech (`damaged | adj`)
+makes the guesses better.
 
 ### Dictionaries
 
@@ -71,6 +93,8 @@ ASD-STE100 can't be copied, so vernacular has its own lists in `dictionary/`:
   "utilize", "ensure" and "prior to".
 - `spelling.txt` has British English spellings and their American English
   spellings.
+- `phrasal_verbs.txt` has phrasal verbs made of approved words, with
+  alternatives (rule 9.3).
 
 A project can add its own dictionaries with `--dictionary` or in
 `.vernacular.toml`. Each line has the forms of a word (or phrase), its part of
@@ -162,14 +186,16 @@ The pump moves the fuel from the tank to the engine through two filters.
   that a `.vernacular.toml` above the tests doesn't change them. Files that
   tests use (such as dictionaries) have extensions other than `.txt`.
 - A `# exit:` line at the top gives the exit status. Without one, it must be `0`
-  when the expected output is empty, and not `0` otherwise.
+  when the expected output is empty or only has warnings, and not `0`
+  otherwise.
 - Like [vsql](https://github.com/elliotchance/vsql), files and test
   directories for a rule of the standard start with `std_` and its number, such
   as `rules/std_5_1_sentence_length.v` and `tests/std_5_1_sentence_length/`.
   Every rule must have a test directory.
 - `--dump` (used by `tests/parser/` and the word count tests) prints how the
   input was split into paragraphs, sentences, list items, text in parentheses
-  and tokens, and the word count of each.
+  and tokens, and the word count of each. `--tags` (used by `tests/tagger/`)
+  prints the part of speech that the tagger guessed for each word.
 
 ## License
 

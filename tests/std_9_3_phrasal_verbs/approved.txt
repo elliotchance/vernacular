@@ -1,0 +1,4 @@
+Put on the gloves.
+The light comes on and then goes off.
+Put the fire out.
+--- expected ---

@@ -1,0 +1,8 @@
+# args: --tags
+# exit: 0
+It is adjusted. They have given it. We will be adjusting it. Bring the string.
+--- expected ---
+It/pronoun is/verb+be adjusted/verb+participle ./punctuation
+They/pronoun have/verb+have given/verb+participle it/pronoun ./punctuation
+We/pronoun will/verb+modal be/verb+be adjusting/verb+ing it/pronoun ./punctuation
+Bring/unknown the/determiner string/unknown ./punctuation

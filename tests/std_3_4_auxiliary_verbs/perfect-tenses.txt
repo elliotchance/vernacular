@@ -1,0 +1,10 @@
+The operator has adjusted the linkage.
+They have given the data to the crew.
+The crew had removed the panel.
+The robot will have installed the seal.
+--- expected ---
+<stdin>:1:14: STE 3.4 (warning): "has adjusted" is the present perfect tense (use the simple past tense)
+<stdin>:2:6: STE 3.4 (warning): "have given" is the present perfect tense (use the simple past tense)
+<stdin>:3:10: STE 3.4 (warning): "had removed" is the past perfect tense (use the simple past tense)
+<stdin>:4:11: STE 3.4 (warning): "will have installed" is the future perfect tense (use the simple future tense)
+4 problems (4 warnings)

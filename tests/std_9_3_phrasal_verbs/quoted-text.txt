@@ -1,0 +1,3 @@
+Push the button labeled "Turn on".
+Push “Set up”.
+--- expected ---

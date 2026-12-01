@@ -1,0 +1,8 @@
+When you are doing this procedure, obey the precautions.
+The pump is not working.
+I am testing the unit.
+--- expected ---
+<stdin>:1:10: STE 3.2 (warning): "are doing" is the present progressive tense (use the simple present tense)
+<stdin>:2:10: STE 3.2 (warning): "is not working" is the present progressive tense (use the simple present tense)
+<stdin>:3:3: STE 3.2 (warning): "am testing" is the present progressive tense (use the simple present tense)
+3 problems (3 warnings)

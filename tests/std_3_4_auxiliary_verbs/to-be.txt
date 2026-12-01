@@ -1,0 +1,6 @@
+The seat is to be installed before you install the cushion.
+The parts are not to be cleaned with water.
+--- expected ---
+<stdin>:1:10: STE 3.4 (warning): "is to be installed" is a complex verb construction in the passive voice (use the active voice)
+<stdin>:2:11: STE 3.4 (warning): "are not to be cleaned" is a complex verb construction in the passive voice (use the active voice)
+2 problems (2 warnings)

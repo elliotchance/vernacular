@@ -54,12 +54,21 @@ pub mut:
 }
 
 const builtin_src = $embed_file('not_approved.txt').to_string()
+const phrasal_verbs_src = $embed_file('phrasal_verbs.txt').to_string()
 const american = parse_spelling($embed_file('spelling.txt').to_string())
 
 // builtin is vernacular's own list of words that are not approved.
 pub fn builtin() Dictionary {
 	mut d := Dictionary{}
 	d.add(builtin_src, 'not_approved.txt') or { panic(err) }
+	return d
+}
+
+// phrasal_verbs is vernacular's own list of phrasal verbs (rule 9.3), with
+// their alternatives.
+pub fn phrasal_verbs() Dictionary {
+	mut d := Dictionary{}
+	d.add(phrasal_verbs_src, 'phrasal_verbs.txt') or { panic(err) }
 	return d
 }
 

@@ -1,0 +1,8 @@
+Before installing the seal, clean the shaft.
+Do this procedure without removing the cover.
+Mechanics wearing protective clothing can open the containers.
+--- expected ---
+<stdin>:1:8: STE 3.5 (warning): "installing" is the "-ing" form of a verb (use a different verb form)
+<stdin>:2:27: STE 3.5 (warning): "removing" is the "-ing" form of a verb (use a different verb form)
+<stdin>:3:11: STE 3.5 (warning): "wearing" is the "-ing" form of a verb (use a different verb form)
+3 problems (3 warnings)

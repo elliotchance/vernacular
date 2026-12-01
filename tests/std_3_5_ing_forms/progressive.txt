@@ -1,0 +1,4 @@
+The motor is turning.
+--- expected ---
+<stdin>:1:11: STE 3.2 (warning): "is turning" is the present progressive tense (use the simple present tense)
+1 problem (1 warning)

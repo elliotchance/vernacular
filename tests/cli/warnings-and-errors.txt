@@ -1,0 +1,5 @@
+The safety procedures are given by the manufacturer; obey them.
+--- expected ---
+<stdin>:1:23: STE 3.6 (warning): "are given" is the passive voice (make the agent after "by" the subject)
+<stdin>:1:52: STE 8.1: do not use a semicolon (write two sentences)
+2 problems (1 warning)

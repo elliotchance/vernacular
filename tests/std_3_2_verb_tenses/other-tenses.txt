@@ -1,0 +1,8 @@
+The robot will be adjusting the sleeve.
+The unit has been operating for 2 hours.
+The pump must be running.
+--- expected ---
+<stdin>:1:11: STE 3.2 (warning): "will be adjusting" is the future progressive tense (use the simple future tense)
+<stdin>:2:10: STE 3.2 (warning): "has been operating" is a perfect progressive tense (use the simple present, past or future tense)
+<stdin>:3:10: STE 3.2 (warning): "must be running" is a progressive tense (use the simple present, past or future tense)
+3 problems (3 warnings)

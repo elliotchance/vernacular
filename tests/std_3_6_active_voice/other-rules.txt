@@ -1,0 +1,8 @@
+The sleeve will be adjusted by the robot.
+The panel has been removed by the crew.
+The seat is to be installed by the crew.
+--- expected ---
+<stdin>:1:12: STE 3.4 (warning): "will be adjusted" is a complex verb construction in the passive voice (use the active voice)
+<stdin>:2:11: STE 3.4 (warning): "has been removed" is the present perfect tense (use the simple past tense)
+<stdin>:3:10: STE 3.4 (warning): "is to be installed" is a complex verb construction in the passive voice (use the active voice)
+3 problems (3 warnings)

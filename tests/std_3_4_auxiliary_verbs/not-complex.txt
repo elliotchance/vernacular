@@ -1,0 +1,5 @@
+The unit has to stay in the box.
+The unit has a cover.
+You can be sure that the unit is safe.
+You must be careful.
+--- expected ---
