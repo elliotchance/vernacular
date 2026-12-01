@@ -1,0 +1,15 @@
+# args: --dump
+# exit: 0
+There are a few differences:
+- Dividing two integers gives an integer. Write 2.0 to keep the
+  fraction. It is faster.
+- Text is in single quotes.
+Then start the engine.
+--- expected ---
+paragraph 1
+  sentence 1:1 [5 words] There|are|a|few|differences|:
+    item 2:3 [6 words] Dividing|two|integers|gives|an|integer|.
+    item 2:43 [6 words] Write|2.0|to|keep|the|fraction|.
+    item 3:13 [3 words] It|is|faster|.
+    item 4:3 [5 words] Text|is|in|single|quotes|.
+  sentence 5:1 [4 words] Then|start|the|engine|.

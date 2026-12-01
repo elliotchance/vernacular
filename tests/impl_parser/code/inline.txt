@@ -1,0 +1,15 @@
+# args: --input code --dump
+# exit: 0
+// select is used for `SELECT` queries, and a <direct SQL statement> or a <select>.
+// A sequence is called "<table>_<field>_seq" by the ORM.
+// See https://github.com/elliotchance/vsql/issues/45. And (https://example.com).
+// X NOT BETWEEN ... is NOT (X BETWEEN ...). A comparison is a < b and c > d.
+--- expected ---
+paragraph 1
+  sentence 1:4 [12 words] select|is|used|for|"|SELECT|"|queries|,|and|a|"|direct|SQL|statement|"|or|a|"|select|"|.
+  sentence 2:4 [8 words] A|sequence|is|called|"|<|table|>|_|<|field|>|_|seq|"|by|the|ORM|.
+  sentence 3:4 [1 word] See|.
+  sentence 3:56 [1 word] And|(|)|.
+  sentence 4:4 [5 words] X|NOT|BETWEEN|...|is|NOT|(|X|BETWEEN|...|)|.
+    parentheses 4:30 [2 words] X|BETWEEN|...
+  sentence 4:46 [8 words] A|comparison|is|a|<|b|and|c|>|d|.

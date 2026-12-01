@@ -1,0 +1,19 @@
+# args: --input code --dump
+# exit: 0
+// Establish a savepoint.
+//
+// ISO/IEC 9075-2:2023, 17.5, <savepoint statement>, General Rules, 1
+// RFC 3986, 3.1, Scheme
+//
+// ISO/IEC 9075-2:2023, 8.14, <overlaps predicate>, Syntax Rules, 2, 3
+// and 3.a: every field is a datetime.
+// ISO/IEC 9075-3:2003, 6.18, Error, General Rules, 1.a-c: the handle is used.
+// The concept is described by ISO/IEC 9075-1:2023, 4.10.5, Diagnostic
+// information.
+--- expected ---
+paragraph 1
+  sentence 1:4 [3 words] Establish|a|savepoint|.
+paragraph 2
+  sentence 7:13 [5 words] every|field|is|a|datetime|.
+  sentence 8:60 [4 words] the|handle|is|used|.
+  sentence 9:4 [12 words] The|concept|is|described|by|ISO|/|IEC|9075-1|:|2023|,|4.10.5|,|Diagnostic|information|.

@@ -6,6 +6,6 @@ The gauge shows that the reservoir is full.
 The gauge shows the pressure.
 The table shows the dimensions of the unit.
 --- expected ---
-<stdin>:1:29: STE GR-1 (warning): use "that" after "recommends" (write "recommends that you ...")
-<stdin>:2:17: STE GR-1 (warning): use "that" after "shows" (write "shows that the ...")
+<stdin>:1:29: STE GR-1 (warning): use "that" after "recommends" (write "recommends that ...")
+<stdin>:2:17: STE GR-1 (warning): use "that" after "shows" (write "shows that ...")
 2 problems (2 warnings)

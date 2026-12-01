@@ -1,0 +1,21 @@
+# args: --input code --dump
+# exit: 0
+// vorm is a driver for the ORM:
+//
+//   import elliotchance.vsql.vorm
+//
+//   struct Product {
+//       id int
+//   }
+//
+// The result is:
+//   NAME   | PRICE
+//   Bagel  |  2.25
+// See the docs.
+--- expected ---
+paragraph 1
+  sentence 1:4 [7 words] vorm|is|a|driver|for|the|ORM|:
+paragraph 2
+  sentence 9:4 [3 words] The|result|is|:
+paragraph 3
+  sentence 12:4 [3 words] See|the|docs|.

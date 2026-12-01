@@ -1,0 +1,15 @@
+# args: --input code --dump
+# exit: 0
+// The lock works like this:
+//
+// - A READ WRITE transaction holds the lock. Only one of them can be
+//   active at a time.
+// - A READ ONLY transaction holds a shared lock.
+// After the list.
+--- expected ---
+paragraph 1
+  sentence 1:4 [5 words] The|lock|works|like|this|:
+    item 3:6 [6 words] A|READ|WRITE|transaction|holds|the|lock|.
+    item 3:47 [10 words] Only|one|of|them|can|be|active|at|a|time|.
+    item 5:6 [7 words] A|READ|ONLY|transaction|holds|a|shared|lock|.
+  sentence 6:4 [3 words] After|the|list|.

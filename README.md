@@ -114,7 +114,16 @@ The parser is chosen from the file's extension, ignoring case, or with
   end of the line, and `/*` to `*/`. `//` comments on lines after each other
   are one comment, and a line with only `//` separates paragraphs. A comment
   after code on its line is a comment of its own. `//` and `/*` in strings
-  (`"..."`, `'...'` and `` `...` ``) don't start comments.
+  (`"..."`, `'...'` and `` `...` ``) don't start comments. In comments:
+  - Lines indented by two or more spaces after a blank line, or after a line
+    that ends with `:`, are an example (such as code or a table), which isn't
+    checked. Indented lines after a list item (`- ...`) continue the item.
+  - A line with `::=` (a grammar rule), and its indented lines, isn't checked.
+  - A line that starts with a citation of a standard (`ISO/IEC 9075-2:2023,
+    17.5, ...`, `RFC 3986`) isn't checked, since it's the title of a part of
+    another document. Text after its `: ` is checked.
+  - `` `code` `` and `<names>` (as in a grammar or HTML) are quoted text, and
+    URLs are removed.
 - **HTML** (`html`): block elements (such as `<p>`, `<h1>`, `<td>` and
   `<div>`) are paragraphs of their own, and `<li>` is an item of a vertical
   list. `<head>`, `<script>`, `<style>`, `<pre>` and comments aren't checked.
