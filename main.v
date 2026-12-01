@@ -1,7 +1,7 @@
 module main
 
 import os
-import parser
+import parsers
 import report
 import rules
 import strings
@@ -14,11 +14,25 @@ stdin if no files are given, or for a file named "-".
 Options:
   --mode procedure|description
       The kind of text, which changes some limits (default: procedure).
+  --dictionary FILE
+      Also use the words in a dictionary file. Can be given more than once.
+  --strict
+      Report words that are not in a dictionary (rule 1.1). Needs a dictionary
+      with approved words.
+  --disable RULE[,RULE...]
+      Do not check these rules, such as "6.6" or "GR-6".
+  --config FILE
+      Use the settings in FILE, instead of the nearest .vernacular.toml.
+  --no-config
+      Do not use a .vernacular.toml file.
   -h, --help
       Show this help.
 
 Exit status is 0 if there are no problems, 1 if there are, and 2 for errors.
 '
+
+// Options that are followed by a value, as "--mode x" or "--mode=x".
+const value_options = ['--mode', '--dictionary', '--disable', '--config']
 
 fn main() {
 	mut out := strings.new_builder(1024)
@@ -36,39 +50,67 @@ fn run(args []string, read_stdin fn () string, mut out strings.Builder) int {
 		return run_tests(args[1..], mut out)
 	}
 
-	mut opts := rules.Options{}
+	mut cli := Settings{}
+	mut config_path := ''
+	mut use_config := true
 	mut show_dump := false
 	mut paths := []string{}
 	mut i := 0
 	for i < args.len {
-		arg := args[i]
+		mut arg := args[i]
 		i++
-		if arg == '-h' || arg == '--help' {
-			out.write_string(help)
-			return 0
-		} else if arg == '--dump' {
-			// Not in the help: it's for testing the parsers.
-			show_dump = true
-		} else if arg == '--mode' || arg.starts_with('--mode=') {
-			mut value := arg.all_after('--mode=')
-			if arg == '--mode' {
-				if i >= args.len {
-					return fail(mut out, '--mode needs a value')
-				}
+
+		mut value := ''
+		name := arg.all_before('=')
+		if name in value_options {
+			if arg.contains('=') {
+				value = arg.all_after('=')
+			} else if i < args.len {
 				value = args[i]
 				i++
+			} else {
+				return fail(mut out, '${arg} needs a value')
 			}
-			opts = rules.Options{
-				mode: match value {
-					'procedure' { rules.Mode.procedure }
-					'description' { rules.Mode.description }
-					else { return fail(mut out, 'unknown mode "${value}"') }
+			arg = name
+		}
+
+		match arg {
+			'-h', '--help' {
+				out.write_string(help)
+				return 0
+			}
+			'--dump' {
+				// Not in the help: it's for testing the parsers.
+				show_dump = true
+			}
+			'--mode' {
+				cli.mode = parse_mode(value) or { return fail(mut out, err.msg()) }
+			}
+			'--dictionary' {
+				cli.dictionaries << value
+			}
+			'--strict' {
+				cli.strict = true
+			}
+			'--disable' {
+				for id in value.split(',') {
+					cli.disabled << parse_rule_id(id.trim_space()) or {
+						return fail(mut out, err.msg())
+					}
 				}
 			}
-		} else if arg.starts_with('-') && arg != '-' {
-			return fail(mut out, 'unknown option "${arg}"')
-		} else {
-			paths << arg
+			'--config' {
+				config_path = value
+			}
+			'--no-config' {
+				use_config = false
+			}
+			else {
+				if arg.starts_with('-') && arg != '-' {
+					return fail(mut out, 'unknown option "${arg}"')
+				}
+				paths << arg
+			}
 		}
 	}
 
@@ -76,8 +118,25 @@ fn run(args []string, read_stdin fn () string, mut out strings.Builder) int {
 		paths << '-'
 	}
 
+	// The options for each config file, so that its dictionaries are only
+	// loaded once.
+	mut options := map[string]rules.Options{}
 	mut files := []report.File{}
 	for path in paths {
+		mut config := config_path
+		if config == '' && use_config {
+			dir := if path == '-' { os.getwd() } else { os.dir(path) }
+			config = find_config(dir) or { '' }
+		}
+		if config !in options {
+			mut settings := Settings{}
+			if config != '' {
+				settings = load_config(config) or { return fail(mut out, err.msg()) }
+			}
+			merged := settings.merge(cli)
+			options[config] = merged.options() or { return fail(mut out, err.msg()) }
+		}
+
 		mut name := path
 		mut src := ''
 		if path == '-' {
@@ -87,13 +146,13 @@ fn run(args []string, read_stdin fn () string, mut out strings.Builder) int {
 			src = os.read_file(path) or { return fail(mut out, 'cannot read ${path}: ${err}') }
 		}
 
-		doc := parser.for_path(path).parse(src)
+		doc := parsers.for_path(path).parse(src)
 		if show_dump {
 			out.write_string(doc.dump())
 		} else {
 			files << report.File{
 				path:     name
-				problems: rules.check(doc, opts)
+				problems: rules.check(doc, options[config])
 			}
 		}
 	}

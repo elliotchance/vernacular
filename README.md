@@ -26,6 +26,14 @@ Options:
 
 - `--mode procedure|description`: the kind of text, which changes some limits
   (default: `procedure`).
+- `--dictionary FILE`: also use the words in a dictionary file (see
+  [Dictionaries](#dictionaries)). Can be given more than once.
+- `--strict`: also report words that aren't in a dictionary (rule 1.1). Needs a
+  dictionary with approved words.
+- `--disable RULE[,RULE...]`: don't check these rules, such as `6.6` or `GR-6`.
+- `--config FILE`: use the settings in `FILE`, instead of the nearest
+  `.vernacular.toml`.
+- `--no-config`: don't use a `.vernacular.toml`.
 
 The exit status is `0` if there are no problems, `1` if there are, and `2` for
 errors.
@@ -52,7 +60,7 @@ Each rule is named after its number in the standard.
 Quoted text isn't checked by 1.1, 1.14, 4.2, 8.1 or GR-6, since it's usually a
 label or text on a screen that can't be changed.
 
-### Dictionary
+### Dictionaries
 
 STE permits only the words in its dictionary, and technical nouns and
 technical verbs (such as part names, and verbs like "ream"). The dictionary of
@@ -64,23 +72,49 @@ ASD-STE100 can't be copied, so vernacular has its own lists in `dictionary/`:
 - `spelling.txt` has British English spellings and their American English
   spellings.
 
-Words that aren't in these lists aren't reported, since they can be technical
-nouns or technical verbs.
+A project can add its own dictionaries with `--dictionary` or in
+`.vernacular.toml`. Each line has the forms of a word (or phrase), its part of
+speech, and approved alternatives if it's not approved, separated by `|`:
 
-Words are counted for sentence length as rules 8.4 to 8.7 say:
+```
+# Approved words.
+remove, removes, removed | v
+make sure, makes sure, made sure | v
 
-- Each item of a vertical list is a sentence of its own, separate from the
-  sentence before the list. A line that starts with `-`, `*`, `•`, `1.`, `a)`
-  or `(1)` is an item, and the marker isn't counted.
-- Text in parentheses counts as one word, and is also a sentence of its own.
-- A number together with its unit of measurement counts as one word (`20 kg`,
-  `10 °C`, `10 degrees Celsius`), and so do `No. 1`, abbreviations,
-  alphanumeric identifiers (`36L7`) and hyphenated words.
-- Quoted text counts as one word, in quotation marks or in uppercase letters
-  (`the TEST POWER switch`).
-- A run of capitalized words, not at the start of a sentence, counts as one
-  word, since it's usually a proper noun, title or heading (`the United States
-  of America`, `refer to Fault Isolation`).
+# Technical nouns (tn) and technical verbs (tv).
+reamer, reamers | tn
+ream, reams, reamed | tv
+
+# Words that are not approved, with an alternative for each form.
+leverage, leverages, leveraged | v | use, uses, used
+```
+
+The parts of speech are `n`, `v`, `adj`, `adv`, `prep`, `conj`, `pron`, `art`,
+`tn` and `tv`. A word in a later dictionary replaces the same word in an
+earlier one, so a project can approve a word that vernacular's list doesn't.
+
+Words that aren't in any dictionary are only reported with `--strict`, since
+they can be technical nouns or technical verbs. Even then, numbers, units,
+words in uppercase (`NASA`) and capitalized words that don't start a sentence
+(names) aren't reported. `--strict` needs a dictionary with approved words,
+such as one that you have permission to make from ASD-STE100.
+
+### Configuration
+
+A `.vernacular.toml` file has settings for the documents in its folder, and
+the folders inside it:
+
+```toml
+mode = "description"
+strict = true
+disable = ["6.6", "GR-6"]
+dictionaries = ["glossary.txt"]
+```
+
+vernacular uses the `.vernacular.toml` in each file's folder, or the nearest
+folder above it (for stdin, above the current folder). Paths in it are
+relative to its folder. Options on the command line are used with it:
+`--mode` replaces `mode`, and the others add to it.
 
 ## Development
 
@@ -124,7 +158,9 @@ The pump moves the fuel from the tank to the engine through two filters.
 --- expected ---
 ```
 
-- `# args:` lines at the top are passed to vernacular.
+- `# args:` lines at the top are passed to vernacular, after `--no-config`, so
+  that a `.vernacular.toml` above the tests doesn't change them. Files that
+  tests use (such as dictionaries) have extensions other than `.txt`.
 - A `# exit:` line at the top gives the exit status. Without one, it must be `0`
   when the expected output is empty, and not `0` otherwise.
 - Like [vsql](https://github.com/elliotchance/vsql), files and test

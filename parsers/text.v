@@ -1,4 +1,4 @@
-module parser
+module parsers
 
 import document { Document, Paragraph, Sentence, Token }
 import encoding.utf8

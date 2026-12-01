@@ -1,0 +1,5 @@
+# args: --dictionary tests/cli/bad-columns.dict
+# exit: 2
+Clean the filter.
+--- expected ---
+vernacular: tests/cli/bad-columns.dict:2: needs 2 or 3 columns separated by "|"

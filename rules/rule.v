@@ -4,6 +4,7 @@
 // "std_5_1_sentence_length".
 module rules
 
+import dictionary
 import document
 
 // Problem is one place where the text breaks a rule.
@@ -25,6 +26,12 @@ pub enum Mode {
 pub struct Options {
 pub:
 	mode Mode
+	// The words that are known.
+	words dictionary.Dictionary = dictionary.builtin()
+	// Report words that aren't in the dictionary (rule 1.1).
+	strict bool
+	// The ids of rules that aren't checked.
+	disabled []string
 }
 
 pub interface Rule {
@@ -50,7 +57,9 @@ pub fn all() []Rule {
 pub fn check(doc document.Document, opts Options) []Problem {
 	mut problems := []Problem{}
 	for rule in all() {
-		problems << rule.check(doc, opts)
+		if rule.id() !in opts.disabled {
+			problems << rule.check(doc, opts)
+		}
 	}
 	problems.sort_with_compare(fn (a &Problem, b &Problem) int {
 		if a.line != b.line {
@@ -59,6 +68,16 @@ pub fn check(doc document.Document, opts Options) []Problem {
 		return a.col - b.col
 	})
 	return problems
+}
+
+// find is the rule with an id, ignoring case: "gr-6" is GR-6.
+pub fn find(id string) ?Rule {
+	for rule in all() {
+		if rule.id().to_lower() == id.to_lower() {
+			return rule
+		}
+	}
+	return none
 }
 
 // test_prefix is the start of the names of the rule's file and its directory

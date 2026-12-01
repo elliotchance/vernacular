@@ -1,0 +1,7 @@
+# args: --config tests/cli/config/description.toml --mode procedure
+The pump moves the fuel from the tank to the engine through two filters and a valve that controls the pressure in the fuel line.
+Leverage the valve, e.g. the main one.
+--- expected ---
+<stdin>:1:1: STE 5.1: procedural sentence has 25 words (max 20)
+<stdin>:2:1: STE 1.1: "Leverage" is not approved (use "Use")
+2 problems

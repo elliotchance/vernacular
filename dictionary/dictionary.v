@@ -1,30 +1,128 @@
-// Package dictionary has vernacular's own word lists, which are embedded in
-// the binary. They're not the dictionary of ASD-STE100, which can't be copied.
+// Package dictionary has the words that vernacular knows: its own word lists,
+// which are embedded in the binary, and dictionaries that are loaded from
+// files. vernacular's lists are not the dictionary of ASD-STE100, which can't
+// be copied.
+//
+// A dictionary file has a line for each word (or phrase), with its forms, its
+// part of speech, and approved alternatives if it's not approved, separated
+// by "|":
+//
+//   remove, removes, removed | v
+//   utilize, utilizes, utilized | v | use, uses, used
+//   reamer, reamers | tn
+//
+// Blank lines and lines starting with "#" are ignored. See not_approved.txt
+// for more.
 module dictionary
 
-// Entry is one form of a word (or phrase) that is not approved.
+import os
+
+// The parts of speech. "tn" and "tv" are technical nouns and technical verbs,
+// which STE permits (rules 1.5 and 1.12), so they can't have alternatives.
+const parts_of_speech = ['n', 'v', 'adj', 'adv', 'prep', 'conj', 'pron', 'art', 'tn', 'tv']
+
+// Entry is one form of a word (or phrase).
 pub struct Entry {
 pub:
 	// The form, in lowercase, with words separated by one space.
 	form string
-	// The part of speech: n, v, adj, adv, prep or conj.
+	// The part of speech: one of parts_of_speech.
 	part_of_speech string
 	// The approved alternatives for this form, as choices: ["about",
-	// "almost"].
+	// "almost"]. It's empty if the form is approved.
 	alternatives []string
 }
 
-const not_approved = parse_not_approved($embed_file('not_approved.txt').to_string())
+// is_approved is true if the form can be used: it's an approved word, a
+// technical noun or a technical verb.
+pub fn (e Entry) is_approved() bool {
+	return e.alternatives.len == 0
+}
+
+// Dictionary is the words that are known. A word added later replaces the
+// same word added before, so a project's dictionary can approve a word that
+// vernacular's list doesn't.
+pub struct Dictionary {
+mut:
+	entries map[string]Entry
+pub mut:
+	// The number of words in the longest form.
+	longest_phrase int = 1
+	// Whether any form is approved. --strict reports every word that isn't
+	// known, so it needs them.
+	has_approved bool
+}
+
+const builtin_src = $embed_file('not_approved.txt').to_string()
 const american = parse_spelling($embed_file('spelling.txt').to_string())
 
-// longest_phrase is the number of words in the longest form that is not
-// approved.
-pub const longest_phrase = longest(not_approved.keys())
+// builtin is vernacular's own list of words that are not approved.
+pub fn builtin() Dictionary {
+	mut d := Dictionary{}
+	d.add(builtin_src, 'not_approved.txt') or { panic(err) }
+	return d
+}
 
-// not_approved_form is the entry for a word or phrase (in lowercase, with
-// words separated by one space) that is not approved.
-pub fn not_approved_form(form string) ?Entry {
-	return not_approved[form] or { return none }
+// load_file adds the words in a dictionary file.
+pub fn (mut d Dictionary) load_file(path string) ! {
+	src := os.read_file(path) or { return error('cannot read dictionary ${path}: ${err}') }
+	d.add(src, path)!
+}
+
+// add adds the words in a dictionary. name is for errors.
+pub fn (mut d Dictionary) add(src string, name string) ! {
+	for i, raw in src.split_into_lines() {
+		line := raw.trim_space()
+		if line == '' || line.starts_with('#') {
+			continue
+		}
+		where := '${name}:${i + 1}'
+
+		columns := line.split('|').map(it.trim_space())
+		if columns.len !in [2, 3] {
+			return error('${where}: needs 2 or 3 columns separated by "|"')
+		}
+		forms := split_list(columns[0])
+		if forms.len == 0 {
+			return error('${where}: needs at least one form')
+		}
+		part_of_speech := columns[1].to_lower()
+		if part_of_speech !in parts_of_speech {
+			known := parts_of_speech.join(', ')
+			return error('${where}: unknown part of speech "${columns[1]}" (use one of ${known})')
+		}
+
+		mut alternatives := []string{len: forms.len}
+		if columns.len == 3 {
+			if part_of_speech in ['tn', 'tv'] {
+				return error('${where}: a technical noun or verb is approved, so it has no alternatives')
+			}
+			alternatives = pair(forms, split_list(columns[2])) or {
+				return error('${where}: ${err}')
+			}
+		}
+
+		for j, form in forms {
+			d.entries[form] = Entry{
+				form:           form
+				part_of_speech: part_of_speech
+				alternatives:   alternatives[j].split(' or ').map(it.trim_space()).filter(it != '')
+			}
+			words := form.split(' ').len
+			if words > d.longest_phrase {
+				d.longest_phrase = words
+			}
+			if columns.len == 2 {
+				d.has_approved = true
+			}
+		}
+	}
+}
+
+// lookup is the entry for a word or phrase (in lowercase, with words
+// separated by one space).
+pub fn (d Dictionary) lookup(form string) ?Entry {
+	return d.entries[form] or { return none }
 }
 
 // american_spelling is the American English spelling of a word (in
@@ -33,55 +131,26 @@ pub fn american_spelling(word string) ?string {
 	return american[word] or { return none }
 }
 
-// parse_not_approved reads not_approved.txt. Any mistake in it panics, so
-// that it's found by the tests.
-fn parse_not_approved(src string) map[string]Entry {
-	mut entries := map[string]Entry{}
-	for n, line in data_lines(src) {
-		columns := line.split('|').map(it.trim_space())
-		if columns.len != 3 {
-			panic('not_approved.txt:${n}: needs 3 columns separated by "|"')
-		}
-		forms := split_list(columns[0])
-		alternatives := pair(forms, split_list(columns[2]), 'not_approved.txt', n)
-		for i, form in forms {
-			entries[form] = Entry{
-				form:           form
-				part_of_speech: columns[1]
-				alternatives:   alternatives[i].split(' or ').map(it.trim_space())
-			}
-		}
-	}
-	return entries
-}
-
 fn parse_spelling(src string) map[string]string {
 	mut spellings := map[string]string{}
-	for n, line in data_lines(src) {
+	for i, raw in src.split_into_lines() {
+		line := raw.trim_space()
+		if line == '' || line.starts_with('#') {
+			continue
+		}
 		columns := line.split('|').map(it.trim_space())
 		if columns.len != 2 {
-			panic('spelling.txt:${n}: needs 2 columns separated by "|"')
+			panic('spelling.txt:${i + 1}: needs 2 columns separated by "|"')
 		}
 		british := split_list(columns[0])
-		american_forms := pair(british, split_list(columns[1]), 'spelling.txt', n)
-		for i, word in british {
-			spellings[word] = american_forms[i]
+		american_forms := pair(british, split_list(columns[1])) or {
+			panic('spelling.txt:${i + 1}: ${err}')
+		}
+		for j, word in british {
+			spellings[word] = american_forms[j]
 		}
 	}
 	return spellings
-}
-
-// data_lines is the lines of a data file that aren't blank or comments, by
-// their line number.
-fn data_lines(src string) map[int]string {
-	mut lines := map[int]string{}
-	for i, line in src.split_into_lines() {
-		trimmed := line.trim_space()
-		if trimmed != '' && !trimmed.starts_with('#') {
-			lines[i + 1] = trimmed
-		}
-	}
-	return lines
 }
 
 fn split_list(s string) []string {
@@ -89,23 +158,12 @@ fn split_list(s string) []string {
 }
 
 // pair gives each form its alternative. One alternative is for every form.
-fn pair(forms []string, alternatives []string, file string, line int) []string {
+fn pair(forms []string, alternatives []string) ![]string {
 	if alternatives.len == 1 {
 		return []string{len: forms.len, init: alternatives[0]}
 	}
-	if forms.len == 0 || alternatives.len != forms.len {
-		panic('${file}:${line}: needs one alternative, or one for each form')
+	if alternatives.len != forms.len {
+		return error('needs one alternative, or one for each form')
 	}
 	return alternatives
-}
-
-fn longest(forms []string) int {
-	mut max := 1
-	for form in forms {
-		words := form.split(' ').len
-		if words > max {
-			max = words
-		}
-	}
-	return max
 }

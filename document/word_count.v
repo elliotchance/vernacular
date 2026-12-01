@@ -212,8 +212,13 @@ fn find_token(tokens []Token, start int, text string) ?int {
 	return none
 }
 
+// is_unit is true for a unit of measurement: "kg", "mm", "volts".
+pub fn is_unit(text string) bool {
+	return text in unit_symbols || text.to_lower() in unit_words || text in ['°', '%']
+}
+
 // is_number is true for "10", "1.5" and "2,000".
-fn is_number(text string) bool {
+pub fn is_number(text string) bool {
 	if text == '' || !text[0].is_digit() {
 		return false
 	}
