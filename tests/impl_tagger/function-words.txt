@@ -1,5 +1,7 @@
 # args: --tags
 # exit: 0
 The operator and I can see it from below, but not with this.
+The index cannot include rows.
 --- expected ---
 The/determiner operator/unknown and/conjunction I/pronoun can/verb+modal see/unknown it/pronoun from/preposition below/preposition ,/punctuation but/conjunction not/adverb with/preposition this/determiner ./punctuation
+The/determiner index/unknown cannot/verb+modal include/unknown rows/unknown ./punctuation

@@ -1,0 +1,4 @@
+# args: --mode description
+The index cannot include rows that it cannot see yet.
+The fuel pump cannot supply fuel.
+--- expected ---
