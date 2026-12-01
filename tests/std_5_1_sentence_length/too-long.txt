@@ -1,0 +1,4 @@
+Remove the four bolts from the cover and then carefully lift the cover away from the housing before you clean it.
+--- expected ---
+<stdin>:1:1: STE 5.1: procedural sentence has 21 words (max 20)
+1 problem

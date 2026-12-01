@@ -1,0 +1,2 @@
+Remove the four bolts from the cover and then lift the cover away from the housing before you clean it.
+--- expected ---

@@ -1,0 +1,5 @@
+# args: --mode=description
+The pump moves the fuel from the tank to the engine through two filters and a valve that controls the pressure in the fuel line at all times.
+--- expected ---
+<stdin>:1:1: STE 6.3: descriptive sentence has 28 words (max 25)
+1 problem

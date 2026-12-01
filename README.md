@@ -1,0 +1,103 @@
+# vernacular 💬
+
+vernacular checks that text follows
+[Simplified Technical English](https://www.asd-ste100.org) (ASD-STE100), the
+controlled language for technical documentation.
+
+> [!NOTE]
+> vernacular is early work. It only checks sentence length so far.
+
+## Usage
+
+```bash
+vernacular [options] [file ...]
+```
+
+It reads stdin if no files are given, or for a file named `-`. Each problem is
+printed on its own line:
+
+```
+$ vernacular install.txt
+install.txt:14:1: STE 5.1: procedural sentence has 23 words (max 20)
+1 problem
+```
+
+Options:
+
+- `--mode procedure|description`: the kind of text, which changes some limits
+  (default: `procedure`).
+
+The exit status is `0` if there are no problems, `1` if there are, and `2` for
+errors.
+
+The standard itself is free from ASD:
+[ASD-STE100 Issue 9](https://www.asd-ste100.org/assets/files/ASD-STE100_ISSUE9.pdf).
+It isn't included in this repository, since ASD keeps the copyright.
+
+## Rules
+
+Each rule is named after its number in the standard.
+
+| Rule | Checks |
+|---|---|
+| 5.1 | At most 20 words in a sentence of a procedure (the default `--mode`). |
+| 6.3 | At most 25 words in a sentence of a description (`--mode description`). |
+
+Numbers count as words, and punctuation doesn't.
+
+## Development
+
+```bash
+v . && ./vernacular test
+```
+
+`vernacular test` runs every test in `tests/`, or only the files and
+directories given, and prints the results in
+[TAP](https://testanything.org) version 13. A failed test has a YAML block with
+why it failed, and the expected and actual output:
+
+```
+TAP version 13
+1..2
+not ok 1 - tests/std_5_1_sentence_length/too-long.txt
+  ---
+  message: 'output differs'
+  expected: |
+    <stdin>:1:1: STE 5.1: procedural sentence has 20 words (max 20)
+    1 problem
+  actual: |
+    <stdin>:1:1: STE 5.1: procedural sentence has 21 words (max 20)
+    1 problem
+  ...
+ok 2 - rule 5.1 has tests in tests/std_5_1_*/
+```
+
+To read it in a terminal, pipe it to a TAP reporter, such as
+`./vernacular test | prove -e cat /dev/stdin`, or any reporter from npm.
+
+`vernacular test --update` rewrites the expected output of each test from what
+vernacular actually prints.
+
+Each test is a text file with the input, a `--- expected ---` line, and the
+exact output:
+
+```
+# args: --mode description
+The pump moves the fuel from the tank to the engine through two filters.
+--- expected ---
+```
+
+- `# args:` lines at the top are passed to vernacular.
+- A `# exit:` line at the top gives the exit status. Without one, it must be `0`
+  when the expected output is empty, and not `0` otherwise.
+- Like [vsql](https://github.com/elliotchance/vsql), files and test
+  directories for a rule of the standard start with `std_` and its number, such
+  as `rules/std_5_1_sentence_length.v` and `tests/std_5_1_sentence_length/`.
+  Every rule must have a test directory.
+- `--dump` (used by `tests/parser/`) prints how the input was split into
+  paragraphs, sentences and tokens.
+
+## License
+
+MIT. Simplified Technical English and ASD-STE100 are trademarks of ASD,
+Brussels. vernacular is not affiliated with ASD.

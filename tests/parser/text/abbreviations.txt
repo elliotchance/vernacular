@@ -1,0 +1,10 @@
+# args: --dump
+# exit: 0
+Use a 1.5 mm drill, e.g. the small one. Then clean it.
+Use the U.S. method, approx. two times. Compare fig. 3 vs. fig. 4.
+--- expected ---
+paragraph 1
+  sentence 1:1 Use|a|1.5|mm|drill|,|e.g.|the|small|one|.
+  sentence 1:41 Then|clean|it|.
+  sentence 2:1 Use|the|U.S.|method|,|approx.|two|times|.
+  sentence 2:41 Compare|fig.|3|vs.|fig.|4|.

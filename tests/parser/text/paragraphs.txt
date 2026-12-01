@@ -1,0 +1,13 @@
+# args: --dump
+# exit: 0
+Clean the filter.
+Then remove the cover.
+
+   
+Install the new filter
+--- expected ---
+paragraph 1
+  sentence 1:1 Clean|the|filter|.
+  sentence 2:1 Then|remove|the|cover|.
+paragraph 2
+  sentence 5:1 Install|the|new|filter

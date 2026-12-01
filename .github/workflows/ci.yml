@@ -1,0 +1,46 @@
+name: CI
+
+# Every pull request into main runs the tests on Linux.
+on:
+  workflow_dispatch:
+  pull_request:
+    branches:
+      - main
+
+# A new push to a pull request cancels its previous run.
+concurrency:
+  group: ci-${{ github.event.pull_request.number || github.run_id }}
+  cancel-in-progress: true
+
+jobs:
+  # vernacular is built with a V release, so CI doesn't break when V master
+  # does. Update V_VERSION when moving to a newer release.
+  test:
+    name: Test
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v7
+
+      # The prebuilt release, since building V from source fails when V's
+      # generated C (vlang/vc) has moved on since the release.
+      - name: Set up V
+        env:
+          V_VERSION: 0.5.2
+        run: |
+          curl -fsSL -o "$RUNNER_TEMP/v.zip" "https://github.com/vlang/v/releases/download/$V_VERSION/v_linux.zip"
+          unzip -q "$RUNNER_TEMP/v.zip" -d "$RUNNER_TEMP"
+          echo "$RUNNER_TEMP/v" >> "$GITHUB_PATH"
+
+      - name: Show version
+        run: v version
+
+      - name: Check formatting
+        run: v fmt -verify .
+
+      - name: Build
+        run: v .
+
+      - name: Test
+        run: ./vernacular test
