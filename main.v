@@ -20,6 +20,9 @@ Options:
       instructions, and a description if not.
   --dictionary FILE
       Also use the words in a dictionary file. Can be given more than once.
+  --root DIR
+      The folder that the "files:" patterns of --dictionary are from. The
+      default is the current folder.
   --strict
       Report words that are not in a dictionary (rule 1.1). Needs a dictionary
       with approved words.
@@ -46,7 +49,8 @@ problems, and 2 for errors, which are written to stderr.
 '
 
 // Options that are followed by a value, as "--mode x" or "--mode=x".
-const value_options = ['--mode', '--dictionary', '--disable', '--config', '--input', '--output']
+const value_options = ['--mode', '--dictionary', '--root', '--disable', '--config', '--input',
+	'--output']
 
 fn main() {
 	mut out := strings.new_builder(1024)
@@ -79,6 +83,7 @@ fn run(args []string, read_stdin fn () string, mut out strings.Builder, mut erro
 	mut input := ''
 	mut output := 'text'
 	mut paths := []string{}
+	mut root := ''
 	mut i := 0
 	for i < args.len {
 		mut arg := args[i]
@@ -115,7 +120,15 @@ fn run(args []string, read_stdin fn () string, mut out strings.Builder, mut erro
 				cli.mode = parse_mode(value) or { return fail(mut errors, err.msg()) }
 			}
 			'--dictionary' {
-				cli.dictionaries << value
+				cli.dictionaries << DictionaryFile{
+					path: value
+				}
+			}
+			'--root' {
+				if !os.is_dir(value) {
+					return fail(mut errors, '--root: no such folder: ${value}')
+				}
+				root = value
 			}
 			'--strict' {
 				cli.strict = true
@@ -159,6 +172,12 @@ fn run(args []string, read_stdin fn () string, mut out strings.Builder, mut erro
 		paths << '-'
 	}
 
+	// The patterns of the dictionaries on the command line are from --root,
+	// wherever it is in the arguments.
+	for mut file in cli.dictionaries {
+		file.base = if root == '' { os.getwd() } else { root }
+	}
+
 	// The options for each config file, so that its dictionaries are only
 	// loaded once.
 	mut options := map[string]rules.Options{}
@@ -187,19 +206,24 @@ fn run(args []string, read_stdin fn () string, mut out strings.Builder, mut erro
 			src = os.read_file(path) or { return fail(mut errors, 'cannot read ${path}: ${err}') }
 		}
 
+		// The entries of the dictionaries with "files:" are only for some files.
+		opts := rules.Options{
+			...options[config]
+			words: options[config].words.for_path(if path == '-' { '' } else { path })
+		}
 		parser := parsers.for_name(input) or { parsers.for_path(path) }
 		doc := parser.parse(src)
 		if show_dump {
 			out.write_string(doc.dump())
 		} else if show_tags {
 			for sentence in doc.unquoted_sentences() {
-				tags := tagger.tag(sentence, options[config].words)
+				tags := tagger.tag(sentence, opts.words)
 				out.write_string(tags.map(it.str()).join(' ') + '\n')
 			}
 		} else {
 			files << report.File{
 				path:     name
-				problems: rules.check(doc, options[config])
+				problems: rules.check(doc, opts)
 			}
 		}
 	}

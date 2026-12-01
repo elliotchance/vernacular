@@ -1,0 +1,5 @@
+# args: --dictionary tests/impl_cli/column-twice.dict
+# exit: 2
+Clean the filter.
+--- expected ---
+vernacular: tests/impl_cli/column-twice.dict:1: "instead:" is given more than once

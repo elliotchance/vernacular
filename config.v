@@ -26,7 +26,16 @@ mut:
 	mode         ?rules.Mode
 	strict       bool
 	disabled     []string
-	dictionaries []string
+	dictionaries []DictionaryFile
+}
+
+// DictionaryFile is a dictionary to load. The patterns of its "files:" columns
+// are paths from base: the folder of the .vernacular.toml that has it, or
+// --root (the current folder by default) for --dictionary.
+struct DictionaryFile {
+	path string
+mut:
+	base string
 }
 
 // merge is s with other's settings added, or replacing its mode.
@@ -44,8 +53,8 @@ fn (s Settings) merge(other Settings) Settings {
 // options are the settings for the rules. The dictionaries are loaded now.
 fn (s Settings) options() !rules.Options {
 	mut words := dictionary.builtin()
-	for path in s.dictionaries {
-		words.load_file(path)!
+	for file in s.dictionaries {
+		words.load_file(file.path, file.base)!
 	}
 	if s.strict && !words.has_approved {
 		return error('strict needs a dictionary with approved words (use --dictionary)')
@@ -82,10 +91,13 @@ fn load_config(path string) !Settings {
 			}
 			'dictionaries' {
 				for file in config_strings(path, key, value)! {
-					s.dictionaries << if os.is_abs_path(file) {
-						file
-					} else {
-						os.join_path(os.dir(path), file)
+					s.dictionaries << DictionaryFile{
+						path: if os.is_abs_path(file) {
+							file
+						} else {
+							os.join_path(os.dir(path), file)
+						}
+						base: os.dir(path)
 					}
 				}
 			}

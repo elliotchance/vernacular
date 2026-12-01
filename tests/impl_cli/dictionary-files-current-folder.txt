@@ -1,0 +1,14 @@
+# args: --dictionary tests/impl_cli/files/scope/cwd.dict tests/impl_cli/files/scope/guide/install.txt tests/impl_cli/files/scope/other/guide/install.txt
+--- expected ---
+tests/impl_cli/files/scope/guide/install.txt:1:1: STE 1.1: "Eliminate" is not approved (use "Remove")
+tests/impl_cli/files/scope/guide/install.txt:1:38: STE 1.1: "Utilize" is not approved (use "Use")
+tests/impl_cli/files/scope/guide/install.txt:1:56: STE 1.1: "Commence" is not approved (use "Start")
+tests/impl_cli/files/scope/guide/install.txt:1:75: STE 1.1: "Attempt" is not approved (use "Try")
+tests/impl_cli/files/scope/guide/install.txt:1:95: STE 1.1: "Endeavor" is not approved (use "Try")
+tests/impl_cli/files/scope/other/guide/install.txt:1:1: STE 1.1: "Eliminate" is not approved (use "Remove")
+tests/impl_cli/files/scope/other/guide/install.txt:1:21: STE 1.1: "Assist" is not approved (use "Help")
+tests/impl_cli/files/scope/other/guide/install.txt:1:38: STE 1.1: "Utilize" is not approved (use "Use")
+tests/impl_cli/files/scope/other/guide/install.txt:1:56: STE 1.1: "Commence" is not approved (use "Start")
+tests/impl_cli/files/scope/other/guide/install.txt:1:75: STE 1.1: "Attempt" is not approved (use "Try")
+tests/impl_cli/files/scope/other/guide/install.txt:1:95: STE 1.1: "Endeavor" is not approved (use "Try")
+11 problems in 2 files

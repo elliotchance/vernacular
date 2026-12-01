@@ -1,0 +1,5 @@
+# args: --root tests/impl_cli/files/missing
+# exit: 2
+Clean the filter.
+--- expected ---
+vernacular: --root: no such folder: tests/impl_cli/files/missing

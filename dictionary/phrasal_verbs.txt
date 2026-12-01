@@ -6,21 +6,21 @@
 # It has the same format as not_approved.txt. Only the verb and the word right
 # after it are found, so "put the fire out" isn't.
 
-give off, gives off, gave off, given off | v | release, releases, released, released
-give up, gives up, gave up, given up | v | stop, stops, stopped, stopped
-put out, puts out | v | extinguish, extinguishes
-set up, sets up | v | prepare, prepares
-find out, finds out, found out | v | find, finds, found
-point out, points out, pointed out | v | show, shows, showed
-turn on, turns on, turned on | v | start or energize, starts or energizes, started or energized
-turn off, turns off, turned off | v | stop or de-energize, stops or de-energizes, stopped or de-energized
-turn up, turns up, turned up | v | increase, increases, increased
-turn down, turns down, turned down | v | decrease, decreases, decreased
-go on, goes on, went on | v | continue, continues, continued
-keep on, keeps on, kept on | v | continue, continues, continued
-go over, goes over, went over | v | examine, examines, examined
-check out, checks out, checked out | v | examine, examines, examined
-fill up, fills up, filled up | v | fill, fills, filled
-top up, tops up, topped up | v | fill, fills, filled
-clean up, cleans up, cleaned up | v | clean, cleans, cleaned
-start up, starts up, started up | v | start, starts, started
+give off, gives off, gave off, given off | v | instead: release, releases, released, released
+give up, gives up, gave up, given up | v | instead: stop, stops, stopped, stopped
+put out, puts out | v | instead: extinguish, extinguishes
+set up, sets up | v | instead: prepare, prepares
+find out, finds out, found out | v | instead: find, finds, found
+point out, points out, pointed out | v | instead: show, shows, showed
+turn on, turns on, turned on | v | instead: start or energize, starts or energizes, started or energized
+turn off, turns off, turned off | v | instead: stop or de-energize, stops or de-energizes, stopped or de-energized
+turn up, turns up, turned up | v | instead: increase, increases, increased
+turn down, turns down, turned down | v | instead: decrease, decreases, decreased
+go on, goes on, went on | v | instead: continue, continues, continued
+keep on, keeps on, kept on | v | instead: continue, continues, continued
+go over, goes over, went over | v | instead: examine, examines, examined
+check out, checks out, checked out | v | instead: examine, examines, examined
+fill up, fills up, filled up | v | instead: fill, fills, filled
+top up, tops up, topped up | v | instead: fill, fills, filled
+clean up, cleans up, cleaned up | v | instead: clean, cleans, cleaned
+start up, starts up, started up | v | instead: start, starts, started

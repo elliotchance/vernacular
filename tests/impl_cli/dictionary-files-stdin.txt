@@ -1,0 +1,5 @@
+# args: --dictionary tests/impl_cli/files/scope/everywhere.dict
+Attempt the repair.
+--- expected ---
+<stdin>:1:1: STE 1.1: "Attempt" is not approved (use "Try")
+1 problem

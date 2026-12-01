@@ -4,9 +4,9 @@
 # approved alternative.
 #
 # Each line has the forms of a word (or a phrase), its part of speech, and an
-# alternative for each form, separated by "|":
+# alternative for each form (after "instead:"), separated by "|":
 #
-#   utilize, utilizes, utilized | v | use, uses, used
+#   utilize, utilizes, utilized | v | instead: use, uses, used
 #
 # When there's only one alternative, it's for every form. An alternative can
 # have choices, separated by " or ". Leave out forms that are often a
@@ -16,70 +16,70 @@
 # (preposition), conj (conjunction).
 
 # Verbs
-accomplish, accomplishes, accomplished | v | do, does, did or done
-allow, allows, allowed | v | let, lets, let or permitted
-assist, assists, assisted | v | help, helps, helped
-attempt, attempts, attempted | v | try, tries, tried
-commence, commences, commenced | v | start, starts, started
-comprise, comprises, comprised | v | include, includes, included
-demonstrate, demonstrates, demonstrated | v | show, shows, showed or shown
-determine, determines, determined | v | find, finds, found
-eliminate, eliminates, eliminated | v | remove, removes, removed
-employ, employs, employed | v | use, uses, used
-endeavor, endeavors, endeavored | v | try, tries, tried
-ensure, ensures, ensured | v | make sure, makes sure, made sure
-exhibit, exhibits, exhibited | v | show, shows, showed or shown
-facilitate, facilitates, facilitated | v | help, helps, helped
-indicate, indicates, indicated | v | show, shows, showed or shown
-inform, informs, informed | v | tell, tells, told
-initiate, initiates, initiated | v | start, starts, started
-inspect, inspects, inspected | v | examine, examines, examined
-locate, locates | v | find, finds
-maintain, maintains, maintained | v | keep, keeps, kept
-modify, modifies, modified | v | change, changes, changed
-notify, notifies, notified | v | tell, tells, told
-obtain, obtains, obtained | v | get, gets, got
-observe, observes, observed | v | see, sees, saw or seen
-perform, performs, performed | v | do, does, did or done
-possess, possesses, possessed | v | have, has, had
-proceed, proceeds, proceeded | v | continue, continues, continued
-provide, provides | v | give, gives
-retain, retains, retained | v | keep, keeps, kept
-reveal, reveals, revealed | v | show, shows, showed or shown
-terminate, terminates, terminated | v | stop, stops, stopped
-utilize, utilizes, utilized | v | use, uses, used
-verify, verifies, verified | v | make sure, makes sure, made sure
+accomplish, accomplishes, accomplished | v | instead: do, does, did or done
+allow, allows, allowed | v | instead: let, lets, let or permitted
+assist, assists, assisted | v | instead: help, helps, helped
+attempt, attempts, attempted | v | instead: try, tries, tried
+commence, commences, commenced | v | instead: start, starts, started
+comprise, comprises, comprised | v | instead: include, includes, included
+demonstrate, demonstrates, demonstrated | v | instead: show, shows, showed or shown
+determine, determines, determined | v | instead: find, finds, found
+eliminate, eliminates, eliminated | v | instead: remove, removes, removed
+employ, employs, employed | v | instead: use, uses, used
+endeavor, endeavors, endeavored | v | instead: try, tries, tried
+ensure, ensures, ensured | v | instead: make sure, makes sure, made sure
+exhibit, exhibits, exhibited | v | instead: show, shows, showed or shown
+facilitate, facilitates, facilitated | v | instead: help, helps, helped
+indicate, indicates, indicated | v | instead: show, shows, showed or shown
+inform, informs, informed | v | instead: tell, tells, told
+initiate, initiates, initiated | v | instead: start, starts, started
+inspect, inspects, inspected | v | instead: examine, examines, examined
+locate, locates | v | instead: find, finds
+maintain, maintains, maintained | v | instead: keep, keeps, kept
+modify, modifies, modified | v | instead: change, changes, changed
+notify, notifies, notified | v | instead: tell, tells, told
+obtain, obtains, obtained | v | instead: get, gets, got
+observe, observes, observed | v | instead: see, sees, saw or seen
+perform, performs, performed | v | instead: do, does, did or done
+possess, possesses, possessed | v | instead: have, has, had
+proceed, proceeds, proceeded | v | instead: continue, continues, continued
+provide, provides | v | instead: give, gives
+retain, retains, retained | v | instead: keep, keeps, kept
+reveal, reveals, revealed | v | instead: show, shows, showed or shown
+terminate, terminates, terminated | v | instead: stop, stops, stopped
+utilize, utilizes, utilized | v | instead: use, uses, used
+verify, verifies, verified | v | instead: make sure, makes sure, made sure
 
 # Nouns
-assistance | n | help
-commencement | n | start
-methodology, methodologies | n | method, methods
-modification, modifications | n | change, changes
-utilization | n | use
+assistance | n | instead: help
+commencement | n | instead: start
+methodology, methodologies | n | instead: method, methods
+modification, modifications | n | instead: change, changes
+utilization | n | instead: use
 
 # Adjectives
-additional | adj | more
-adequate | adj | sufficient
-appropriate | adj | applicable or correct
-capable | adj | able
-essential | adj | necessary
-numerous | adj | many
+additional | adj | instead: more
+adequate | adj | instead: sufficient
+appropriate | adj | instead: applicable or correct
+capable | adj | instead: able
+essential | adj | instead: necessary
+numerous | adj | instead: many
 
 # Adverbs
-however | adv | but
-in addition | adv | also
-nevertheless | adv | but
-subsequently | adv | then
-therefore | adv | thus
+however | adv | instead: but
+in addition | adv | instead: also
+nevertheless | adv | instead: but
+subsequently | adv | instead: then
+therefore | adv | instead: thus
 
 # Prepositions and conjunctions
-beneath | prep | below
-concerning | prep | about
-due to | prep | because of
-in order to | prep | to
-prior to | prep | before
-regarding | prep | about
-subsequent to | prep | after
-upon | prep | on
-via | prep | through
-whilst | conj | while
+beneath | prep | instead: below
+concerning | prep | instead: about
+due to | prep | instead: because of
+in order to | prep | instead: to
+prior to | prep | instead: before
+regarding | prep | instead: about
+subsequent to | prep | instead: after
+upon | prep | instead: on
+via | prep | instead: through
+whilst | conj | instead: while

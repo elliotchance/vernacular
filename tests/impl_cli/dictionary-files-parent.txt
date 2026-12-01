@@ -1,0 +1,5 @@
+# args: --dictionary tests/impl_cli/files-parent.dict
+# exit: 2
+Clean the filter.
+--- expected ---
+vernacular: tests/impl_cli/files-parent.dict:1: "../docs/*.md": a pattern can't have "." or ".." in it
