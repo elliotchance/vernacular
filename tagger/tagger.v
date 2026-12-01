@@ -71,7 +71,7 @@ const number_words = words([
 
 const be_forms = ['am', 'is', 'are', 'was', 'were', 'be', 'been', 'being']
 const have_forms = ['have', 'has', 'had', 'having']
-const modals = ['can', 'could', 'may', 'might', 'must', 'shall', 'should', 'will', 'would']
+const modals = ['can', 'cannot', 'could', 'may', 'might', 'must', 'shall', 'should', 'will', 'would']
 
 const determiners = words([
 	'a an the this that these those each every all some any no its their his',

@@ -1,8 +1,10 @@
 The volume control can be adjusted.
 The temperature must not be adjusted.
 The sleeve will be adjusted by the robot.
+The pressure cannot be adjusted.
 --- expected ---
 <stdin>:1:20: STE 3.4 (warning): "can be adjusted" is a complex verb construction in the passive voice (use the active voice)
 <stdin>:2:17: STE 3.4 (warning): "must not be adjusted" is a complex verb construction in the passive voice (use the active voice)
 <stdin>:3:12: STE 3.4 (warning): "will be adjusted" is a complex verb construction in the passive voice (use the active voice)
-3 problems (3 warnings)
+<stdin>:4:14: STE 3.4 (warning): "cannot be adjusted" is a complex verb construction in the passive voice (use the active voice)
+4 problems (4 warnings)
