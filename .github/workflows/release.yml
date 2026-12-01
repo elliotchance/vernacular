@@ -1,0 +1,100 @@
+name: Release
+
+# Pushing a tag (such as v0.1.0) builds vernacular for each platform and adds
+# the binaries to the tag's GitHub release. The tests aren't run here: a pull
+# request only lands when its tests pass on the latest main (see ci.yml).
+#
+# A pull request that changes this file builds the binaries too, without a
+# release, so a broken build is found before the next tag.
+on:
+  push:
+    tags:
+      - 'v*'
+  pull_request:
+    paths:
+      - .github/workflows/release.yml
+
+concurrency:
+  group: release-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  build:
+    name: Build (${{ matrix.os }}-${{ matrix.arch }})
+    runs-on: ${{ matrix.runner }}
+    timeout-minutes: 30
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - { os: linux, arch: amd64, runner: ubuntu-latest, v_zip: v_linux.zip }
+          - { os: linux, arch: arm64, runner: ubuntu-24.04-arm, v_zip: v_linux_arm64.zip }
+          - { os: macos, arch: amd64, runner: macos-15-intel, v_zip: v_macos_x86_64.zip }
+          - { os: macos, arch: arm64, runner: macos-latest, v_zip: v_macos_arm64.zip }
+          - { os: windows, arch: amd64, runner: windows-latest, v_zip: v_windows.zip }
+    defaults:
+      run:
+        shell: bash
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v7
+
+      # The same V release as ci.yml.
+      - name: Set up V
+        env:
+          V_VERSION: 0.5.2
+        run: |
+          curl -fsSL -o "$RUNNER_TEMP/v.zip" "https://github.com/vlang/v/releases/download/$V_VERSION/${{ matrix.v_zip }}"
+          unzip -q "$RUNNER_TEMP/v.zip" -d "$RUNNER_TEMP"
+          echo "$RUNNER_TEMP/v" >> "$GITHUB_PATH"
+
+      - name: Show version
+        run: v version
+
+      - name: Build
+        run: v -prod .
+
+      # The archive is named for the tag, or "dev" for a pull request:
+      # vernacular-v0.1.0-linux-amd64.tar.gz, or .zip for Windows.
+      - name: Package
+        env:
+          VERSION: ${{ github.ref_type == 'tag' && github.ref_name || 'dev' }}
+        run: |
+          name="vernacular-$VERSION-${{ matrix.os }}-${{ matrix.arch }}"
+          mkdir dist
+          if [ "${{ matrix.os }}" = windows ]; then
+            7z a "dist/$name.zip" vernacular.exe README.md LICENSE
+          else
+            tar -czf "dist/$name.tar.gz" vernacular README.md LICENSE
+          fi
+
+      - name: Upload
+        uses: actions/upload-artifact@v7
+        with:
+          name: ${{ matrix.os }}-${{ matrix.arch }}
+          path: dist/*
+
+  release:
+    name: Release
+    if: github.ref_type == 'tag'
+    needs: build
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - name: Download
+        uses: actions/download-artifact@v8
+        with:
+          path: dist
+          merge-multiple: true
+
+      # The release is created with notes from the merged pull requests, unless
+      # it was already created by hand.
+      - name: Publish
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+          TAG: ${{ github.ref_name }}
+        run: |
+          gh release view "$TAG" > /dev/null 2>&1 || gh release create "$TAG" --verify-tag --generate-notes
+          gh release upload "$TAG" dist/* --clobber
