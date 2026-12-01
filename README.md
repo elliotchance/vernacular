@@ -214,7 +214,9 @@ words (such as "the", "by" and "is"), the dictionaries, a list of common verbs
 in procedures (such as "remove" and "install"), and the word's ending (`-ly`,
 `-ing`, `-ed`). So it can be wrong, such as when a past participle is
 an adjective. A dictionary that gives a word's part of speech (`damaged | adj`)
-makes the guesses better.
+makes the guesses better. A phrase that a dictionary has as a noun
+(`grouping error | tn`) is one noun: its words aren't reported as `-ing` forms
+(rule 3.5), and it's one word in a multi-word noun (rule 2.1).
 
 ### Dictionaries
 

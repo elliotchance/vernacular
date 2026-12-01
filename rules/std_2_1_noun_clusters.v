@@ -10,7 +10,8 @@ import tagger
 // It finds groups of nouns and adjectives at the start of a sentence, and after
 // an article, another determiner, a preposition or a verb. Words in uppercase
 // together are a label, and count as one word ("the CROSS FEED port" has
-// two). A word with digits ("36L7") ends the group. So does a word that ends
+// two). So does a phrase that the dictionary has as a noun: with "pressure
+// relief valve | tn", "the fuel pump pressure relief valve" has three. A word with digits ("36L7") ends the group. So does a word that ends
 // in "s", since it's usually the head noun ("bolts"), or a verb ("the fuel
 // pump supplies fuel").
 pub struct NounClusters {}
@@ -85,10 +86,13 @@ fn is_head_noun(tags []tagger.Tag, j int) bool {
 }
 
 // cluster_words is the number of words, with words in uppercase together as
-// one.
+// one, and a phrase that the dictionary has as a noun as one.
 fn cluster_words(tags []tagger.Tag) int {
 	mut count := 0
 	for i, t in tags {
+		if t.continues_phrase {
+			continue
+		}
 		is_upper := t.token.text.len > 1 && t.token.text.to_upper() == t.token.text
 		previous_upper := i > 0 && tags[i - 1].token.text.len > 1
 			&& tags[i - 1].token.text.to_upper() == tags[i - 1].token.text

@@ -1,0 +1,8 @@
+# args: --dictionary tests/std_2_1_noun_clusters/phrases.dict
+Examine the fuel pump pressure relief valve.
+Examine the main fuel pump pressure relief valve.
+Examine the fuel pump pressure gauge cover.
+--- expected ---
+<stdin>:2:13: STE 2.1 (warning): "main fuel pump pressure relief valve" is a multi-word noun of 4 words (max 3)
+<stdin>:3:13: STE 2.1 (warning): "fuel pump pressure gauge" is a multi-word noun of 4 words (max 3)
+2 problems (2 warnings)

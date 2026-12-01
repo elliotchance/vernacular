@@ -16,6 +16,10 @@
 // or an adjective is a noun ("the seal"), or an adjective if it's a past
 // participle ("the adjusted linkage"). A verb after another verb or a
 // preposition is a noun ("remove seals", "with care").
+//
+// Last, a phrase that the dictionary has as a noun ("sealing surface | tn") is
+// one noun: each of its words is a noun that the dictionary has, so "sealing"
+// isn't an "-ing" form of a verb there.
 module tagger
 
 import dictionary
@@ -62,6 +66,11 @@ pub:
 	// The word is the base form of a verb, which is also the imperative:
 	// "remove", "set". Not "removes" or "removed".
 	is_base bool
+	// The word is in a phrase that the dictionary has as a noun (n or tn), such
+	// as "sealing surface". The phrase is one noun.
+	in_phrase bool
+	// The word is in such a phrase, after its first word.
+	continues_phrase bool
 }
 
 const number_words = words([
@@ -164,7 +173,50 @@ pub fn tag(tokens []document.Token, words dictionary.Dictionary) []Tag {
 	for i in 1 .. tags.len {
 		tags[i] = in_context(tags[i], tags[i - 1])
 	}
+
+	mut i := 0
+	for i < tags.len {
+		n := noun_phrase_at(tokens, i, words)
+		if n < 2 {
+			i++
+			continue
+		}
+		for k in i .. i + n {
+			tags[k] = Tag{
+				...tags[k]
+				pos:              .noun
+				in_dictionary:    true
+				is_base:          false
+				in_phrase:        true
+				continues_phrase: k > i
+			}
+		}
+		i += n
+	}
 	return tags
+}
+
+// noun_phrase_at is the number of words in the longest phrase that starts at
+// tokens[i], that the dictionary has as a noun (n or tn), or 0 if there isn't
+// one.
+fn noun_phrase_at(tokens []document.Token, i int, words dictionary.Dictionary) int {
+	mut n := words.longest_phrase
+	if n > tokens.len - i {
+		n = tokens.len - i
+	}
+	for ; n > 1; n-- {
+		phrase := tokens[i..i + n]
+		if !phrase.all(it.is_word()) {
+			continue
+		}
+		form := phrase.map(it.text.to_lower().replace('’', "'")).join(' ')
+		if entry := words.lookup(form) {
+			if entry.part_of_speech in ['n', 'tn'] {
+				return n
+			}
+		}
+	}
+	return 0
 }
 
 // in_context is t, changed by the word before it.
@@ -345,6 +397,9 @@ pub fn (t Tag) str() string {
 	}
 	if t.is_base {
 		s += '+base'
+	}
+	if t.in_phrase {
+		s += '+phrase'
 	}
 	return s
 }
