@@ -2,4 +2,4 @@
 # exit: 0
 Remove the damaged cover, and clean the sealing surface.
 --- expected ---
-Remove/verb the/determiner damaged/adjective+participle cover/noun ,/punctuation and/conjunction clean/verb the/determiner sealing/adjective+ing surface/unknown ./punctuation
+Remove/verb+base the/determiner damaged/adjective+participle cover/noun ,/punctuation and/conjunction clean/verb+base the/determiner sealing/adjective+ing surface/unknown ./punctuation

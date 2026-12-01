@@ -1,0 +1,4 @@
+NOTE: Make sure that the avionics ventilation system continues to operate correctly.
+--- expected ---
+<stdin>:1:7: STE 5.5 (warning): a note must not give an instruction ("Make") (write it as a step, a warning or a caution)
+1 problem (1 warning)

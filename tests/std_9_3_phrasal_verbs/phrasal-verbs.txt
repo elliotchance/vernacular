@@ -6,6 +6,7 @@ The crew found out the cause.
 <stdin>:1:11: STE 9.3 (warning): "put out" is a phrasal verb (use "extinguish")
 <stdin>:2:19: STE 9.3 (warning): "give off" is a phrasal verb (use "release")
 <stdin>:3:1: STE 9.3 (warning): "Turn off" is a phrasal verb (use "Stop" or "De-energize")
+<stdin>:3:23: STE 5.2 (warning): "set" starts a second instruction (write it in a different step, unless the actions occur at the same time)
 <stdin>:3:23: STE 9.3 (warning): "set up" is a phrasal verb (use "prepare")
 <stdin>:4:10: STE 9.3 (warning): "found out" is a phrasal verb (use "found")
-5 problems (5 warnings)
+6 problems (6 warnings)

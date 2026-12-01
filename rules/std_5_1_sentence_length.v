@@ -3,7 +3,8 @@ module rules
 import document
 
 // ProcedureSentenceLength is STE rule 5.1: at most 20 words in each sentence
-// of a procedure.
+// of a procedure. Notes are descriptive (rule 5.5), so they have rule 6.3's
+// limit.
 pub struct ProcedureSentenceLength {}
 
 pub fn (r ProcedureSentenceLength) id() string {
@@ -11,18 +12,18 @@ pub fn (r ProcedureSentenceLength) id() string {
 }
 
 pub fn (r ProcedureSentenceLength) check(doc document.Document, opts Options) []Problem {
-	if opts.mode != .procedure {
-		return []
-	}
-	return check_sentence_length(doc, r.id(), 20, 'procedural')
+	return check_sentence_length(doc, opts, .procedure, r.id(), 20, 'procedural')
 }
 
-// check_sentence_length is shared with rule 6.3. Words are counted as rules
-// 8.4 to 8.7 say, so the items of a vertical list and text in parentheses are
-// sentences of their own.
-fn check_sentence_length(doc document.Document, id string, max int, kind string) []Problem {
+// check_sentence_length is shared with rule 6.3. It checks the paragraphs
+// that are in the mode. Words are counted as rules 8.4 to 8.7 say, so the
+// items of a vertical list and text in parentheses are sentences of their own.
+fn check_sentence_length(doc document.Document, opts Options, mode Mode, id string, max int, kind string) []Problem {
 	mut problems := []Problem{}
 	for paragraph in doc.paragraphs {
+		if paragraph_mode(paragraph, opts) != mode {
+			continue
+		}
 		for sentence in paragraph.sentences {
 			check_sentence(mut problems, sentence, id, max, kind)
 		}

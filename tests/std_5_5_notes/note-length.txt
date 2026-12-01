@@ -1,0 +1,8 @@
+Remove the cover.
+
+NOTE: During the subsequent test, you get the cracking pressure when the fuel flow from the outlet port is more than 5 cc/minute.
+
+NOTE: During the subsequent test, you get the cracking pressure when the fuel flow from the outlet port of the unit is more than 5 cc/minute.
+--- expected ---
+<stdin>:5:1: STE 6.3: descriptive sentence has 27 words (max 25)
+1 problem

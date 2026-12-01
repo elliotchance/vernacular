@@ -1,0 +1,6 @@
+Set the TEST switch to the middle position and release the SHORT-CIRCUIT TEST switch.
+Remove the cover, and then clean the filter.
+--- expected ---
+<stdin>:1:48: STE 5.2 (warning): "release" starts a second instruction (write it in a different step, unless the actions occur at the same time)
+<stdin>:2:28: STE 5.2 (warning): "clean" starts a second instruction (write it in a different step, unless the actions occur at the same time)
+2 problems (2 warnings)

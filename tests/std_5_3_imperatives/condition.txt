@@ -1,0 +1,3 @@
+If you must cut the wire, use a protective mask.
+Remove the cover. If you must replace the seal, discard the old seal.
+--- expected ---

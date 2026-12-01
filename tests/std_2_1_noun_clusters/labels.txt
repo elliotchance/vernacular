@@ -1,0 +1,3 @@
+Measure the flow from the CROSS FEED port.
+Set the SHORT-CIRCUIT TEST switch to OFF.
+--- expected ---

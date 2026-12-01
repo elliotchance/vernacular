@@ -7,8 +7,15 @@
 // 1. The function words of English (articles, pronouns, prepositions,
 //    conjunctions and auxiliary verbs), which are listed here.
 // 2. The dictionary, which has the part of speech of each word it knows.
-// 3. The word's ending: "-ly" is an adverb, "-ing" and "-ed" are verb forms,
+// 3. Common verbs in procedures and descriptions, which are listed here, and
+//    their forms: "remove", "removes", "removed".
+// 4. The word's ending: "-ly" is an adverb, "-ing" and "-ed" are verb forms,
 //    "-tion" is a noun and "-able" is an adjective.
+//
+// Then the words around a word can change its tag. A verb after an article
+// or an adjective is a noun ("the seal"), or an adjective if it's a past
+// participle ("the adjusted linkage"). A verb after another verb or a
+// preposition is a noun ("remove seals", "with care").
 module tagger
 
 import dictionary
@@ -52,7 +59,15 @@ pub:
 	is_ing bool
 	// The dictionary has the word (approved or not).
 	in_dictionary bool
+	// The word is the base form of a verb, which is also the imperative:
+	// "remove", "set". Not "removes" or "removed".
+	is_base bool
 }
+
+const number_words = words([
+	'one two three four five six seven eight nine ten eleven twelve twenty',
+	'hundred thousand first second third fourth fifth',
+])
 
 const be_forms = ['am', 'is', 'are', 'was', 'were', 'be', 'been', 'being']
 const have_forms = ['have', 'has', 'had', 'having']
@@ -116,6 +131,21 @@ const ing_nouns = words([
 ])
 const ing_adjectives = ['mating', 'missing', 'remaining']
 
+// Common verbs in procedures and descriptions, in their base form. These are
+// for guessing parts of speech, and are not a list of approved verbs.
+const common_verbs = words([
+	'adjust align apply assemble attach bend blow break calibrate cause change',
+	'charge check clean close come connect contain continue control cool cover',
+	'cut decrease deflate disassemble discard disconnect do drain drill drive',
+	'dry energize de-energize engage examine extend fill find fit flow flush',
+	'get give go grip heat hold identify increase inflate inspect install',
+	'isolate keep let lift loosen lower lubricate make measure monitor mount',
+	'move obey occur open operate paint prevent protect pull push put read',
+	'receive record refer release remove repair replace reset retract return',
+	'rotate seal secure send set show slide start stay stop supply tag test',
+	'tighten torque touch turn twist use wait wipe write',
+])
+
 const noun_endings = ['tion', 'sion', 'ment', 'ness', 'ity', 'ance', 'ence', 'ship']
 const adjective_endings = ['able', 'ible', 'ous', 'ive', 'ful', 'less', 'ical']
 
@@ -130,7 +160,38 @@ fn words(lines []string) []string {
 
 // tag guesses the part of speech of each token in a sentence.
 pub fn tag(tokens []document.Token, words dictionary.Dictionary) []Tag {
-	return tokens.map(tag_token(it, words))
+	mut tags := tokens.map(tag_token(it, words))
+	for i in 1 .. tags.len {
+		tags[i] = in_context(tags[i], tags[i - 1])
+	}
+	return tags
+}
+
+// in_context is t, changed by the word before it.
+fn in_context(t Tag, before Tag) Tag {
+	if t.pos != .verb || t.aux != .none || t.in_dictionary {
+		return t
+	}
+	after_modifier := (before.pos == .determiner && before.word != 'that')
+		|| before.pos == .adjective
+	after_verb := (before.pos == .preposition && before.word != 'to')
+		|| (before.pos == .verb && before.aux == .none)
+	if after_modifier {
+		pos := if t.is_participle { Pos.adjective } else { Pos.noun }
+		return Tag{
+			...t
+			pos:     pos
+			is_base: false
+		}
+	}
+	if after_verb && !t.is_ing && !t.is_participle {
+		return Tag{
+			...t
+			pos:     .noun
+			is_base: false
+		}
+	}
+	return t
 }
 
 fn tag_token(token document.Token, words dictionary.Dictionary) Tag {
@@ -142,9 +203,10 @@ fn tag_token(token document.Token, words dictionary.Dictionary) Tag {
 
 	mut pos := Pos.unknown
 	mut aux := Aux.none
+	mut is_base := false
 	if !token.is_word() {
 		pos = .punctuation
-	} else if document.is_number(word) {
+	} else if document.is_number(word) || word in number_words {
 		pos = .number
 	} else if word in be_forms {
 		pos, aux = .verb, .be
@@ -168,6 +230,10 @@ fn tag_token(token document.Token, words dictionary.Dictionary) Tag {
 		pos = .adjective
 	} else if e := entry {
 		pos = from_dictionary(e.part_of_speech)
+		is_base = pos == .verb && !is_ing && !word.ends_with('ed') && !is_third_person(word)
+	} else if base := verb_base(word) {
+		pos = .verb
+		is_base = base == word
 	} else {
 		pos = from_ending(word, is_participle, is_ing)
 	}
@@ -180,7 +246,45 @@ fn tag_token(token document.Token, words dictionary.Dictionary) Tag {
 		is_participle: is_participle
 		is_ing:        is_ing
 		in_dictionary: in_dictionary
+		is_base:       is_base
 	}
+}
+
+// verb_base is the base form of a word that is a form of a common verb:
+// "removes", "removed" and "removing" are "remove".
+fn verb_base(word string) ?string {
+	if word in common_verbs {
+		return word
+	}
+	for ending in ['ies', 'ied'] {
+		if word.ends_with(ending) && word.all_before_last(ending) + 'y' in common_verbs {
+			return word.all_before_last(ending) + 'y'
+		}
+	}
+	for ending in ['es', 's', 'ed', 'd', 'ing'] {
+		if !word.ends_with(ending) {
+			continue
+		}
+		stem := word[..word.len - ending.len]
+		if stem in common_verbs {
+			return stem
+		}
+		// "stopped", "cutting"
+		if stem.len > 2 && stem[stem.len - 1] == stem[stem.len - 2]
+			&& stem[..stem.len - 1] in common_verbs {
+			return stem[..stem.len - 1]
+		}
+		// "closing"
+		if ending == 'ing' && stem + 'e' in common_verbs {
+			return stem + 'e'
+		}
+	}
+	return none
+}
+
+// is_third_person is true for "removes", but not "discuss".
+fn is_third_person(word string) bool {
+	return word.len > 3 && word.ends_with('s') && !word.ends_with('ss')
 }
 
 fn from_dictionary(part_of_speech string) Pos {
@@ -238,6 +342,9 @@ pub fn (t Tag) str() string {
 	}
 	if t.is_ing {
 		s += '+ing'
+	}
+	if t.is_base {
+		s += '+base'
 	}
 	return s
 }

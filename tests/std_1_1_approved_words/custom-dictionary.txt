@@ -2,4 +2,5 @@
 Leverage the tool and ensure that it works.
 --- expected ---
 <stdin>:1:1: STE 1.1: "Leverage" is not approved (use "Use")
-1 problem
+<stdin>:1:23: STE 5.2 (warning): "ensure" starts a second instruction (write it in a different step, unless the actions occur at the same time)
+2 problems (1 warning)

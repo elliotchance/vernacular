@@ -1,0 +1,4 @@
+NOTE: The crew must close the hatch before the test.
+--- expected ---
+<stdin>:1:16: STE 5.5 (warning): a note must not give a requirement ("must") (write it as a step, a warning or a caution)
+1 problem (1 warning)

@@ -1,0 +1,7 @@
+Remove the four bolts from the cover of the pump housing and then carefully lift the cover away from the pump.
+
+The pump moves the fuel from the tank to the engine through two filters and a valve that controls the pressure.
+--- expected ---
+<stdin>:1:1: STE 5.1: procedural sentence has 21 words (max 20)
+<stdin>:1:77: STE 5.2 (warning): "lift" starts a second instruction (write it in a different step, unless the actions occur at the same time)
+2 problems (1 warning)

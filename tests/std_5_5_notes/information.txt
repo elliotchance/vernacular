@@ -1,0 +1,4 @@
+NOTE: The gyroscope will become stable after approximately 15 seconds.
+
+NOTE: You can use equivalent alternatives for these items.
+--- expected ---

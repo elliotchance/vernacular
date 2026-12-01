@@ -2,4 +2,5 @@ Utilize the wrench and ensure that the bolt is tight.
 --- expected ---
 <stdin>:1:1: STE 1.1: "Utilize" is not approved (use "Use")
 <stdin>:1:24: STE 1.1: "ensure" is not approved (use "make sure")
-2 problems
+<stdin>:1:24: STE 5.2 (warning): "ensure" starts a second instruction (write it in a different step, unless the actions occur at the same time)
+3 problems (1 warning)

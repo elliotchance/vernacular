@@ -17,7 +17,7 @@ const bullets = [`-`, `*`, `•`, `–`, `—`]
 // TextParser reads plain text. Paragraphs are separated by blank lines, and
 // sentences end with ".", "!" or "?".
 //
-// A line that starts with a list marker ("-", "*", "•", "1.", "a)", "(1)")
+// A line that starts with a list marker ("-", "*", "•", "1.", "a)", "A.", "(1)")
 // starts an item of a vertical list, and the marker isn't a token (STE
 // doesn't count step numbers as words). The items belong to the sentence
 // before them, unless it has ended. An item continues on the indented lines
@@ -203,13 +203,14 @@ fn list_marker(runes []rune, i int) int {
 }
 
 // marker_label is the end of the label of a numbered list marker at i: one to
-// three digits ("12") or one lowercase letter ("a").
+// three digits ("12") or one letter ("a", or "A" as STE writes work steps).
 fn marker_label(runes []rune, i int) int {
 	mut j := i
 	for j < runes.len && j - i < 3 && is_digit(runes[j]) {
 		j++
 	}
-	if j == i && j < runes.len && runes[j] >= `a` && runes[j] <= `z` {
+	if j == i && j < runes.len && ((runes[j] >= `a` && runes[j] <= `z`)
+		|| (runes[j] >= `A` && runes[j] <= `Z`)) {
 		j++
 	}
 	return j

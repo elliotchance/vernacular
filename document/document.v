@@ -107,6 +107,18 @@ pub fn (d Document) unquoted_tokens() []Token {
 }
 
 fn unquoted_sentence(mut sentences [][]Token, s Sentence) {
+	tokens := s.unquoted()
+	if tokens.len > 0 {
+		sentences << tokens
+	}
+	for item in s.items {
+		unquoted_sentence(mut sentences, item)
+	}
+}
+
+// unquoted is the sentence's tokens without quoted text (and without its list
+// items).
+pub fn (s Sentence) unquoted() []Token {
 	mut tokens := []Token{}
 	mut i := 0
 	for i < s.tokens.len {
@@ -121,12 +133,7 @@ fn unquoted_sentence(mut sentences [][]Token, s Sentence) {
 		tokens << s.tokens[i]
 		i++
 	}
-	if tokens.len > 0 {
-		sentences << tokens
-	}
-	for item in s.items {
-		unquoted_sentence(mut sentences, item)
-	}
+	return tokens
 }
 
 // dump shows how the document was split, for "vernacular --dump". Each

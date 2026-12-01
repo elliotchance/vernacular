@@ -1,2 +1,4 @@
 Remove the four bolts, the two washers, and the cover: then lift the cover away from the housing (slowly).
 --- expected ---
+<stdin>:1:61: STE 5.2 (warning): "lift" starts a second instruction (write it in a different step, unless the actions occur at the same time)
+1 problem (1 warning)

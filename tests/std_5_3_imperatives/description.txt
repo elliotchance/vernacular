@@ -1,0 +1,3 @@
+# args: --mode description
+You must monitor the fuel quantity during the flight. The crew uses the panel to do this.
+--- expected ---

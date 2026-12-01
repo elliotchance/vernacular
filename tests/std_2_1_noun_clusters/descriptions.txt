@@ -1,0 +1,5 @@
+# args: --mode description
+The stainless steel corrosion protection strips are on the panel.
+--- expected ---
+<stdin>:1:5: STE 2.1 (warning): "stainless steel corrosion protection strips" is a multi-word noun of 5 words (max 3)
+1 problem (1 warning)

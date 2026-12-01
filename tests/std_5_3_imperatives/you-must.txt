@@ -1,0 +1,10 @@
+Before you remove the clamp, you must disconnect the hose.
+You should examine the seal for damage.
+Then you must not touch the terminals.
+You have to close the valve.
+--- expected ---
+<stdin>:1:30: STE 5.3 (warning): "you must disconnect" is not the imperative form (write "disconnect")
+<stdin>:2:1: STE 5.3 (warning): "You should examine" is not the imperative form (write "Examine")
+<stdin>:3:6: STE 5.3 (warning): "you must not touch" is not the imperative form (write "do not touch")
+<stdin>:4:1: STE 5.3 (warning): "You have to close" is not the imperative form (write "Close")
+4 problems (4 warnings)

@@ -1,0 +1,6 @@
+Do these steps:
+(1) Open the door and remove the panel.
+(2) Install the panel.
+--- expected ---
+<stdin>:2:23: STE 5.2 (warning): "remove" starts a second instruction (write it in a different step, unless the actions occur at the same time)
+1 problem (1 warning)

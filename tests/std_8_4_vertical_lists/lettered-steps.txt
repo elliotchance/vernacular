@@ -1,0 +1,9 @@
+# args: --dump
+# exit: 0
+A.   Set the TEST switch to the middle position.
+B.   Release the SHORT-CIRCUIT TEST switch.
+--- expected ---
+paragraph 1
+  list
+    item 1:6 [8 words] Set|the|TEST|switch|to|the|middle|position|.
+    item 2:6 [4 words] Release|the|SHORT-CIRCUIT|TEST|switch|.

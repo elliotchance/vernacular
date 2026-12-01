@@ -1,0 +1,5 @@
+Remove and discard the seal.
+Cut and remove the wire.
+Make sure that the rod turns and stops.
+Set the switch to ON.
+--- expected ---

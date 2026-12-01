@@ -2,5 +2,5 @@
 # exit: 0
 During servicing, replace the missing bushing in the housing. Something is opening.
 --- expected ---
-During/preposition servicing/noun+ing ,/punctuation replace/unknown the/determiner missing/adjective+ing bushing/noun+ing in/preposition the/determiner housing/noun+ing ./punctuation
+During/preposition servicing/noun+ing ,/punctuation replace/verb+base the/determiner missing/adjective+ing bushing/noun+ing in/preposition the/determiner housing/noun+ing ./punctuation
 Something/pronoun is/verb+be opening/noun+ing ./punctuation

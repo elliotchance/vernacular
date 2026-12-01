@@ -1,0 +1,4 @@
+Hold the panel in its open position and install the fastener.
+--- expected ---
+<stdin>:1:41: STE 5.2 (warning): "install" starts a second instruction (write it in a different step, unless the actions occur at the same time)
+1 problem (1 warning)

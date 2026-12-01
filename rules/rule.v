@@ -25,9 +25,11 @@ pub enum Severity {
 	warning
 }
 
-// Mode is the kind of text. STE has different limits for procedures
-// (instructions) and descriptions.
+// Mode is the kind of text. STE has different rules for procedures
+// (instructions) and descriptions. With auto, each paragraph is a procedure if
+// most of its sentences are instructions (see paragraph_mode).
 pub enum Mode {
+	auto
 	procedure
 	description
 }
@@ -53,12 +55,17 @@ pub fn all() []Rule {
 	mut all_rules := []Rule{}
 	all_rules << ApprovedWords{}
 	all_rules << AmericanSpelling{}
+	all_rules << NounClusters{}
 	all_rules << VerbTenses{}
 	all_rules << AuxiliaryVerbs{}
 	all_rules << IngForms{}
 	all_rules << ActiveVoice{}
 	all_rules << Contractions{}
+	all_rules << Articles{}
 	all_rules << ProcedureSentenceLength{}
+	all_rules << OneInstruction{}
+	all_rules << Imperatives{}
+	all_rules << Notes{}
 	all_rules << DescriptionSentenceLength{}
 	all_rules << ParagraphLength{}
 	all_rules << Semicolons{}
