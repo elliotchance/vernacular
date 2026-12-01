@@ -74,6 +74,7 @@ The parser is chosen from the file's extension, ignoring case, or with
 | `.md` | `markdown` |
 | `.mdown` | `markdown` |
 | `.mkd` | `markdown` |
+| `.txt` | `text` |
 | `.xhtml` | `html` |
 | Any other extension | `text` |
 | No extension | `text` |
@@ -262,7 +263,8 @@ The pump moves the fuel from the tank to the engine through two filters.
 
 - `# args:` lines at the top are passed to vernacular, after `--no-config`, so
   that a `.vernacular.toml` above the tests doesn't change them. Files that
-  tests use (such as dictionaries) have extensions other than `.txt`.
+  tests use (such as dictionaries) have extensions other than `.txt`, or are
+  in a `files/` directory, such as `tests/cli/files/`.
 - A `# exit:` line at the top gives the exit status. Without one, it must be `0`
   when the expected output is empty or only has warnings, and not `0`
   otherwise.

@@ -28,7 +28,7 @@ Options:
   --input text|markdown|html
       The format of the input. The default is from the extension of the
       file: .md, .markdown, .mdown and .mkd are markdown, .html, .htm and
-      .xhtml are html, and other files and stdin are text.
+      .xhtml are html, and .txt, other files and stdin are text.
   --output text|json
       The format of the report (default: text).
   --config FILE

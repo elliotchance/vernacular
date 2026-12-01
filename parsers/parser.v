@@ -28,6 +28,7 @@ pub fn for_path(path string) Parser {
 	return match ext {
 		'md', 'markdown', 'mdown', 'mkd' { Parser(MarkdownParser{}) }
 		'html', 'htm', 'xhtml' { Parser(HtmlParser{}) }
+		'txt' { Parser(TextParser{}) }
 		else { Parser(TextParser{}) }
 	}
 }
