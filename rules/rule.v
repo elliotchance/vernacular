@@ -65,6 +65,7 @@ pub fn all() []Rule {
 	all_rules << ProcedureSentenceLength{}
 	all_rules << OneInstruction{}
 	all_rules << Imperatives{}
+	all_rules << Conditions{}
 	all_rules << Notes{}
 	all_rules << DescriptionSentenceLength{}
 	all_rules << ParagraphLength{}

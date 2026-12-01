@@ -142,6 +142,7 @@ Each rule is named after its number in the standard.
 | 5.1 | At most 20 words in a sentence of a procedure. |
 | 5.2 | One instruction in each sentence of a procedure (`Set the switch to ON and release the TEST switch`). Two actions at the same time can't be told apart, so it's a warning. |
 | 5.3 | Instructions in the imperative form, not `you must disconnect`. `must` in a safety instruction (`WARNING:`) or a condition (`If you must cut the wire`) isn't reported. Warning. |
+| 5.4 | A condition goes first in an instruction, with a comma after it. Reports `Set the switch to NORMAL when the light comes on` (a condition with `if` or `when` after the instruction), and `When the light comes on set the switch` (no comma). Warning. |
 | 5.5 | Notes give information, not instructions or requirements (`NOTE: Make sure ...`, `must`). Warning. |
 | 6.3 | At most 25 words in a sentence of a description or a note. |
 | 6.6 | At most six sentences in a paragraph of a description. |

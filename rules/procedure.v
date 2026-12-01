@@ -108,8 +108,13 @@ fn instruction_start(tags []tagger.Tag) int {
 		i = 2
 	}
 	if i < tags.len && tags[i].word in condition_words {
+		condition := i
 		for i < tags.len && tags[i].token.text != ',' {
 			i++
+		}
+		if i == tags.len {
+			// No comma, which rule 5.4 reports.
+			return verb_after_condition(tags, condition)
 		}
 	}
 	for i < tags.len && (tags[i].pos in [.adverb, .punctuation] || tags[i].word == 'then') {
@@ -126,6 +131,22 @@ fn instruction_start(tags []tagger.Tag) int {
 			if j < tags.len && tags[j].pos == .verb && tags[j].is_base {
 				return j
 			}
+		}
+	}
+	return -1
+}
+
+// verb_after_condition is the index of the verb in the imperative form after a
+// condition at i that has no comma ("When the light comes on set the switch"),
+// or -1. A verb after a pronoun, an article, a modal verb or "to" is in the
+// condition ("If you must cut the wire").
+fn verb_after_condition(tags []tagger.Tag, i int) int {
+	for k in i + 2 .. tags.len {
+		t := tags[k]
+		before := tags[k - 1]
+		if t.pos == .verb && t.is_base && before.pos !in [.pronoun, .determiner]
+			&& before.aux != .modal && before.word != 'to' {
+			return k
 		}
 	}
 	return -1
