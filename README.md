@@ -68,9 +68,16 @@ The parser is chosen from the file's extension, ignoring case, or with
 
 | Extension | Parser |
 |---|---|
-| `.md`, `.markdown`, `.mdown`, `.mkd` | `markdown` |
-| `.html`, `.htm`, `.xhtml` | `html` |
-| Any other extension, no extension, and stdin | `text` |
+| `.md` | `markdown` |
+| `.markdown` | `markdown` |
+| `.mdown` | `markdown` |
+| `.mkd` | `markdown` |
+| `.html` | `html` |
+| `.htm` | `html` |
+| `.xhtml` | `html` |
+| Any other extension | `text` |
+| No extension | `text` |
+| stdin | `text` |
 
 - **Plain text** (`text`): paragraphs are separated by blank lines. A line
   that starts with a list marker (`-`, `1.`, `a)`, `A.`, `(1)`) is an item of
