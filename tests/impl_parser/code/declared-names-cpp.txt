@@ -1,0 +1,42 @@
+# args: --input code --dump
+# exit: 0
+// Close closes the file.
+void File::Close() {}
+
+// Read reads the next page.
+template <typename T>
+T Read(int page);
+
+// File is an open file.
+class File {
+public:
+	// File opens the file at path.
+	explicit File(const std::string &path);
+	// size is the size in bytes.
+	std::size_t size = 0;
+	// Kind is the kind of page.
+	enum class Kind { Leaf };
+};
+
+// kMaxSize is the largest file.
+constexpr int kMaxSize = 100;
+
+// fs has the file functions.
+namespace fs {}
+--- expected ---
+paragraph 1
+  sentence 1:4 [4 words] "|Close|"|closes|the|file|.
+paragraph 2
+  sentence 4:4 [5 words] "|Read|"|reads|the|next|page|.
+paragraph 3
+  sentence 8:4 [5 words] "|File|"|is|an|open|file|.
+paragraph 4
+  sentence 11:5 [6 words] "|File|"|opens|the|file|at|path|.
+paragraph 5
+  sentence 13:5 [6 words] "|size|"|is|the|size|in|bytes|.
+paragraph 6
+  sentence 15:5 [6 words] "|Kind|"|is|the|kind|of|page|.
+paragraph 7
+  sentence 19:4 [5 words] "|kMaxSize|"|is|the|largest|file|.
+paragraph 8
+  sentence 22:4 [5 words] "|fs|"|has|the|file|functions|.

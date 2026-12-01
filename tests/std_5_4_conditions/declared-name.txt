@@ -1,0 +1,15 @@
+# args: --input code
+# exit: 0
+// release unlocks the lock, if the connection holds it.
+fn (mut l Lock) release() {}
+
+// Release unlocks the lock, if the connection holds it.
+public void Release() {}
+
+fn (mut l Lock) close() {
+	// Close the file when the lock is free.
+	close(l.file)
+}
+--- expected ---
+<stdin>:8:20: STE 5.4 (warning): put the condition first, with a comma after it ("When the lock is free, close ...")
+1 problem (1 warning)

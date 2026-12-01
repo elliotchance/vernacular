@@ -1,0 +1,46 @@
+# args: --input code --dump
+# exit: 0
+// close closes the file.
+fun close(file: File) {}
+
+// open opens the file at path.
+suspend fun <T> open(path: String): T {}
+
+// trimmed is the text without spaces.
+fun String.trimmed(): String = trim()
+
+// File is an open file.
+data class File(val path: String) {
+	// recording is true while a savepoint exists.
+	var recording: Boolean = false
+	// size is in bytes.
+	val size: Long get() = 0
+}
+
+// Kind is the kind of page.
+sealed class Kind
+
+// Files has the file functions.
+object Files {}
+
+// maxSize is the largest file.
+private const val maxSize = 100
+--- expected ---
+paragraph 1
+  sentence 1:4 [4 words] "|close|"|closes|the|file|.
+paragraph 2
+  sentence 4:4 [6 words] "|open|"|opens|the|file|at|path|.
+paragraph 3
+  sentence 7:4 [6 words] "|trimmed|"|is|the|text|without|spaces|.
+paragraph 4
+  sentence 10:4 [5 words] "|File|"|is|an|open|file|.
+paragraph 5
+  sentence 12:5 [7 words] "|recording|"|is|true|while|a|savepoint|exists|.
+paragraph 6
+  sentence 14:5 [4 words] "|size|"|is|in|bytes|.
+paragraph 7
+  sentence 18:4 [6 words] "|Kind|"|is|the|kind|of|page|.
+paragraph 8
+  sentence 21:4 [5 words] "|Files|"|has|the|file|functions|.
+paragraph 9
+  sentence 24:4 [5 words] "|maxSize|"|is|the|largest|file|.

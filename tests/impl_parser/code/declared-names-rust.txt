@@ -1,0 +1,57 @@
+# args: --input code --dump
+# exit: 0
+/// close closes the file.
+pub fn close(f: File) -> io::Result<()> {}
+
+/// open opens the file at path.
+pub(crate) async fn open<P: AsRef<Path>>(path: P) -> File {}
+
+/// File is an open file.
+#[derive(Debug, Clone)]
+pub struct File {
+    /// recording is true while a savepoint exists.
+    pub recording: bool,
+    /// size is in bytes.
+    size: u64,
+}
+
+/// Kind is the kind of page.
+enum Kind {
+    /// Leaf is a page with objects.
+    Leaf(u8),
+}
+
+/// Reader reads bytes.
+pub trait Reader {}
+
+/// MAX_SIZE is the largest file.
+pub const MAX_SIZE: usize = 100;
+
+/// io has the file functions.
+mod io {}
+
+/// try_read reads, or returns None.
+macro_rules! try_read {}
+--- expected ---
+paragraph 1
+  sentence 1:5 [4 words] "|close|"|closes|the|file|.
+paragraph 2
+  sentence 4:5 [6 words] "|open|"|opens|the|file|at|path|.
+paragraph 3
+  sentence 7:5 [5 words] "|File|"|is|an|open|file|.
+paragraph 4
+  sentence 10:9 [7 words] "|recording|"|is|true|while|a|savepoint|exists|.
+paragraph 5
+  sentence 12:9 [4 words] "|size|"|is|in|bytes|.
+paragraph 6
+  sentence 16:5 [6 words] "|Kind|"|is|the|kind|of|page|.
+paragraph 7
+  sentence 18:9 [6 words] "|Leaf|"|is|a|page|with|objects|.
+paragraph 8
+  sentence 22:5 [3 words] "|Reader|"|reads|bytes|.
+paragraph 9
+  sentence 25:5 [5 words] "|MAX_SIZE|"|is|the|largest|file|.
+paragraph 10
+  sentence 28:5 [5 words] "|io|"|has|the|file|functions|.
+paragraph 11
+  sentence 31:5 [5 words] "|try_read|"|reads|,|or|returns|None|.

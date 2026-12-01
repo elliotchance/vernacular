@@ -1,0 +1,54 @@
+# args: --input code --dump
+# exit: 0
+// close closes the file.
+export function close(file) {}
+
+// open opens the file at path.
+export default async function open(path) {}
+
+// items yields each item.
+function* items() {}
+
+// File is an open file.
+class File extends Base {
+	// read reads the next page.
+	read(page) {
+		return page;
+	}
+	// size gets the size in bytes.
+	get size() {}
+	// create makes a new file.
+	static async create(path) {}
+}
+
+// maxSize is the largest file.
+const maxSize = 100;
+
+// handler handles a request.
+let handler = (request) => request;
+
+const options = {
+	// timeout is in milliseconds.
+	timeout: 30,
+};
+--- expected ---
+paragraph 1
+  sentence 1:4 [4 words] "|close|"|closes|the|file|.
+paragraph 2
+  sentence 4:4 [6 words] "|open|"|opens|the|file|at|path|.
+paragraph 3
+  sentence 7:4 [4 words] "|items|"|yields|each|item|.
+paragraph 4
+  sentence 10:4 [5 words] "|File|"|is|an|open|file|.
+paragraph 5
+  sentence 12:5 [5 words] "|read|"|reads|the|next|page|.
+paragraph 6
+  sentence 16:5 [6 words] "|size|"|gets|the|size|in|bytes|.
+paragraph 7
+  sentence 18:5 [5 words] "|create|"|makes|a|new|file|.
+paragraph 8
+  sentence 22:4 [5 words] "|maxSize|"|is|the|largest|file|.
+paragraph 9
+  sentence 25:4 [4 words] "|handler|"|handles|a|request|.
+paragraph 10
+  sentence 29:5 [4 words] "|timeout|"|is|in|milliseconds|.

@@ -22,6 +22,10 @@ import document { Document }
 //   ...", "RFC 3986") is the title of a part of another document.
 // - `code` and <names> (as in a grammar, or HTML) are quoted text, like a
 //   label. URLs are removed.
+// - A comment that starts with the name of what it documents, as in Go and V
+//   ("close closes the file."), has that name as quoted text, so it isn't read
+//   as an instruction ("Close the file."). The name is the one that the line
+//   of code after the comment declares (see declaration.v).
 //
 // Each comment is read as plain text, with each word at its place in the
 // file.
@@ -34,6 +38,7 @@ pub fn (p CodeParser) parse(src string) Document {
 fn code_text(src string) Text {
 	runes := src.runes()
 	input := plain_text(src)
+	src_lines := src.split('\n')
 	mut t := Text{}
 	// The lines of the "//" comment so far, the line of its last line, and
 	// whether it's after code.
@@ -57,7 +62,8 @@ fn code_text(src string) Text {
 		if r == `/` && next == `/` {
 			trailing := code_on_line
 			if trailing || last_was_trailing || line != last_comment_line + 1 {
-				add_comment(mut t, comment)
+				add_comment(mut t, comment, line_comment_names(src_lines, last_comment_line,
+					last_was_trailing))
 				comment = []Text{}
 			}
 			last_comment_line = line
@@ -79,8 +85,10 @@ fn code_text(src string) Text {
 		}
 
 		if r == `/` && next == `*` {
-			add_comment(mut t, comment)
+			add_comment(mut t, comment, line_comment_names(src_lines, last_comment_line,
+				last_was_trailing))
 			comment = []Text{}
+			block_is_trailing := code_on_line
 			last_comment_line = -1
 			mut lines := []Text{}
 			mut span := Text{}
@@ -105,7 +113,22 @@ fn code_text(src string) Text {
 				j++
 			}
 			lines << span
-			add_comment(mut t, lines)
+			// The code after "*/" on its line ("/** ... */ int count;"), or on
+			// the next line.
+			mut declared := []string{}
+			if !block_is_trailing && j < runes.len {
+				mut k := j + 2
+				for k < runes.len && runes[k] != `\n` {
+					k++
+				}
+				after := if j + 2 <= k { runes[j + 2..k].string() } else { '' }
+				declared = if after.trim_space() != '' {
+					declared_names(after)
+				} else {
+					declaration_after(src_lines, input.lines[j])
+				}
+			}
+			add_comment(mut t, lines, declared)
 			i = j + 2
 			code_on_line = true
 			continue
@@ -122,13 +145,24 @@ fn code_text(src string) Text {
 		}
 		i++
 	}
-	add_comment(mut t, comment)
+	add_comment(mut t, comment, line_comment_names(src_lines, last_comment_line, last_was_trailing))
 	return t
+}
+
+// line_comment_names is the names that the code after a "//" comment declares
+// (see declaration_after), or none for a comment after code on its line.
+fn line_comment_names(src_lines []string, last_line int, trailing bool) []string {
+	if trailing || last_line < 1 {
+		return []
+	}
+	return declaration_after(src_lines, last_line)
 }
 
 // add_comment adds the lines of a comment (each without "//"), without its
 // examples, grammar rules and citations, as a paragraph, or paragraphs.
-fn add_comment(mut t Text, lines []Text) {
+// declared is the names that the code after it declares: if the comment starts with one of them,
+// it's quoted (see quote_declared_name).
+fn add_comment(mut t Text, lines []Text, declared []string) {
 	if lines.len == 0 {
 		return
 	}
@@ -140,6 +174,8 @@ fn add_comment(mut t Text, lines []Text) {
 	// The citation on the line before goes on to this line ("... General
 	// Rules, 2" and "and 3.a: ...").
 	mut in_citation := false
+	// Only the first line of text can start with the name.
+	mut first_text := true
 	for line in lines {
 		// The space after "//".
 		start := if line.runes.len > 0 && line.runes[0] == ` ` { 1 } else { 0 }
@@ -198,6 +234,10 @@ fn add_comment(mut t Text, lines []Text) {
 		in_item = is_item || (in_item && indent >= 2)
 		for k in start .. start + indent {
 			t.add(` `, line.lines[k], line.cols[k])
+		}
+		if first_text {
+			first_text = false
+			from = quote_declared_name(mut t, line, from, declared)
 		}
 		comment_inline(mut t, line, from)
 		t.newline()

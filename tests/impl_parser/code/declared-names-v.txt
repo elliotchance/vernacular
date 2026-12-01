@@ -1,0 +1,57 @@
+# args: --input code --dump
+# exit: 0
+// close closes the file.
+pub fn (mut f File) close() {}
+
+// open opens the file at path.
+fn open(path string) !File {}
+
+// File is an open file.
+@[heap]
+pub struct File {
+	// recording is true while a savepoint exists.
+	recording bool
+	// size is the size in bytes.
+	size, limit int = 0
+mut:
+	// shared is true for a shared lock.
+	shared bool
+}
+
+// max_size is the largest file.
+const max_size = 100
+
+// Kind is the kind of page.
+enum Kind {
+	// leaf is a page with objects.
+	leaf
+}
+
+// add() adds the object.
+fn add() {}
+
+// A Pump moves the fuel.
+struct Pump {}
+--- expected ---
+paragraph 1
+  sentence 1:4 [4 words] "|close|"|closes|the|file|.
+paragraph 2
+  sentence 4:4 [6 words] "|open|"|opens|the|file|at|path|.
+paragraph 3
+  sentence 7:4 [5 words] "|File|"|is|an|open|file|.
+paragraph 4
+  sentence 10:5 [7 words] "|recording|"|is|true|while|a|savepoint|exists|.
+paragraph 5
+  sentence 12:5 [6 words] "|size|"|is|the|size|in|bytes|.
+paragraph 6
+  sentence 15:5 [7 words] "|shared|"|is|true|for|a|shared|lock|.
+paragraph 7
+  sentence 19:4 [5 words] "|max_size|"|is|the|largest|file|.
+paragraph 8
+  sentence 22:4 [6 words] "|Kind|"|is|the|kind|of|page|.
+paragraph 9
+  sentence 24:5 [6 words] "|leaf|"|is|a|page|with|objects|.
+paragraph 10
+  sentence 28:4 [4 words] "|add|(|)|"|adds|the|object|.
+paragraph 11
+  sentence 31:4 [5 words] A|"|Pump|"|moves|the|fuel|.

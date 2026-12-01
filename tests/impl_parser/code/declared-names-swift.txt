@@ -1,0 +1,46 @@
+# args: --input code --dump
+# exit: 0
+// close closes the file.
+func close(_ file: File) {}
+
+// File is an open file.
+@objc
+public final class File: NSObject {
+	// recording is true while a savepoint exists.
+	private(set) var recording = false
+	// size is in bytes.
+	let size: Int
+	// read reads the next page.
+	public mutating func read(page: Int) -> Data {}
+}
+
+// Kind is the kind of page.
+enum Kind {
+	// leaf is a page with objects.
+	case leaf
+}
+
+// Reader reads bytes.
+protocol Reader {}
+
+// File has the page functions.
+extension File {}
+--- expected ---
+paragraph 1
+  sentence 1:4 [4 words] "|close|"|closes|the|file|.
+paragraph 2
+  sentence 4:4 [5 words] "|File|"|is|an|open|file|.
+paragraph 3
+  sentence 7:5 [7 words] "|recording|"|is|true|while|a|savepoint|exists|.
+paragraph 4
+  sentence 9:5 [4 words] "|size|"|is|in|bytes|.
+paragraph 5
+  sentence 11:5 [5 words] "|read|"|reads|the|next|page|.
+paragraph 6
+  sentence 15:4 [6 words] "|Kind|"|is|the|kind|of|page|.
+paragraph 7
+  sentence 17:5 [6 words] "|leaf|"|is|a|page|with|objects|.
+paragraph 8
+  sentence 21:4 [3 words] "|Reader|"|reads|bytes|.
+paragraph 9
+  sentence 24:4 [5 words] "|File|"|has|the|page|functions|.

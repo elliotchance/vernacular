@@ -1,0 +1,56 @@
+# args: --input code --dump
+# exit: 0
+// close_file closes the file.
+int close_file(FILE *f);
+
+// open_file opens the file at path.
+static FILE *open_file(const char *path) {
+}
+
+// MAX_SIZE is the largest file.
+#define MAX_SIZE 100
+
+// file is an open file.
+struct file {
+	// recording is true while a savepoint exists.
+	int recording;
+	// name is the path.
+	char *name;
+	// buffer holds one page.
+	unsigned char buffer[4096];
+};
+
+// file_t is a file.
+typedef struct file file_t;
+
+// mode is how the file is opened.
+enum mode {
+	// READ only reads.
+	READ = 1,
+};
+
+/* count counts the open files. */
+int count(void);
+--- expected ---
+paragraph 1
+  sentence 1:4 [4 words] "|close_file|"|closes|the|file|.
+paragraph 2
+  sentence 4:4 [6 words] "|open_file|"|opens|the|file|at|path|.
+paragraph 3
+  sentence 8:4 [5 words] "|MAX_SIZE|"|is|the|largest|file|.
+paragraph 4
+  sentence 11:4 [5 words] "|file|"|is|an|open|file|.
+paragraph 5
+  sentence 13:5 [7 words] "|recording|"|is|true|while|a|savepoint|exists|.
+paragraph 6
+  sentence 15:5 [4 words] "|name|"|is|the|path|.
+paragraph 7
+  sentence 17:5 [4 words] "|buffer|"|holds|one|page|.
+paragraph 8
+  sentence 21:4 [4 words] "|file_t|"|is|a|file|.
+paragraph 9
+  sentence 24:4 [7 words] "|mode|"|is|how|the|file|is|opened|.
+paragraph 10
+  sentence 26:5 [3 words] "|READ|"|only|reads|.
+paragraph 11
+  sentence 30:4 [5 words] "|count|"|counts|the|open|files|.
