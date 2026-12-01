@@ -8,8 +8,27 @@ pub interface Parser {
 	parse(src string) document.Document
 }
 
-// for_path chooses the parser for a file from its extension. Only plain text
-// is supported for now, so every file (and stdin) is plain text.
+// names are the parsers for --input.
+pub const names = ['text', 'markdown', 'html']
+
+// for_name is the parser for a name in names.
+pub fn for_name(name string) ?Parser {
+	return match name {
+		'text' { Parser(TextParser{}) }
+		'markdown' { Parser(MarkdownParser{}) }
+		'html' { Parser(HtmlParser{}) }
+		else { none }
+	}
+}
+
+// for_path chooses the parser for a file from its extension. Other files and
+// stdin are plain text.
 pub fn for_path(path string) Parser {
-	return TextParser{}
+	ext := path.all_after_last('.').to_lower()
+	return match ext {
+		'md', 'markdown', 'mdown', 'mkd' { Parser(MarkdownParser{}) }
+		'html', 'htm', 'xhtml' { Parser(HtmlParser{}) }
+		'txt' { Parser(TextParser{}) }
+		else { Parser(TextParser{}) }
+	}
 }

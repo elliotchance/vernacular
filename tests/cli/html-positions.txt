@@ -1,0 +1,7 @@
+# args: --input html
+<p>Use the <code>TEST</code> switch; <b>don&#39;t</b> utilize the <a href="x">other switch</a>.</p>
+--- expected ---
+<stdin>:1:36: STE 8.1: do not use a semicolon (write two sentences)
+<stdin>:1:41: STE 4.2: "don't" is a contraction (write "do not")
+<stdin>:1:55: STE 1.1: "utilize" is not approved (use "use")
+3 problems

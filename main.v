@@ -25,6 +25,12 @@ Options:
       with approved words.
   --disable RULE[,RULE...]
       Do not check these rules, such as "6.6" or "GR-6".
+  --input text|markdown|html
+      The format of the input. The default is from the extension of the
+      file: .md, .markdown, .mdown and .mkd are markdown, .html, .htm and
+      .xhtml are html, and .txt, other files and stdin are text.
+  --output text|json
+      The format of the report (default: text).
   --config FILE
       Use the settings in FILE, instead of the nearest .vernacular.toml.
   --no-config
@@ -38,7 +44,7 @@ problems, and 2 for errors.
 '
 
 // Options that are followed by a value, as "--mode x" or "--mode=x".
-const value_options = ['--mode', '--dictionary', '--disable', '--config']
+const value_options = ['--mode', '--dictionary', '--disable', '--config', '--input', '--output']
 
 fn main() {
 	mut out := strings.new_builder(1024)
@@ -66,6 +72,8 @@ fn run(args []string, read_stdin fn () string, mut out strings.Builder) int {
 	mut use_config := true
 	mut show_dump := false
 	mut show_tags := false
+	mut input := ''
+	mut output := 'text'
 	mut paths := []string{}
 	mut i := 0
 	for i < args.len {
@@ -115,6 +123,19 @@ fn run(args []string, read_stdin fn () string, mut out strings.Builder) int {
 					}
 				}
 			}
+			'--input' {
+				if value !in parsers.names {
+					return fail(mut out,
+						'unknown input "${value}" (use ${parsers.names.join(', ')})')
+				}
+				input = value
+			}
+			'--output' {
+				if value !in ['text', 'json'] {
+					return fail(mut out, 'unknown output "${value}" (use text or json)')
+				}
+				output = value
+			}
 			'--config' {
 				config_path = value
 			}
@@ -162,7 +183,8 @@ fn run(args []string, read_stdin fn () string, mut out strings.Builder) int {
 			src = os.read_file(path) or { return fail(mut out, 'cannot read ${path}: ${err}') }
 		}
 
-		doc := parsers.for_path(path).parse(src)
+		parser := parsers.for_name(input) or { parsers.for_path(path) }
+		doc := parser.parse(src)
 		if show_dump {
 			out.write_string(doc.dump())
 		} else if show_tags {
@@ -178,7 +200,11 @@ fn run(args []string, read_stdin fn () string, mut out strings.Builder) int {
 		}
 	}
 
-	out.write_string(report.text(files))
+	if output == 'json' {
+		out.write_string(report.json(files))
+	} else {
+		out.write_string(report.text(files))
+	}
 	return if files.any(it.problems.any(it.severity == .error)) { 1 } else { 0 }
 }
 

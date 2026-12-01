@@ -1,0 +1,22 @@
+# args: --input markdown --dump
+# exit: 0
+> **NOTE:** The pump is heavy.
+
+| Part | Description |
+|------|-------------|
+| Pump | It moves the fuel. |
+
+<div>Some <b>HTML</b> text.</div>
+--- expected ---
+paragraph 1
+  sentence 1:5 [5 words] NOTE|:|The|pump|is|heavy|.
+paragraph 2
+  sentence 3:3 [1 word] Part
+paragraph 3
+  sentence 3:10 [1 word] Description
+paragraph 4
+  sentence 5:3 [1 word] Pump
+paragraph 5
+  sentence 5:10 [4 words] It|moves|the|fuel|.
+paragraph 6
+  sentence 7:6 [3 words] Some|HTML|text|.

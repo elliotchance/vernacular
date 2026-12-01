@@ -1,0 +1,18 @@
+# args: --input markdown --dump
+# exit: 0
+# Removal of the **Fuel Pump**
+Remove the cover.
+
+Setext heading
+==============
+
+## Closed heading ##
+--- expected ---
+paragraph 1
+  sentence 1:3 [4 words] Removal|of|the|Fuel|Pump
+paragraph 2
+  sentence 2:1 [3 words] Remove|the|cover|.
+paragraph 3
+  sentence 4:1 [2 words] Setext|heading
+paragraph 4
+  sentence 7:4 [2 words] Closed|heading

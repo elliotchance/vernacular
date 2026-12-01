@@ -1,0 +1,6 @@
+# args: --dump
+# exit: 0
+Set the max_speed value to 2.
+--- expected ---
+paragraph 1
+  sentence 1:1 [6 words] Set|the|max_speed|value|to|2|.

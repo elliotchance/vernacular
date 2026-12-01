@@ -1,0 +1,25 @@
+# args: --input markdown --dump
+# exit: 0
+---
+title: Front matter
+---
+
+Text before.
+
+```sh
+rm -rf code
+```
+
+    indented code
+
+<!-- a comment
+over two lines -->
+[ref]: https://example.com
+[^1]: A footnote.
+
+Text after.
+--- expected ---
+paragraph 1
+  sentence 5:1 [2 words] Text|before|.
+paragraph 2
+  sentence 18:1 [2 words] Text|after|.

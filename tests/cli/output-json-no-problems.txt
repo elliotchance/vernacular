@@ -1,0 +1,14 @@
+# args: --output json
+# exit: 0
+Remove the cover.
+--- expected ---
+{
+  "files": [
+    {
+      "path": "<stdin>",
+      "problems": []
+    }
+  ],
+  "problems": 0,
+  "warnings": 0
+}

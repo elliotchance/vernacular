@@ -1,0 +1,3 @@
+# args: --input pdf
+--- expected ---
+vernacular: unknown input "pdf" (use text, markdown, html)

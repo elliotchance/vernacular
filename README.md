@@ -5,7 +5,9 @@ vernacular checks that text follows
 controlled language for technical documentation.
 
 > [!NOTE]
-> vernacular is early work. It checks only a few of the rules so far.
+> vernacular follows ASD-STE100 Issue 9. It checks the rules that a program
+> can check (see [Rules](#rules)), and the rules about grammar guess, so they
+> report warnings.
 
 ## Usage
 
@@ -13,8 +15,9 @@ controlled language for technical documentation.
 vernacular [options] [file ...]
 ```
 
-It reads stdin if no files are given, or for a file named `-`. Each problem is
-printed on its own line:
+It reads stdin if no files are given, or for a file named `-`. It reads plain
+text, Markdown and HTML. Each problem is printed on its own line, at its place
+in the file:
 
 ```
 $ vernacular install.txt
@@ -33,6 +36,11 @@ Options:
 - `--strict`: also report words that aren't in a dictionary (rule 1.1). Needs a
   dictionary with approved words.
 - `--disable RULE[,RULE...]`: don't check these rules, such as `6.6` or `GR-6`.
+- `--input text|markdown|html`: the format of the input (see
+  [Formats](#formats)). By default, it's from the file's extension, and `text`
+  for stdin.
+- `--output text|json`: the format of the report (see [JSON](#json)). The
+  default is `text`.
 - `--config FILE`: use the settings in `FILE`, instead of the nearest
   `.vernacular.toml`.
 - `--no-config`: don't use a `.vernacular.toml`.
@@ -52,6 +60,69 @@ are other problems, and `2` for errors. To stop a rule's warnings, use
 The standard itself is free from ASD:
 [ASD-STE100 Issue 9](https://www.asd-ste100.org/assets/files/ASD-STE100_ISSUE9.pdf).
 It isn't included in this repository, since ASD keeps the copyright.
+
+### Formats
+
+The parser is chosen from the file's extension, ignoring case, or with
+`--input`:
+
+| Extension | Parser |
+|---|---|
+| `.htm` | `html` |
+| `.html` | `html` |
+| `.markdown` | `markdown` |
+| `.md` | `markdown` |
+| `.mdown` | `markdown` |
+| `.mkd` | `markdown` |
+| `.txt` | `text` |
+| `.xhtml` | `html` |
+| Any other extension | `text` |
+| No extension | `text` |
+| stdin | `text` |
+
+- **Plain text** (`text`): paragraphs are separated by blank lines. A line
+  that starts with a list marker (`-`, `1.`, `a)`, `A.`, `(1)`) is an item of
+  a vertical list.
+- **Markdown** (`markdown`): headings, table cells and block quotes are
+  paragraphs of their own, and list items are items of a vertical list. Code
+  blocks, front matter, HTML comments, images and URLs aren't checked. Inline
+  code (`` `ON` ``) is quoted text, like a label. Links are their text.
+- **HTML** (`html`): block elements (such as `<p>`, `<h1>`, `<td>` and
+  `<div>`) are paragraphs of their own, and `<li>` is an item of a vertical
+  list. `<head>`, `<script>`, `<style>`, `<pre>` and comments aren't checked.
+  `<code>` is quoted text.
+
+In Markdown and HTML, a list after a paragraph that ends with `:` ("Do these
+steps:") belongs to it, as in plain text.
+
+### JSON
+
+`--output json` prints every file that was checked, and its problems, for
+tools:
+
+```json
+{
+  "files": [
+    {
+      "path": "install.txt",
+      "problems": [
+        {
+          "line": 14,
+          "column": 1,
+          "rule": "5.1",
+          "severity": "error",
+          "message": "procedural sentence has 23 words (max 20)"
+        }
+      ]
+    }
+  ],
+  "problems": 1,
+  "warnings": 0
+}
+```
+
+`severity` is `error` or `warning`. Columns count characters, not bytes. The
+exit status is the same as for text.
 
 ## Rules
 
@@ -192,7 +263,8 @@ The pump moves the fuel from the tank to the engine through two filters.
 
 - `# args:` lines at the top are passed to vernacular, after `--no-config`, so
   that a `.vernacular.toml` above the tests doesn't change them. Files that
-  tests use (such as dictionaries) have extensions other than `.txt`.
+  tests use (such as dictionaries) have extensions other than `.txt`, or are
+  in a `files/` directory, such as `tests/cli/files/`.
 - A `# exit:` line at the top gives the exit status. Without one, it must be `0`
   when the expected output is empty or only has warnings, and not `0`
   otherwise.

@@ -1,0 +1,16 @@
+# args: --input html --dump
+# exit: 0
+<p>Do these steps:</p>
+<ol>
+  <li>Set the switch to OFF.</li>
+  <li>Remove the bolts.</li>
+</ol>
+<ul><li>Discard the seal.</li></ul>
+--- expected ---
+paragraph 1
+  sentence 1:4 [3 words] Do|these|steps|:
+    item 3:7 [5 words] Set|the|switch|to|OFF|.
+    item 4:7 [3 words] Remove|the|bolts|.
+paragraph 2
+  list
+    item 6:9 [3 words] Discard|the|seal|.

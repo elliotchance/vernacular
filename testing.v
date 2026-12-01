@@ -59,7 +59,8 @@ fn run_tests(args []string, mut out strings.Builder) int {
 	mut files := []string{}
 	for path in paths {
 		if os.is_dir(path) {
-			files << os.walk_ext(path, '.txt')
+			// Files that tests use are in "files" directories.
+			files << os.walk_ext(path, '.txt').filter(!it.split(os.path_separator).contains('files'))
 		} else if os.is_file(path) {
 			files << path
 		} else {

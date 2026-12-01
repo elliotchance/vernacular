@@ -1,0 +1,14 @@
+# args: --input html --dump
+# exit: 0
+<p>Text before.</p>
+<script>var x = "<p>not text</p>";</script>
+<pre>
+code here
+</pre>
+<!-- a comment -->
+<p>Text after.</p>
+--- expected ---
+paragraph 1
+  sentence 1:4 [2 words] Text|before|.
+paragraph 2
+  sentence 7:4 [2 words] Text|after|.
