@@ -28,12 +28,12 @@ Options:
       with approved words.
   --disable RULE[,RULE...]
       Do not check these rules, such as "6.6" or "GR-6".
-  --input text|markdown|html|rst|code
+  --input text|markdown|html|rst|code|notebook
       The format of the input. The default is from the extension of the
       file: .md, .markdown, .mdown and .mkd are markdown, .html, .htm and
       .xhtml are html, .rst and .rest are rst, source code such as .v, .c,
-      .py, .sh, .yaml and .sql is code (only its comments are checked), and
-      .txt, other files and stdin are text.
+      .py, .sh, .yaml and .sql is code (only its comments are checked), .ipynb
+      is notebook, and .txt, other files and stdin are text.
   --output text|json
       The format of the report (default: text).
   --config FILE

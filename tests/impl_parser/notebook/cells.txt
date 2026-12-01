@@ -1,0 +1,22 @@
+# args: --dump tests/impl_parser/notebook/files/pump.ipynb
+# exit: 0
+--- expected ---
+paragraph 1
+  sentence 7:8 [2 words] Fuel|"|pump|"|😊
+paragraph 2
+  sentence 9:6 [8 words] Remove|the|cover|;|don't|utilize|the|old|seal|.
+paragraph 3
+  list
+    item 11:8 [3 words] Clean|the|filter|.
+    item 12:8 [3 words] Install|the|cover|.
+paragraph 4
+  sentence 29:8 [5 words] Load|the|data|;|it's|big|.
+paragraph 5
+  sentence 32:16 [5 words] Read|the|file|at|path|.
+paragraph 6
+  sentence 34:10 [4 words] It's|utilized|by|main|.
+paragraph 7
+  sentence 36:42 [3 words] don't|cache|it
+paragraph 8
+  sentence 49:15 [7 words] A|single|string|;|it|isn't|a|list|.
+  sentence 49:50 [2 words] Second|line|.

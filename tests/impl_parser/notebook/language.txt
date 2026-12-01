@@ -1,0 +1,7 @@
+# args: --dump tests/impl_parser/notebook/files/query.ipynb
+# exit: 0
+--- expected ---
+paragraph 1
+  sentence 7:6 [3 words] Run|the|query|.
+paragraph 2
+  sentence 16:9 [5 words] Get|the|users|;|it's|slow|.

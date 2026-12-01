@@ -19,8 +19,32 @@ pub fn (p MarkdownParser) parse(src string) Document {
 	return parse_text(markdown_text(src))
 }
 
+// MdLine is a line of Markdown, with the position of each character, and its
+// line number for the line break after it.
+struct MdLine {
+	text   Text
+	number int
+}
+
 fn markdown_text(src string) Text {
-	lines := src.split_into_lines()
+	mut lines := []MdLine{}
+	for i, line in src.split_into_lines() {
+		mut text := Text{}
+		for j, r in line.runes() {
+			text.add(r, i + 1, j + 1)
+		}
+		lines << MdLine{
+			text:   text
+			number: i + 1
+		}
+	}
+	return markdown_lines(lines)
+}
+
+// markdown_lines reads Markdown that is lines with the position of each
+// character, such as the source of a cell of a Jupyter notebook.
+fn markdown_lines(md []MdLine) Text {
+	lines := md.map(it.text.runes.string())
 	mut t := Text{}
 	mut i := 0
 	if lines.len > 0 && lines[0].trim_space() == '---' {
@@ -38,8 +62,9 @@ fn markdown_text(src string) Text {
 	mut in_table := false
 	mut previous_blank := true
 	for i < lines.len {
-		number := i + 1
-		runes := lines[i].runes()
+		line := md[i].text
+		number := md[i].number
+		runes := line.runes
 		next := if i + 1 < lines.len { lines[i + 1] } else { '' }
 		i++
 
@@ -103,7 +128,7 @@ fn markdown_text(src string) Text {
 			in_table = true
 			if !is_table_separator(rest) {
 				for cell in table_cells(runes, k) {
-					markdown_inline(mut t, runes, cell[0], cell[1], number)
+					markdown_inline(mut t, line, cell[0], cell[1])
 					t.end_block()
 				}
 			}
@@ -112,7 +137,7 @@ fn markdown_text(src string) Text {
 
 		if heading := atx_heading(runes, k) {
 			t.end_block()
-			markdown_inline(mut t, runes, heading[0], heading[1], number)
+			markdown_inline(mut t, line, heading[0], heading[1])
 			t.end_block()
 			in_list = false
 			continue
@@ -125,16 +150,16 @@ fn markdown_text(src string) Text {
 			in_list = true
 			t.start_line()
 			for j in 0 .. k {
-				t.add(` `, number, j + 1)
+				t.add(` `, line.lines[j], line.cols[j])
 			}
 			// The text parser has no "+" bullet.
 			r := if runes[k] == `+` { `-` } else { runes[k] }
-			t.add(r, number, k + 1)
+			t.add(r, line.lines[k], line.cols[k])
 			for j in k + 1 .. marker {
-				t.add(runes[j], number, j + 1)
+				t.add(runes[j], line.lines[j], line.cols[j])
 			}
-			markdown_inline(mut t, runes, marker, runes.len, number)
-			t.add(`\n`, number, runes.len + 1)
+			markdown_inline(mut t, line, marker, runes.len)
+			t.add(`\n`, number, end_col(line))
 			continue
 		}
 
@@ -142,25 +167,30 @@ fn markdown_text(src string) Text {
 			in_list = false
 		}
 		for j in 0 .. k {
-			t.add(` `, number, j + 1)
+			t.add(` `, line.lines[j], line.cols[j])
 		}
-		markdown_inline(mut t, runes, k, runes.len, number)
-		t.add(`\n`, number, runes.len + 1)
+		markdown_inline(mut t, line, k, runes.len)
+		t.add(`\n`, number, end_col(line))
 	}
 	return t
 }
 
-// markdown_inline adds runes[from..to] without inline markup.
-fn markdown_inline(mut t Text, runes []rune, from int, to int, line int) {
+// end_col is the column after the last character of a line.
+fn end_col(line Text) int {
+	return if line.cols.len > 0 { line.cols.last() + 1 } else { 1 }
+}
+
+// markdown_inline adds line[from..to] without inline markup.
+fn markdown_inline(mut t Text, line Text, from int, to int) {
+	runes := line.runes
 	mut i := from
 	for i < to {
 		r := runes[i]
-		col := i + 1
 		next := if i + 1 < to { runes[i + 1] } else { rune(0) }
 
 		if r == `\\` {
 			if next != 0 && is_ascii_punctuation(next) {
-				t.add(next, line, col + 1)
+				t.add(next, line.lines[i + 1], line.cols[i + 1])
 			}
 			i += 2
 			continue
@@ -173,11 +203,11 @@ fn markdown_inline(mut t Text, runes []rune, from int, to int, line int) {
 			}
 			ticks := '`'.repeat(n)
 			if close := find_runes(runes[..to], i + n, ticks) {
-				t.add(`"`, line, col)
+				t.add(`"`, line.lines[i], line.cols[i])
 				for j in i + n .. close {
-					t.add(runes[j], line, j + 1)
+					t.add(runes[j], line.lines[j], line.cols[j])
 				}
-				t.add(`"`, line, close + 1)
+				t.add(`"`, line.lines[close], line.cols[close])
 				i = close + n
 			} else {
 				i += n
@@ -194,7 +224,7 @@ fn markdown_inline(mut t Text, runes []rune, from int, to int, line int) {
 		if r == `[` {
 			if link := markdown_link(runes, i, to) {
 				if !link.is_footnote {
-					markdown_inline(mut t, runes, i + 1, link.text_end, line)
+					markdown_inline(mut t, line, i + 1, link.text_end)
 				}
 				i = link.end
 				continue
@@ -215,7 +245,7 @@ fn markdown_inline(mut t Text, runes []rune, from int, to int, line int) {
 		if r == `&` {
 			c, n := entity(runes[..to], i)
 			if n > 0 {
-				t.add(c, line, col)
+				t.add(c, line.lines[i], line.cols[i])
 				i += n
 				continue
 			}
@@ -246,7 +276,7 @@ fn markdown_inline(mut t Text, runes []rune, from int, to int, line int) {
 			continue
 		}
 
-		t.add(r, line, col)
+		t.add(r, line.lines[i], line.cols[i])
 		i++
 	}
 }
