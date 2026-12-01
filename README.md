@@ -36,7 +36,7 @@ Options:
 - `--strict`: also report words that aren't in a dictionary (rule 1.1). Needs a
   dictionary with approved words.
 - `--disable RULE[,RULE...]`: don't check these rules, such as `6.6` or `GR-6`.
-- `--input text|markdown|html`: the format of the input (see
+- `--input text|markdown|html|code`: the format of the input (see
   [Formats](#formats)). By default, it's from the file's extension, and `text`
   for stdin.
 - `--output text|json`: the format of the report (see [JSON](#json)). The
@@ -68,14 +68,37 @@ The parser is chosen from the file's extension, ignoring case, or with
 
 | Extension | Parser |
 |---|---|
+| `.c` | `code` |
+| `.cc` | `code` |
+| `.cpp` | `code` |
+| `.cs` | `code` |
+| `.cxx` | `code` |
+| `.dart` | `code` |
+| `.go` | `code` |
+| `.h` | `code` |
+| `.hpp` | `code` |
 | `.htm` | `html` |
 | `.html` | `html` |
+| `.java` | `code` |
+| `.js` | `code` |
+| `.jsx` | `code` |
+| `.kt` | `code` |
+| `.kts` | `code` |
 | `.markdown` | `markdown` |
 | `.md` | `markdown` |
 | `.mdown` | `markdown` |
+| `.mjs` | `code` |
 | `.mkd` | `markdown` |
+| `.rs` | `code` |
+| `.scala` | `code` |
+| `.swift` | `code` |
+| `.ts` | `code` |
+| `.tsx` | `code` |
 | `.txt` | `text` |
+| `.v` | `code` |
+| `.vsh` | `code` |
 | `.xhtml` | `html` |
+| `.zig` | `code` |
 | Any other extension | `text` |
 | No extension | `text` |
 | stdin | `text` |
@@ -87,6 +110,11 @@ The parser is chosen from the file's extension, ignoring case, or with
   paragraphs of their own, and list items are items of a vertical list. Code
   blocks, front matter, HTML comments, images and URLs aren't checked. Inline
   code (`` `ON` ``) is quoted text, like a label. Links are their text.
+- **Code** (`code`): only the comments in source code are checked: `//` to the
+  end of the line, and `/*` to `*/`. `//` comments on lines after each other
+  are one comment, and a line with only `//` separates paragraphs. A comment
+  after code on its line is a comment of its own. `//` and `/*` in strings
+  (`"..."`, `'...'` and `` `...` ``) don't start comments.
 - **HTML** (`html`): block elements (such as `<p>`, `<h1>`, `<td>` and
   `<div>`) are paragraphs of their own, and `<li>` is an item of a vertical
   list. `<head>`, `<script>`, `<style>`, `<pre>` and comments aren't checked.

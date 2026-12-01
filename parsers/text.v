@@ -78,7 +78,10 @@ fn parse_text(t Text) Document {
 			}
 		}
 
-		if is_word_char(r) {
+		// A word can start with "." after a space: ".gitignore".
+		dot_word := r == `.` && i + 1 < runes.len && is_word_char(runes[i + 1])
+			&& (i == 0 || runes[i - 1] in [` `, `\t`, `\n`, `(`, `"`, `“`, `/`, `'`, `‘`])
+		if is_word_char(r) || dot_word {
 			// A word continues across ".", "'", "-", "’" and "_" when a letter
 			// or digit follows, so "1.5", "don't", "e.g" and "snake_case" are
 			// one token. A
@@ -148,13 +151,17 @@ fn is_thousands(runes []rune, i int) bool {
 	return i + 3 == runes.len || !is_digit(runes[i + 3])
 }
 
-// is_abbreviation is true if text followed by "." is an abbreviation. "e.g"
-// and "U.S" are, because they have a "." inside them, but "1.5" isn't.
+// is_abbreviation is true if text followed by "." is an abbreviation. "e.g",
+// "U.S" and "Ph.D" are, because they have a "." between short parts, but
+// "1.5" and a file name ("config.toml", ".gitignore") aren't.
 fn is_abbreviation(text string) bool {
 	if text.to_lower() in abbreviations {
 		return true
 	}
-	return text.contains('.') && text.runes().any(utf8.is_letter(it))
+	if text.starts_with('.') || !text.contains('.') || !text.runes().any(utf8.is_letter(it)) {
+		return false
+	}
+	return text.split('.').all(it.runes().len in [1, 2])
 }
 
 // is_number_abbreviation is true for the "No." of "No. 1", which a number

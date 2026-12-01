@@ -1,0 +1,10 @@
+# args: --input code --dump
+# exit: 0
+/// The pump moves the fuel.
+//! It is heavy.
+// See .vernacular.toml for the settings.
+--- expected ---
+paragraph 1
+  sentence 1:5 [5 words] The|pump|moves|the|fuel|.
+  sentence 2:5 [3 words] It|is|heavy|.
+  sentence 3:4 [5 words] See|.vernacular.toml|for|the|settings|.

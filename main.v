@@ -25,10 +25,12 @@ Options:
       with approved words.
   --disable RULE[,RULE...]
       Do not check these rules, such as "6.6" or "GR-6".
-  --input text|markdown|html
+  --input text|markdown|html|code
       The format of the input. The default is from the extension of the
       file: .md, .markdown, .mdown and .mkd are markdown, .html, .htm and
-      .xhtml are html, and .txt, other files and stdin are text.
+      .xhtml are html, source code such as .v, .c, .go and .js is code
+      (only its comments are checked), and .txt, other files and stdin are
+      text.
   --output text|json
       The format of the report (default: text).
   --config FILE

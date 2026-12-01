@@ -1,0 +1,7 @@
+# args: tests/impl_cli/files/pump.v
+--- expected ---
+tests/impl_cli/files/pump.v:3:33: STE 8.1: do not use a semicolon (write two sentences)
+tests/impl_cli/files/pump.v:3:35: STE 4.2: "it's" is a contraction (write "it is")
+tests/impl_cli/files/pump.v:3:40: STE 1.1: "utilized" is not approved (use "used")
+tests/impl_cli/files/pump.v:5:42: STE 4.2: "Don't" is a contraction (write "Do not")
+4 problems

@@ -1,0 +1,8 @@
+# args: --dump
+# exit: 0
+Add the file to .gitignore. Then edit .vernacular.toml (or "~/.profile").
+--- expected ---
+paragraph 1
+  sentence 1:1 [5 words] Add|the|file|to|.gitignore|.
+  sentence 1:29 [4 words] Then|edit|.vernacular.toml|(|or|"|~|/|.profile|"|)|.
+    parentheses 1:57 [2 words] or|"|~|/|.profile|"

@@ -9,7 +9,7 @@ pub interface Parser {
 }
 
 // names are the parsers for --input.
-pub const names = ['text', 'markdown', 'html']
+pub const names = ['text', 'markdown', 'html', 'code']
 
 // for_name is the parser for a name in names.
 pub fn for_name(name string) ?Parser {
@@ -17,18 +17,36 @@ pub fn for_name(name string) ?Parser {
 		'text' { Parser(TextParser{}) }
 		'markdown' { Parser(MarkdownParser{}) }
 		'html' { Parser(HtmlParser{}) }
+		'code' { Parser(CodeParser{}) }
 		else { none }
 	}
 }
+
+// code_extensions are the files of languages that have "//" and "/* */"
+// comments, which the code parser reads.
+const code_extensions = ['c', 'cc', 'cpp', 'cs', 'cxx', 'dart', 'go', 'h', 'hpp', 'java', 'js',
+	'jsx', 'kt', 'kts', 'mjs', 'rs', 'scala', 'swift', 'ts', 'tsx', 'v', 'vsh', 'zig']
 
 // for_path chooses the parser for a file from its extension. Other files and
 // stdin are plain text.
 pub fn for_path(path string) Parser {
 	ext := path.all_after_last('.').to_lower()
 	return match ext {
-		'md', 'markdown', 'mdown', 'mkd' { Parser(MarkdownParser{}) }
-		'html', 'htm', 'xhtml' { Parser(HtmlParser{}) }
-		'txt' { Parser(TextParser{}) }
-		else { Parser(TextParser{}) }
+		'md', 'markdown', 'mdown', 'mkd' {
+			Parser(MarkdownParser{})
+		}
+		'html', 'htm', 'xhtml' {
+			Parser(HtmlParser{})
+		}
+		'txt' {
+			Parser(TextParser{})
+		}
+		else {
+			if ext in code_extensions {
+				Parser(CodeParser{})
+			} else {
+				Parser(TextParser{})
+			}
+		}
 	}
 }
