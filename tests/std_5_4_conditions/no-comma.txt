@@ -1,0 +1,8 @@
+When the light comes on set the switch to NORMAL.
+Before you remove the clamp disconnect the hose.
+If you must cut the wire use a protective mask.
+--- expected ---
+<stdin>:1:25: STE 5.4 (warning): put a comma after the condition, before "set"
+<stdin>:2:29: STE 5.4 (warning): put a comma after the condition, before "disconnect"
+<stdin>:3:26: STE 5.4 (warning): put a comma after the condition, before "use"
+3 problems (3 warnings)

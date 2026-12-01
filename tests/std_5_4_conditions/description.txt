@@ -1,0 +1,3 @@
+# args: --mode description
+The pump stops when the tank is empty. The valve opens if the pressure is too high.
+--- expected ---

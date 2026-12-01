@@ -1,0 +1,6 @@
+Do these steps:
+(1) Remove the cover.
+(2) Apply the primer when the surface is dry.
+--- expected ---
+<stdin>:3:22: STE 5.4 (warning): put the condition first, with a comma after it ("When the surface is dry, apply ...")
+1 problem (1 warning)

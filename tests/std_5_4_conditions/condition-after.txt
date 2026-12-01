@@ -1,0 +1,8 @@
+Set the switch to NORMAL when the light comes on.
+Apply the primer when the surface is dry.
+Disconnect the Constant Speed Drive (CSD) from the gearbox, if it does not operate correctly.
+--- expected ---
+<stdin>:1:26: STE 5.4 (warning): put the condition first, with a comma after it ("When the light comes on, set ...")
+<stdin>:2:18: STE 5.4 (warning): put the condition first, with a comma after it ("When the surface is dry, apply ...")
+<stdin>:3:61: STE 5.4 (warning): put the condition first, with a comma after it ("If it does not operate correctly, disconnect ...")
+3 problems (3 warnings)

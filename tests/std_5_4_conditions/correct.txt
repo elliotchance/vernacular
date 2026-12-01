@@ -1,0 +1,6 @@
+When the light comes on, set the switch to NORMAL.
+If the Constant Speed Drive (CSD) does not operate correctly, disconnect it from the gearbox.
+Make sure that the light comes on when you push the button.
+Turn the screw until it stops.
+Remove the cover (do this only if the light is off).
+--- expected ---
