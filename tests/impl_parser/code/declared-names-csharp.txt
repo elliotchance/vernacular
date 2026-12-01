@@ -1,0 +1,42 @@
+# args: --input code --dump
+# exit: 0
+// Close closes the file.
+public void Close() {}
+
+// Open opens the file at path.
+public static File Open(string path) {}
+
+// File is an open file.
+[Serializable]
+public sealed class File {
+	// Name is the path.
+	public string Name { get; set; }
+	// recording is true while a savepoint exists.
+	private bool recording = false;
+}
+
+// IReader reads bytes.
+public interface IReader {}
+
+// Items returns the items.
+public List<T> Items<T>() {}
+
+// Point is a position.
+public record Point(int X, int Y);
+--- expected ---
+paragraph 1
+  sentence 1:4 [4 words] "|Close|"|closes|the|file|.
+paragraph 2
+  sentence 4:4 [6 words] "|Open|"|opens|the|file|at|path|.
+paragraph 3
+  sentence 7:4 [5 words] "|File|"|is|an|open|file|.
+paragraph 4
+  sentence 10:5 [4 words] "|Name|"|is|the|path|.
+paragraph 5
+  sentence 12:5 [7 words] "|recording|"|is|true|while|a|savepoint|exists|.
+paragraph 6
+  sentence 16:4 [3 words] "|IReader|"|reads|bytes|.
+paragraph 7
+  sentence 19:4 [4 words] "|Items|"|returns|the|items|.
+paragraph 8
+  sentence 22:4 [4 words] "|Point|"|is|a|position|.

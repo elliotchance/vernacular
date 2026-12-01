@@ -139,6 +139,16 @@ The parser is chosen from the file's extension, ignoring case, or with
     another document. Text after its `: ` is checked.
   - `` `code` `` and `<names>` (as in a grammar or HTML) are quoted text, and
     URLs are removed.
+  - A comment that starts with the name of what it documents, as in Go, V and
+    Rust (`// close closes the file.` before `fn close()`), has that name as
+    quoted text. So `close` isn't read as an instruction ("Close the file"),
+    and `recording` isn't an "-ing" form of a verb. The name is one that the
+    line after the comment declares (after any attributes, such as `@[heap]`
+    or `#[derive(Debug)]`), and it can come after `A`, `An` or `The`. This
+    works for functions, methods, types, fields, constants and enum values in
+    each language that has `code` comments. A comment before a call
+    (`// Close the file.` before `close(f)`), or that uses the name as a verb
+    (`// close the file first.`), is still an instruction.
 - **HTML** (`html`): block elements (such as `<p>`, `<h1>`, `<td>` and
   `<div>`) are paragraphs of their own, and `<li>` is an item of a vertical
   list. `<head>`, `<script>`, `<style>`, `<pre>` and comments aren't checked.

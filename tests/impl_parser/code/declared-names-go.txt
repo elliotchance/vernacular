@@ -1,0 +1,47 @@
+# args: --input code --dump
+# exit: 0
+// Close closes the file.
+func (f *File) Close() error {}
+
+// Open opens the file at path.
+func Open(path string) (*File, error) {}
+
+// File is an open file.
+type File struct {
+	// Recording is true while a savepoint exists.
+	Recording bool
+	// Size and Limit are in bytes.
+	Size, Limit int
+}
+
+// Reader reads bytes.
+type Reader interface {
+	// Read reads up to len(p) bytes.
+	Read(p []byte) (n int, err error)
+}
+
+// MaxSize is the largest file.
+const MaxSize = 100
+
+// DefaultName is the name of a new file.
+var DefaultName = "a.txt"
+--- expected ---
+paragraph 1
+  sentence 1:4 [4 words] "|Close|"|closes|the|file|.
+paragraph 2
+  sentence 4:4 [6 words] "|Open|"|opens|the|file|at|path|.
+paragraph 3
+  sentence 7:4 [5 words] "|File|"|is|an|open|file|.
+paragraph 4
+  sentence 9:5 [7 words] "|Recording|"|is|true|while|a|savepoint|exists|.
+paragraph 5
+  sentence 11:5 [6 words] "|Size|"|and|Limit|are|in|bytes|.
+paragraph 6
+  sentence 15:4 [3 words] "|Reader|"|reads|bytes|.
+paragraph 7
+  sentence 17:5 [7 words] "|Read|"|reads|up|to|len|(|p|)|bytes|.
+    parentheses 17:26 [1 word] p
+paragraph 8
+  sentence 21:4 [5 words] "|MaxSize|"|is|the|largest|file|.
+paragraph 9
+  sentence 24:4 [8 words] "|DefaultName|"|is|the|name|of|a|new|file|.

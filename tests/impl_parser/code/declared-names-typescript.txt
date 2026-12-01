@@ -1,0 +1,59 @@
+# args: --input code --dump
+# exit: 0
+// close closes the file.
+export function close(file: File): void {}
+
+// File is an open file.
+export interface File {
+	// recording is true while a savepoint exists.
+	recording: boolean;
+	// label is shown in the list.
+	label?: string;
+	// read reads the next page.
+	read(page: number): Uint8Array;
+}
+
+// Mode is how the file is opened.
+export type Mode = "read" | "write";
+
+// Kind is the kind of page.
+export enum Kind {
+	// Leaf is a page with objects.
+	Leaf,
+}
+
+// Store keeps the files.
+export class Store {
+	// files are the open files.
+	private readonly files: File[] = [];
+	// open opens the file at path.
+	public async open(path: string): Promise<File> {}
+}
+
+// maxSize is the largest file.
+declare const maxSize: number;
+--- expected ---
+paragraph 1
+  sentence 1:4 [4 words] "|close|"|closes|the|file|.
+paragraph 2
+  sentence 4:4 [5 words] "|File|"|is|an|open|file|.
+paragraph 3
+  sentence 6:5 [7 words] "|recording|"|is|true|while|a|savepoint|exists|.
+paragraph 4
+  sentence 8:5 [6 words] "|label|"|is|shown|in|the|list|.
+paragraph 5
+  sentence 10:5 [5 words] "|read|"|reads|the|next|page|.
+paragraph 6
+  sentence 14:4 [7 words] "|Mode|"|is|how|the|file|is|opened|.
+paragraph 7
+  sentence 17:4 [6 words] "|Kind|"|is|the|kind|of|page|.
+paragraph 8
+  sentence 19:5 [6 words] "|Leaf|"|is|a|page|with|objects|.
+paragraph 9
+  sentence 23:4 [4 words] "|Store|"|keeps|the|files|.
+paragraph 10
+  sentence 25:5 [5 words] "|files|"|are|the|open|files|.
+paragraph 11
+  sentence 27:5 [6 words] "|open|"|opens|the|file|at|path|.
+paragraph 12
+  sentence 31:4 [5 words] "|maxSize|"|is|the|largest|file|.

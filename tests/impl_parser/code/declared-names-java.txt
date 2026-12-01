@@ -1,0 +1,52 @@
+# args: --input code --dump
+# exit: 0
+// close closes the file.
+@Override
+public void close() throws IOException {}
+
+// open opens the file at path.
+public static File open(String path) {}
+
+// File is an open file.
+public final class File implements Closeable {
+	// recording is true while a savepoint exists.
+	private boolean recording;
+	// MAX_SIZE is the largest file.
+	public static final int MAX_SIZE = 100;
+}
+
+// Reader reads bytes.
+public interface Reader {
+	// read reads the next byte.
+	int read();
+}
+
+// Kind is the kind of page.
+enum Kind {
+	// LEAF is a page with objects.
+	LEAF,
+}
+
+// Point is a position.
+record Point(int x, int y) {}
+--- expected ---
+paragraph 1
+  sentence 1:4 [4 words] "|close|"|closes|the|file|.
+paragraph 2
+  sentence 5:4 [6 words] "|open|"|opens|the|file|at|path|.
+paragraph 3
+  sentence 8:4 [5 words] "|File|"|is|an|open|file|.
+paragraph 4
+  sentence 10:5 [7 words] "|recording|"|is|true|while|a|savepoint|exists|.
+paragraph 5
+  sentence 12:5 [5 words] "|MAX_SIZE|"|is|the|largest|file|.
+paragraph 6
+  sentence 16:4 [3 words] "|Reader|"|reads|bytes|.
+paragraph 7
+  sentence 18:5 [5 words] "|read|"|reads|the|next|byte|.
+paragraph 8
+  sentence 22:4 [6 words] "|Kind|"|is|the|kind|of|page|.
+paragraph 9
+  sentence 24:5 [6 words] "|LEAF|"|is|a|page|with|objects|.
+paragraph 10
+  sentence 28:4 [4 words] "|Point|"|is|a|position|.

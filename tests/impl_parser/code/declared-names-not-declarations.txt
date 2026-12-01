@@ -1,0 +1,58 @@
+# args: --input code --dump
+# exit: 0
+// close the file first.
+close(f)
+
+// close the file first.
+close(f);
+
+// Close the file, then open it again.
+f.close()
+
+// Return the size.
+return size
+
+// Open it if it is closed.
+if !f.is_open() {}
+
+x := 1 // close is the last call.
+close(f)
+
+// close closes the file, but there is a blank line.
+
+fn close() {}
+
+// The pump moves the fuel.
+fn close() {}
+
+// closes is not the name.
+fn close() {}
+
+// Close closes the file in Go, but this is close in V.
+fn close() {}
+
+// close the file, and then open it again.
+fn close() {}
+--- expected ---
+paragraph 1
+  sentence 1:4 [4 words] close|the|file|first|.
+paragraph 2
+  sentence 4:4 [4 words] close|the|file|first|.
+paragraph 3
+  sentence 7:4 [7 words] Close|the|file|,|then|open|it|again|.
+paragraph 4
+  sentence 10:4 [3 words] Return|the|size|.
+paragraph 5
+  sentence 13:4 [6 words] Open|it|if|it|is|closed|.
+paragraph 6
+  sentence 16:11 [5 words] close|is|the|last|call|.
+paragraph 7
+  sentence 19:4 [10 words] close|closes|the|file|,|but|there|is|a|blank|line|.
+paragraph 8
+  sentence 23:4 [5 words] The|pump|moves|the|fuel|.
+paragraph 9
+  sentence 26:4 [5 words] closes|is|not|the|name|.
+paragraph 10
+  sentence 29:4 [12 words] Close|closes|the|file|in|Go|,|but|this|is|close|in|V|.
+paragraph 11
+  sentence 32:4 [8 words] close|the|file|,|and|then|open|it|again|.

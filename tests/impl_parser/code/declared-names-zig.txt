@@ -1,0 +1,22 @@
+# args: --input code --dump
+# exit: 0
+// close closes the file.
+pub fn close(file: File) void {}
+
+// File is an open file.
+pub const File = struct {
+	// recording is true while a savepoint exists.
+	recording: bool = false,
+};
+
+// maxSize is the largest file.
+const maxSize: usize = 100;
+--- expected ---
+paragraph 1
+  sentence 1:4 [4 words] "|close|"|closes|the|file|.
+paragraph 2
+  sentence 4:4 [5 words] "|File|"|is|an|open|file|.
+paragraph 3
+  sentence 6:5 [7 words] "|recording|"|is|true|while|a|savepoint|exists|.
+paragraph 4
+  sentence 10:4 [5 words] "|maxSize|"|is|the|largest|file|.
