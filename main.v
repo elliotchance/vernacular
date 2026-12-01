@@ -32,8 +32,8 @@ Options:
       The format of the input. The default is from the extension of the
       file: .md, .markdown, .mdown and .mkd are markdown, .html, .htm and
       .xhtml are html, .rst and .rest are rst, source code such as .v, .c,
-      .go and .js is code (only its comments are checked), and .txt, other
-      files and stdin are text.
+      .py, .sh, .yaml and .sql is code (only its comments are checked), and
+      .txt, other files and stdin are text.
   --output text|json
       The format of the report (default: text).
   --config FILE

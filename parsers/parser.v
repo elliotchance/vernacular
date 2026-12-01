@@ -28,6 +28,36 @@ pub fn for_name(name string) ?Parser {
 const code_extensions = ['c', 'cc', 'cpp', 'cs', 'cxx', 'dart', 'go', 'h', 'hpp', 'java', 'js',
 	'jsx', 'kt', 'kts', 'mjs', 'rs', 'scala', 'swift', 'ts', 'tsx', 'v', 'vsh', 'zig']
 
+// syntax_for is the comment syntax of a file, from its extension or name.
+fn syntax_for(path string) ?CommentSyntax {
+	name := path.all_after_last('/').to_lower()
+	ext := if name.contains('.') { name.all_after_last('.') } else { '' }
+	if name in ['makefile', 'gnumakefile', 'dockerfile', 'containerfile']
+		|| name.starts_with('dockerfile.') {
+		return hash_syntax
+	}
+	if ext in code_extensions {
+		return c_syntax
+	}
+	if ext in ['py', 'pyi', 'pyw'] {
+		return python_syntax
+	}
+	if ext in hash_extensions {
+		return hash_syntax
+	}
+	return match ext {
+		'sql' { sql_syntax }
+		'lua' { lua_syntax }
+		'hs', 'elm' { haskell_syntax }
+		else { none }
+	}
+}
+
+// hash_extensions are the files of languages that have "#" comments, other
+// than Python.
+const hash_extensions = ['sh', 'bash', 'zsh', 'ksh', 'fish', 'rb', 'rake', 'pl', 'pm', 'yml', 'yaml',
+	'toml', 'r', 'mk', 'cmake', 'ex', 'exs', 'cr', 'jl', 'nim']
+
 // for_path chooses the parser for a file from its extension. Other files and
 // stdin are plain text.
 pub fn for_path(path string) Parser {
@@ -46,8 +76,10 @@ pub fn for_path(path string) Parser {
 			Parser(TextParser{})
 		}
 		else {
-			if ext in code_extensions {
-				Parser(CodeParser{})
+			if syntax := syntax_for(path) {
+				Parser(CodeParser{
+					syntax: syntax
+				})
 			} else {
 				Parser(TextParser{})
 			}

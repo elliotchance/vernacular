@@ -70,39 +70,67 @@ The parser is chosen from the file's extension, ignoring case, or with
 
 | Extension | Parser |
 |---|---|
+| `.bash` | `code` |
 | `.c` | `code` |
 | `.cc` | `code` |
+| `.cmake` | `code` |
 | `.cpp` | `code` |
+| `.cr` | `code` |
 | `.cs` | `code` |
 | `.cxx` | `code` |
 | `.dart` | `code` |
+| `.elm` | `code` |
+| `.ex` | `code` |
+| `.exs` | `code` |
+| `.fish` | `code` |
 | `.go` | `code` |
 | `.h` | `code` |
 | `.hpp` | `code` |
+| `.hs` | `code` |
 | `.htm` | `html` |
 | `.html` | `html` |
 | `.java` | `code` |
+| `.jl` | `code` |
 | `.js` | `code` |
 | `.jsx` | `code` |
+| `.ksh` | `code` |
 | `.kt` | `code` |
 | `.kts` | `code` |
+| `.lua` | `code` |
 | `.markdown` | `markdown` |
 | `.md` | `markdown` |
 | `.mdown` | `markdown` |
 | `.mjs` | `code` |
+| `.mk` | `code` |
 | `.mkd` | `markdown` |
+| `.nim` | `code` |
+| `.pl` | `code` |
+| `.pm` | `code` |
+| `.py` | `code` |
+| `.pyi` | `code` |
+| `.pyw` | `code` |
+| `.r` | `code` |
+| `.rake` | `code` |
+| `.rb` | `code` |
 | `.rest` | `rst` |
 | `.rs` | `code` |
 | `.rst` | `rst` |
 | `.scala` | `code` |
+| `.sh` | `code` |
+| `.sql` | `code` |
 | `.swift` | `code` |
+| `.toml` | `code` |
 | `.ts` | `code` |
 | `.tsx` | `code` |
 | `.txt` | `text` |
 | `.v` | `code` |
 | `.vsh` | `code` |
 | `.xhtml` | `html` |
+| `.yaml` | `code` |
+| `.yml` | `code` |
 | `.zig` | `code` |
+| `.zsh` | `code` |
+| `Makefile`, `GNUmakefile`, `Dockerfile`, `Containerfile` | `code` |
 | Any other extension | `text` |
 | No extension | `text` |
 | stdin | `text` |
@@ -125,11 +153,28 @@ The parser is chosen from the file's extension, ignoring case, or with
   checked, and a description, which is. Inline literals (``` ``x`` ```) and roles
   for code (`` :func:`x` ``) are quoted text, and `` :ref:`Title <label>` ``
   and `` `text <url>`_ `` are their text.
-- **Code** (`code`): only the comments in source code are checked: `//` to the
-  end of the line, and `/*` to `*/`. `//` comments on lines after each other
-  are one comment, and a line with only `//` separates paragraphs. A comment
-  after code on its line is a comment of its own. `//` and `/*` in strings
-  (`"..."`, `'...'` and `` `...` ``) don't start comments. In comments:
+- **Code** (`code`): only the comments in source code are checked. Each
+  language has its comment syntax, from the file's extension (`--input code`
+  is `//`):
+  - `//` and `/* */`: V, C, C++, C#, Dart, Go, Java, JavaScript, TypeScript,
+    Kotlin, Rust, Scala, Swift and Zig.
+  - `#`: Python, shell, Ruby, Perl, YAML, TOML, R, CMake, Elixir, Crystal,
+    Julia, Nim, Makefiles and Dockerfiles. In all but Python, `#` starts a
+    comment only at the start of a line or after a space (`$#` isn't one).
+  - `--` and `/* */`: SQL (`''` in a string is a quote). `--` and `--[[ ]]`:
+    Lua. `--` and `{- -}`: Haskell and Elm.
+
+  Line comments on lines after each other are one comment, and a line with only
+  the comment marker separates paragraphs. A comment after code on its line is
+  a comment of its own. Comment markers in strings don't start comments, and an
+  apostrophe in a word (`don't`) isn't a quote. A first line that starts with
+  `#!` isn't checked, nor is a comment with no space after its marker that looks
+  like code (`#x = f(y)`, `//foo();`).
+
+  In Python, a docstring (a string in triple quotes that starts a statement) is
+  checked like a comment. In it, indented lines are text, `name: what it is`
+  is a list item (as in `Args:`), and doctests (`>>>` to a blank line) and
+  literal blocks (after `::`) aren't checked. In comments:
   - Lines indented by two or more spaces after a blank line, or after a line
     that ends with `:`, are an example (such as code or a table), which isn't
     checked. Indented lines after a list item (`- ...`) continue the item.

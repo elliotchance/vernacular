@@ -2,15 +2,20 @@ module parsers
 
 import document { Document }
 
-// CodeParser reads the comments in source code, such as V, C, Go or
-// JavaScript, and nothing else. Comments are "//" to the end of the line, and
-// "/*" to "*/":
+// CodeParser reads the comments in source code, and nothing else. Each
+// language has its comment syntax (see CommentSyntax): "//" and "/* */" (V, C,
+// Go, JavaScript, ...), "#" (Python, shell, Ruby, YAML, ...) or "--" (SQL, Lua,
+// Haskell).
 //
-// - "//" comments on lines after each other are one comment. A line with only
-//   "//" separates paragraphs, as a blank line does in plain text.
-// - A "//" comment after code on its line is a comment of its own.
+// - Line comments on lines after each other are one comment. A line with only
+//   the comment marker separates paragraphs, as a blank line does in plain
+//   text.
+// - A comment after code on its line is a comment of its own.
 // - In a "/* */" comment, a "*" at the start of each line is removed.
-// - "//" and "/*" in strings ("...", '...' and `...`) don't start comments.
+// - Comment markers in strings don't start comments.
+// - In Python, a docstring (a string in triple quotes that starts a statement)
+//   is read like a comment. Doctests (">>>") and literal blocks (after "::")
+//   in it aren't checked.
 //
 // Comments have their own formatting, which isn't checked:
 //
@@ -29,18 +34,76 @@ import document { Document }
 //
 // Each comment is read as plain text, with each word at its place in the
 // file.
-pub struct CodeParser {}
-
-pub fn (p CodeParser) parse(src string) Document {
-	return parse_text(code_text(src))
+pub struct CodeParser {
+	syntax CommentSyntax = c_syntax
 }
 
-fn code_text(src string) Text {
+// CommentSyntax is how a language writes comments and strings.
+pub struct CommentSyntax {
+	// The markers of line comments: "//", "#", "--".
+	line []string
+	// The start and end of block comments: ["/*", "*/"].
+	blocks [][]string
+	// The quotes of strings, in which comment markers aren't comments.
+	quotes []rune
+	// A line comment starts only at the start of a line or after a space, so
+	// that "$#" and "${#x}" in shell aren't comments.
+	needs_space bool
+	// Two quotes in a string are a quote ('it''s'), as in SQL.
+	doubled_quotes bool
+	// Three quotes start a string, and one that starts a statement is a
+	// docstring, as in Python.
+	docstrings bool
+}
+
+const c_syntax = CommentSyntax{
+	line:   ['//']
+	blocks: [['/*', '*/']]
+	quotes: [`"`, `'`, `\``]
+}
+
+const hash_syntax = CommentSyntax{
+	line:        ['#']
+	quotes:      [`"`, `'`, `\``]
+	needs_space: true
+}
+
+const python_syntax = CommentSyntax{
+	line:       ['#']
+	quotes:     [`"`, `'`]
+	docstrings: true
+}
+
+const sql_syntax = CommentSyntax{
+	line:           ['--']
+	blocks:         [['/*', '*/']]
+	quotes:         [`'`, `"`, `\``]
+	doubled_quotes: true
+}
+
+const lua_syntax = CommentSyntax{
+	line:   ['--']
+	blocks: [['--[[', ']]']]
+	quotes: [`"`, `'`]
+}
+
+// Haskell and Elm use "'" in names (x'), so it isn't a quote.
+const haskell_syntax = CommentSyntax{
+	line:   ['--']
+	blocks: [['{-', '-}']]
+	quotes: [`"`]
+}
+
+pub fn (p CodeParser) parse(src string) Document {
+	return parse_text(code_text(src, p.syntax))
+}
+
+fn code_text(src string, syntax CommentSyntax) Text {
 	runes := src.runes()
 	input := plain_text(src)
 	src_lines := src.split('\n')
 	mut t := Text{}
-	// The lines of the "//" comment so far, the line of its last line, and
+	// The lines of the line comment so far, the line of its last line, and
 	// whether it's after code.
 	mut comment := []Text{}
 	mut last_comment_line := -1
@@ -48,9 +111,14 @@ fn code_text(src string) Text {
 	// Whether there's code on the line before i.
 	mut code_on_line := false
 	mut i := 0
+	// A "#!" line at the start runs the file, and isn't a comment.
+	if src.starts_with('#!') {
+		for i < runes.len && runes[i] != `\n` {
+			i++
+		}
+	}
 	for i < runes.len {
 		r := runes[i]
-		next := if i + 1 < runes.len { runes[i + 1] } else { rune(0) }
 		line := input.lines[i]
 
 		if r == `\n` {
@@ -59,43 +127,19 @@ fn code_text(src string) Text {
 			continue
 		}
 
-		if r == `/` && next == `/` {
-			trailing := code_on_line
-			if trailing || last_was_trailing || line != last_comment_line + 1 {
-				add_comment(mut t, comment, line_comment_names(src_lines, last_comment_line,
-					last_was_trailing))
-				comment = []Text{}
-			}
-			last_comment_line = line
-			last_was_trailing = trailing
-
-			// "///" and "//!" doc comments.
-			mut j := i + 2
-			for j < runes.len && runes[j] in [`/`, `!`] {
-				j++
-			}
-			mut span := Text{}
-			for j < runes.len && runes[j] != `\n` {
-				span.add(runes[j], line, input.cols[j])
-				j++
-			}
-			comment << span
-			i = j
-			continue
-		}
-
-		if r == `/` && next == `*` {
-			add_comment(mut t, comment, line_comment_names(src_lines, last_comment_line,
+		if block := block_comment_at(runes, i, syntax) {
+			add_comment(mut t, comment, false, line_comment_names(src_lines, last_comment_line,
 				last_was_trailing))
 			comment = []Text{}
 			block_is_trailing := code_on_line
 			last_comment_line = -1
 			mut lines := []Text{}
 			mut span := Text{}
-			mut j := i + 2
+			close := block[1].runes()
+			mut j := i + block[0].runes().len
 			// "/**" is like the start of a line.
 			mut line_start := true
-			for j < runes.len && !(runes[j] == `*` && j + 1 < runes.len && runes[j + 1] == `/`) {
+			for j < runes.len && !starts_with_runes(runes, j, close) {
 				c := runes[j]
 				if c == `\n` {
 					lines << span
@@ -103,7 +147,7 @@ fn code_text(src string) Text {
 					line_start = true
 				} else if line_start && c in [` `, `\t`] {
 					// The indentation before the "*".
-				} else if line_start && c == `*` {
+				} else if line_start && c == `*` && block[0] == '/*' {
 					// The "*" at the start of a line of the comment.
 					line_start = false
 				} else {
@@ -117,25 +161,62 @@ fn code_text(src string) Text {
 			// the next line.
 			mut declared := []string{}
 			if !block_is_trailing && j < runes.len {
-				mut k := j + 2
+				mut k := j + close.len
 				for k < runes.len && runes[k] != `\n` {
 					k++
 				}
-				after := if j + 2 <= k { runes[j + 2..k].string() } else { '' }
+				after := if j + close.len <= k { runes[j + close.len..k].string() } else { '' }
 				declared = if after.trim_space() != '' {
 					declared_names(after)
 				} else {
 					declaration_after(src_lines, input.lines[j])
 				}
 			}
-			add_comment(mut t, lines, declared)
-			i = j + 2
+			add_comment(mut t, lines, false, declared)
+			i = j + close.len
 			code_on_line = true
 			continue
 		}
 
-		if r in [`"`, `'`, `\``] {
-			i = string_end(runes, i)
+		if marker := line_comment_at(runes, i, syntax) {
+			trailing := code_on_line
+			if trailing || last_was_trailing || line != last_comment_line + 1 {
+				add_comment(mut t, comment, false, line_comment_names(src_lines, last_comment_line,
+					last_was_trailing))
+				comment = []Text{}
+			}
+			last_comment_line = line
+			last_was_trailing = trailing
+
+			// More of the marker: "///", "//!", "##", "---".
+			mut j := i + marker.len
+			for j < runes.len && (runes[j] == marker[marker.len - 1] || runes[j] == `!`) {
+				j++
+			}
+			mut span := Text{}
+			for j < runes.len && runes[j] != `\n` {
+				span.add(runes[j], line, input.cols[j])
+				j++
+			}
+			comment << span
+			i = j
+			continue
+		}
+
+		if r in syntax.quotes && !is_apostrophe(runes, i) {
+			if syntax.docstrings && is_triple_quote(runes, i) {
+				end := triple_quote_end(runes, i)
+				if !code_on_line || is_string_prefix_only(runes, i) {
+					add_comment(mut t, comment, false, [])
+					comment = []Text{}
+					last_comment_line = -1
+					add_comment(mut t, docstring_lines(input, i + 3, end - 3), true, [])
+				}
+				i = end
+				code_on_line = true
+				continue
+			}
+			i = string_end(runes, i, syntax.doubled_quotes)
 			code_on_line = true
 			continue
 		}
@@ -145,11 +226,12 @@ fn code_text(src string) Text {
 		}
 		i++
 	}
-	add_comment(mut t, comment, line_comment_names(src_lines, last_comment_line, last_was_trailing))
+	add_comment(mut t, comment, false, line_comment_names(src_lines, last_comment_line,
+		last_was_trailing))
 	return t
 }
 
-// line_comment_names is the names that the code after a "//" comment declares
+// line_comment_names is the names that the code after a line comment declares
 // (see declaration_after), or none for a comment after code on its line.
 fn line_comment_names(src_lines []string, last_line int, trailing bool) []string {
 	if trailing || last_line < 1 {
@@ -158,11 +240,134 @@ fn line_comment_names(src_lines []string, last_line int, trailing bool) []string
 	return declaration_after(src_lines, last_line)
 }
 
+// line_comment_at is the marker of the line comment at i, if there is one.
+fn line_comment_at(runes []rune, i int, syntax CommentSyntax) ?[]rune {
+	for marker in syntax.line {
+		m := marker.runes()
+		if !starts_with_runes(runes, i, m) {
+			continue
+		}
+		if syntax.needs_space && i > 0 && runes[i - 1] !in [` `, `\t`, `\n`, `;`] {
+			continue
+		}
+		return m
+	}
+	return none
+}
+
+// block_comment_at is the start and end of the block comment at i, if there
+// is one.
+fn block_comment_at(runes []rune, i int, syntax CommentSyntax) ?[]string {
+	for block in syntax.blocks {
+		if starts_with_runes(runes, i, block[0].runes()) {
+			return block
+		}
+	}
+	return none
+}
+
+fn starts_with_runes(runes []rune, i int, s []rune) bool {
+	return i + s.len <= runes.len && runes[i..i + s.len] == s
+}
+
+fn is_triple_quote(runes []rune, i int) bool {
+	q := runes[i]
+	return q in [`"`, `'`] && i + 2 < runes.len && runes[i + 1] == q && runes[i + 2] == q
+}
+
+// triple_quote_end is the index after the string in triple quotes at i.
+fn triple_quote_end(runes []rune, i int) int {
+	q := runes[i]
+	mut j := i + 3
+	for j + 2 < runes.len {
+		if runes[j] == `\\` {
+			j += 2
+			continue
+		}
+		if runes[j] == q && runes[j + 1] == q && runes[j + 2] == q {
+			return j + 3
+		}
+		j++
+	}
+	return runes.len
+}
+
+// is_apostrophe is true for a "'" after a letter or digit, which is in a word
+// ("don't"), unless the letters are a string prefix (r'...', b'...').
+fn is_apostrophe(runes []rune, i int) bool {
+	if runes[i] != `'` || i == 0 || !is_word_char(runes[i - 1]) {
+		return false
+	}
+	mut j := i - 1
+	for j >= 0 && runes[j] in [`r`, `R`, `u`, `U`, `b`, `B`, `f`, `F`] && i - j <= 2 {
+		j--
+	}
+	is_prefix := j < i - 1 && (j < 0 || !is_word_char(runes[j]))
+	return !is_prefix
+}
+
+// is_string_prefix_only is true if the only code before the string at i on
+// its line is a prefix (r, u, b or f), as in a raw docstring.
+fn is_string_prefix_only(runes []rune, i int) bool {
+	mut j := i - 1
+	for j >= 0 && runes[j] in [`r`, `R`, `u`, `U`, `b`, `B`, `f`, `F`] {
+		j--
+	}
+	if j == i - 1 {
+		return false
+	}
+	for j >= 0 && runes[j] in [` `, `\t`] {
+		j--
+	}
+	return j < 0 || runes[j] == `\n`
+}
+
+// docstring_lines is the lines of a docstring from start to end, without the
+// indentation that all its lines after the first have.
+fn docstring_lines(input Text, start int, end int) []Text {
+	mut lines := []Text{}
+	mut span := Text{}
+	for k in start .. end {
+		if input.runes[k] == `\n` {
+			lines << span
+			span = Text{}
+		} else {
+			span.add(input.runes[k], input.lines[k], input.cols[k])
+		}
+	}
+	lines << span
+	mut indent := -1
+	for line in lines[1..] {
+		n := first_non_space(line.runes, 0)
+		if n < line.runes.len && (indent < 0 || n < indent) {
+			indent = n
+		}
+	}
+	mut result := []Text{}
+	for k, line in lines {
+		mut cut := if k == 0 { first_non_space(line.runes, 0) } else { indent }
+		if cut < 0 || cut > line.runes.len {
+			cut = line.runes.len
+		}
+		mut dedented := Text{}
+		for x in cut .. line.runes.len {
+			dedented.add(line.runes[x], line.lines[x], line.cols[x])
+		}
+		result << dedented
+	}
+	return result
+}
+
 // add_comment adds the lines of a comment (each without "//"), without its
 // examples, grammar rules and citations, as a paragraph, or paragraphs.
-// declared is the names that the code after it declares: if the comment starts with one of them,
-// it's quoted (see quote_declared_name).
-fn add_comment(mut t Text, lines []Text, declared []string) {
+//
+// In a docstring, indented lines are text (as in "Args:" and its arguments).
+// Its examples are doctests (">>>" to a blank line) and literal blocks (the
+// indented lines after "::").
+//
+// declared is the names that the code after it declares: if the comment
+// starts with one of them, it's quoted (see quote_declared_name).
+fn add_comment(mut t Text, lines []Text, docstring bool, declared []string) {
 	if lines.len == 0 {
 		return
 	}
@@ -174,13 +379,22 @@ fn add_comment(mut t Text, lines []Text, declared []string) {
 	// The citation on the line before goes on to this line ("... General
 	// Rules, 2" and "and 3.a: ...").
 	mut in_citation := false
+	// In a docstring, the indentation of the line that ends with "::", while
+	// in its literal block, or -1.
+	mut literal_indent := -1
 	// Only the first line of text can start with the name.
 	mut first_text := true
 	for line in lines {
 		// The space after "//".
-		start := if line.runes.len > 0 && line.runes[0] == ` ` { 1 } else { 0 }
+		start := if !docstring && line.runes.len > 0 && line.runes[0] == ` ` { 1 } else { 0 }
 		indent := first_non_space(line.runes, start) - start
 		content := line.runes[start + indent..].string().trim_right(' \t\r')
+		if literal_indent >= 0 {
+			if content == '' || indent > literal_indent {
+				continue
+			}
+			literal_indent = -1
+		}
 		if content == '' {
 			t.end_block()
 			previous_blank, previous_colon, in_example, in_item = true, false, false, false
@@ -188,6 +402,13 @@ fn add_comment(mut t Text, lines []Text, declared []string) {
 			continue
 		}
 		mut from := start + indent
+		// "#x = f(y)" or "//foo();", with no space after the marker, is code
+		// that was commented out.
+		if !docstring && start == 0 && indent == 0 && is_code_like(content) {
+			t.end_block()
+			previous_blank, previous_colon, in_item = false, false, false
+			continue
+		}
 		if in_citation {
 			in_citation = false
 			if is_citation_continuation(content) {
@@ -200,13 +421,21 @@ fn add_comment(mut t Text, lines []Text, declared []string) {
 			}
 		}
 
-		if indent >= 2 && (in_example || ((previous_blank || previous_colon) && !in_item)) {
+		if docstring {
+			if content.starts_with('>>>') || in_example {
+				// A doctest and its output, to the next blank line.
+				t.end_block()
+				in_example = true
+				continue
+			}
+		} else if indent >= 2 && (in_example || ((previous_blank || previous_colon) && !in_item)) {
 			// The text after an example is a paragraph of its own.
 			t.end_block()
 			in_example = true
 			continue
+		} else {
+			in_example = false
 		}
-		in_example = false
 		if content.contains('::=') {
 			// A grammar rule, and the indented lines after it.
 			t.end_block()
@@ -226,7 +455,9 @@ fn add_comment(mut t Text, lines []Text, declared []string) {
 			}
 		}
 
-		is_item := indent == 0 && list_item_marker(content.runes()) != none
+		// In a docstring, "name: what it is" is a field, such as an argument.
+		is_field := docstring && is_field_line(content)
+		is_item := indent == 0 && (list_item_marker(content.runes()) != none || is_field)
 		if is_item && previous_blank {
 			// A list after "...:" and a blank line belongs to its sentence.
 			t.join_list()
@@ -239,7 +470,23 @@ fn add_comment(mut t Text, lines []Text, declared []string) {
 			first_text = false
 			from = quote_declared_name(mut t, line, from, declared)
 		}
-		comment_inline(mut t, line, from)
+		if is_field && list_item_marker(content.runes()) == none {
+			t.start_line()
+			t.add(`-`, line.lines[from], line.cols[from])
+			t.add(` `, line.lines[from], line.cols[from])
+		}
+		if docstring && content.ends_with('::') {
+			// "Example::" is "Example:", and a literal block follows.
+			literal_indent = indent
+			end := line.runes.len - (line.runes.len - from - content.runes().len) - 1
+			comment_inline(mut t, Text{
+				runes: line.runes[..end]
+				lines: line.lines[..end]
+				cols:  line.cols[..end]
+			}, from)
+		} else {
+			comment_inline(mut t, line, from)
+		}
 		t.newline()
 		previous_blank = false
 		previous_colon = content.ends_with(':')
@@ -297,6 +544,22 @@ fn comment_inline(mut t Text, line Text, i int) {
 	}
 }
 
+// is_code_like is true for code in a comment: "msg = f(x)", "foo();".
+fn is_code_like(s string) bool {
+	return s.contains(' = ') || s.contains('(') || s.ends_with(';') || s.ends_with('{')
+		|| s.starts_with('}')
+}
+
+// is_field_line is true for "name: what it is" and "name (int): what it is",
+// where the name is one to three words.
+fn is_field_line(s string) bool {
+	colon := s.index(': ') or { return false }
+	name := s[..colon].all_before(' (')
+	words := name.split(' ')
+	return words.len <= 3 && words.all(it.len > 0 && it.bytes().all(it.is_letter()
+		|| it.is_digit() || it in [`_`, `*`]))
+}
+
 // is_citation_continuation is true for the rest of a citation on the next
 // line: "and 3.a: ...", "3.e and 3.g".
 fn is_citation_continuation(s string) bool {
@@ -317,16 +580,20 @@ fn is_citation(s string) bool {
 // string_end is the index after the string that starts at i. "..." and '...'
 // end at the end of the line, so that a "'" that isn't a quote (such as a
 // lifetime in Rust) doesn't hide the comments after it. `...` can be on more
-// than one line.
-fn string_end(runes []rune, i int) int {
+// than one line. With doubled, two quotes are a quote ('it''s').
+fn string_end(runes []rune, i int, doubled bool) int {
 	quote := runes[i]
 	mut j := i + 1
 	for j < runes.len {
-		if runes[j] == `\\` {
+		if runes[j] == `\\` && !doubled {
 			j += 2
 			continue
 		}
 		if runes[j] == quote {
+			if doubled && j + 1 < runes.len && runes[j + 1] == quote {
+				j += 2
+				continue
+			}
 			return j + 1
 		}
 		if runes[j] == `\n` && quote != `\`` {
