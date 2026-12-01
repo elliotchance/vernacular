@@ -1,4 +1,5 @@
 WARNING: DON'T TOUCH THE CABLE.
 --- expected ---
+<stdin>:1:1: STE 7.3 (warning): give the risk or the possible result in the safety instruction ("... CAN CAUSE INJURY")
 <stdin>:1:10: STE 4.2: "DON'T" is a contraction (write "DO NOT")
-1 problem
+2 problems (1 warning)

@@ -1,0 +1,7 @@
+# args: --mode description
+The man on the left holds the panel.
+Two women do the test.
+--- expected ---
+<stdin>:1:5: STE GR-7 (warning): "man" is gender-specific (use "person", unless the text must be specific)
+<stdin>:2:5: STE GR-7 (warning): "women" is gender-specific (use "persons", unless the text must be specific)
+2 problems (2 warnings)
