@@ -1,0 +1,5 @@
+# args: --dictionary tests/impl_cli/files-negated.dict
+# exit: 2
+Clean the filter.
+--- expected ---
+vernacular: tests/impl_cli/files-negated.dict:1: "!docs/": patterns that start with "!" are not supported

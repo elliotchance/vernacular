@@ -1,0 +1,5 @@
+# args: --dictionary tests/impl_cli/files-empty.dict
+# exit: 2
+Clean the filter.
+--- expected ---
+vernacular: tests/impl_cli/files-empty.dict:1: "files:" needs at least one pattern

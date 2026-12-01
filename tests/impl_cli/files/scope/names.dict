@@ -1,0 +1,13 @@
+# A file name, in any folder.
+eliminate | tn | files: errors.txt
+# A path from the base folder (the folder of scope.toml).
+assist | tn | files: /guide/install.txt
+# Every file in a folder with this name, in any folder.
+utilize | tn | files: notes/
+# A "/" in the middle is a path from the base folder too, and "**" is any
+# number of folders.
+commence | tn | files: guide/**/start.txt
+# Patterns separated by spaces or commas, with "*" and "[...]".
+attempt | tn | files: *.md log[0-9].txt
+# A "\" keeps a comma (or a space) in a pattern.
+endeavor | tn | files: my\,file.txt, notes.md

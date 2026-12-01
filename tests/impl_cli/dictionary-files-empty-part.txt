@@ -1,0 +1,5 @@
+# args: --dictionary tests/impl_cli/files-empty-part.dict
+# exit: 2
+Clean the filter.
+--- expected ---
+vernacular: tests/impl_cli/files-empty-part.dict:1: "docs//a.md" is not a valid pattern

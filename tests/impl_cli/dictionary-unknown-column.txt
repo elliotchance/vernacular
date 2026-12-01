@@ -1,0 +1,5 @@
+# args: --dictionary tests/impl_cli/unknown-column.dict
+# exit: 2
+Clean the filter.
+--- expected ---
+vernacular: tests/impl_cli/unknown-column.dict:2: unknown column "use" (use "instead:" or "files:")

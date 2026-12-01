@@ -1,0 +1,5 @@
+# args: --dictionary tests/impl_cli/one-column.dict
+# exit: 2
+Clean the filter.
+--- expected ---
+vernacular: tests/impl_cli/one-column.dict:1: needs the forms and the part of speech, separated by "|"

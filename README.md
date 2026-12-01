@@ -33,6 +33,8 @@ Options:
   not. A note (`NOTE:`) is always a description.
 - `--dictionary FILE`: also use the words in a dictionary file (see
   [Dictionaries](#dictionaries)). Can be given more than once.
+- `--root DIR`: the folder that the `files:` patterns of `--dictionary` are
+  from (see [Files](#files)). The default is the current folder.
 - `--strict`: also report words that aren't in a dictionary (rule 1.1). Needs a
   dictionary with approved words.
 - `--disable RULE[,RULE...]`: don't check these rules, such as `6.6` or `GR-6`.
@@ -233,8 +235,14 @@ ASD-STE100 can't be copied, so vernacular has its own lists in `dictionary/`:
   alternatives (rule 9.3).
 
 A project can add its own dictionaries with `--dictionary` or in
-`.vernacular.toml`. Each line has the forms of a word (or phrase), its part of
-speech, and approved alternatives if it's not approved, separated by `|`:
+`.vernacular.toml`. Each line has the forms of a word (or phrase) and its part
+of speech, separated by `|`. The columns after them have names, and can be in
+any order:
+
+- `instead:` has the approved alternatives of a word that's not approved: one
+  for every form, or one for each form.
+- `files:` has the files that the word is for (see [Files](#files)). Without
+  it, the word is for every file.
 
 ```
 # Approved words.
@@ -246,12 +254,36 @@ reamer, reamers | tn
 ream, reams, reamed | tv
 
 # Words that are not approved, with an alternative for each form.
-leverage, leverages, leveraged | v | use, uses, used
+leverage, leverages, leveraged | v | instead: use, uses, used
+
+# A name that is only in some files.
+null value eliminated in set function | tn | files: /src/errors.v docs/errors/
 ```
 
 The parts of speech are `n`, `v`, `adj`, `adv`, `prep`, `conj`, `pron`, `art`,
 `tn` and `tv`. A word in a later dictionary replaces the same word in an
 earlier one, so a project can approve a word that vernacular's list doesn't.
+
+#### Files
+
+The patterns of `files:` are separated by spaces or commas, and work like the
+patterns of a `.gitignore` file (a `\` keeps a space or comma in a pattern).
+They're paths from the folder of the `.vernacular.toml` that has the
+dictionary, or from `--root` (the current folder by default) for
+`--dictionary`:
+
+| Pattern | Matches |
+| --- | --- |
+| `errors.v` | A file (or folder) with that name, in any folder. |
+| `/src/errors.v` | A path from the base folder. A `/` at the start or in the middle (`src/errors.v`) makes the pattern a path. |
+| `docs/` | Every file in a folder with that name, in any folder. |
+| `*.md` | `*` is any characters except `/`, `?` is one character, and `[a-z]` is one of the characters (`[!a-z]` is any other character). |
+| `docs/**/*.md` | `**` is any number of folders. |
+
+A pattern can't start with `!`, or have `.` or `..` in it. A word with
+`files:` is never for stdin, which has no path. Like other words, a word with
+`files:` replaces the same word in an earlier line or dictionary, but only in
+its files.
 
 Words that aren't in any dictionary are only reported with `--strict`, since
 they can be technical nouns or technical verbs. Even then, numbers, units,
