@@ -1,0 +1,7 @@
+Remove the bushing.
+Use a degreasing agent and a grinding wheel.
+Install new polishing discs.
+Replace the air-conditioning system.
+Examine the housing and the fittings.
+Warning lights are on the panel.
+--- expected ---

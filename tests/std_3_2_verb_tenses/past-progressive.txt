@@ -1,0 +1,6 @@
+The motor was turning when the fault occurred.
+The lights were flashing.
+--- expected ---
+<stdin>:1:11: STE 3.2 (warning): "was turning" is the past progressive tense (use the simple past tense)
+<stdin>:2:12: STE 3.2 (warning): "were flashing" is the past progressive tense (use the simple past tense)
+2 problems (2 warnings)

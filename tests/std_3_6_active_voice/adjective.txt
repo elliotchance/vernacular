@@ -1,0 +1,3 @@
+# args: --dictionary tests/std_3_6_active_voice/words.dict
+The unit is damaged by the water.
+--- expected ---

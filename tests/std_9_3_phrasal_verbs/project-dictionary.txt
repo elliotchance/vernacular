@@ -1,0 +1,6 @@
+# args: --dictionary tests/std_9_3_phrasal_verbs/words.dict
+Set up the test equipment.
+Turn on the pump.
+--- expected ---
+<stdin>:2:1: STE 9.3 (warning): "Turn on" is a phrasal verb (use "Start" or "Energize")
+1 problem (1 warning)

@@ -1,0 +1,11 @@
+After you put out the fire, close the valve.
+This compound can give off poisonous fumes.
+Turn off the pump and set up the test equipment.
+The crew found out the cause.
+--- expected ---
+<stdin>:1:11: STE 9.3 (warning): "put out" is a phrasal verb (use "extinguish")
+<stdin>:2:19: STE 9.3 (warning): "give off" is a phrasal verb (use "release")
+<stdin>:3:1: STE 9.3 (warning): "Turn off" is a phrasal verb (use "Stop" or "De-energize")
+<stdin>:3:23: STE 9.3 (warning): "set up" is a phrasal verb (use "prepare")
+<stdin>:4:10: STE 9.3 (warning): "found out" is a phrasal verb (use "found")
+5 problems (5 warnings)

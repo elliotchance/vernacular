@@ -11,16 +11,20 @@ pub:
 }
 
 // text is one "path:line:col: STE rule: message" line per problem, then the
-// number of problems. It's empty when there are none.
+// number of problems. A warning is "STE rule (warning)". It's empty when there
+// are none.
 pub fn text(files []File) string {
 	mut lines := []string{}
 	mut total := 0
+	mut warnings := 0
 	mut with_problems := 0
 	for file in files {
 		for p in file.problems {
-			lines << '${file.path}:${p.line}:${p.col}: STE ${p.rule}: ${p.message}'
+			rule := if p.severity == .warning { '${p.rule} (warning)' } else { p.rule }
+			lines << '${file.path}:${p.line}:${p.col}: STE ${rule}: ${p.message}'
 		}
 		total += file.problems.len
+		warnings += file.problems.filter(it.severity == .warning).len
 		if file.problems.len > 0 {
 			with_problems++
 		}
@@ -31,6 +35,9 @@ pub fn text(files []File) string {
 	}
 
 	mut summary := plural(total, 'problem')
+	if warnings > 0 {
+		summary += ' (${plural(warnings, 'warning')})'
+	}
 	if files.len > 1 {
 		summary += ' in ${plural(with_problems, 'file')}'
 	}

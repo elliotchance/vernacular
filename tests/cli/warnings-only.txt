@@ -1,0 +1,4 @@
+The safety procedures are given by the manufacturer.
+--- expected ---
+<stdin>:1:23: STE 3.6 (warning): "are given" is the passive voice (make the agent after "by" the subject)
+1 problem (1 warning)

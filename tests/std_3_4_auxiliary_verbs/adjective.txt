@@ -1,0 +1,6 @@
+# args: --dictionary tests/std_3_4_auxiliary_verbs/words.dict
+The surfaces must not be damaged.
+The surfaces must not be scratched.
+--- expected ---
+<stdin>:2:14: STE 3.4 (warning): "must not be scratched" is a complex verb construction in the passive voice (use the active voice)
+1 problem (1 warning)

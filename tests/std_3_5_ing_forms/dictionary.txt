@@ -1,0 +1,6 @@
+# args: --dictionary tests/std_3_5_ing_forms/words.dict
+Use the following steps to do the welding.
+Do the welding with care.
+--- expected ---
+<stdin>:1:9: STE 1.1: "following" is not approved (use "that follows")
+1 problem

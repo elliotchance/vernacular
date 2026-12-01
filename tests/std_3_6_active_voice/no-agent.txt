@@ -1,0 +1,4 @@
+The dimensions are given in the table.
+Make sure that the valve is closed.
+When the unit is fully disassembled, clean all the parts.
+--- expected ---

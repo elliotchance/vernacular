@@ -7,9 +7,9 @@ import strings
 // "vernacular test" runs the tests in tests/. Each test is a file with the
 // input, then a "--- expected ---" line, then the exact output. Lines at the
 // top starting with "# args:" are passed to vernacular as arguments, after
-// --no-config. The input is given on stdin. A "# exit:" line at the top gives the exit status.
-// Without one, the exit status must be 0 when the expected output is empty,
-// and not 0 otherwise.
+// --no-config. The input is given on stdin. A "# exit:" line at the top gives
+// the exit status. Without one, the exit status must be 0 when the expected
+// output is empty or only has warnings, and not 0 otherwise.
 //
 // The results are in TAP version 13 (https://testanything.org), so that other
 // tools can read them. A failure has a YAML block with why it failed and, when
@@ -135,7 +135,7 @@ fn run_test(path string, update bool) !Failure {
 		if code != want {
 			messages << 'exit status is ${code}, expected ${want}'
 		}
-	} else if (code == 0) != (test.expected.trim_space() == '') {
+	} else if (code == 0) != expects_success(test.expected) {
 		want := if code == 0 { 'non-zero' } else { '0' }
 		messages << 'exit status is ${code}, expected ${want}'
 	}
@@ -150,6 +150,18 @@ fn run_test(path string, update bool) !Failure {
 	return Failure{
 		messages: messages
 	}
+}
+
+// expects_success is true if the output is empty, or only has warnings (and
+// the summary).
+fn expects_success(output string) bool {
+	lines := output.split_into_lines().filter(it.trim_space() != '')
+	problems := lines.filter(it.contains(': STE '))
+	if lines.len == 0 {
+		return true
+	}
+	return problems.len > 0 && problems.len == lines.len - 1
+		&& problems.all(it.contains(' (warning): '))
 }
 
 // yaml is the TAP diagnostics for the failure, indented under its test point.

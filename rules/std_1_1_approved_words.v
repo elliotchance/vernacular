@@ -1,5 +1,6 @@
 module rules
 
+import dictionary
 import document
 
 // ApprovedWords is STE rule 1.1: use only approved words, technical nouns and
@@ -36,27 +37,18 @@ pub fn (r ApprovedWords) check(doc document.Document, opts Options) []Problem {
 fn (r ApprovedWords) check_sentence(mut problems []Problem, tokens []document.Token, opts Options) {
 	mut i := 0
 	outer: for i < tokens.len {
-		// The longest phrase first, so that "in order to" is found before "in".
-		mut n := opts.words.longest_phrase
-		if n > tokens.len - i {
-			n = tokens.len - i
-		}
-		for ; n > 0; n-- {
-			words := tokens[i..i + n]
-			if entry := opts.words.lookup(form_of(words)) {
-				if !entry.is_approved() {
-					text := words.map(it.text).join(' ')
-					choices := quote_choices(entry.alternatives, text)
-					problems << Problem{
-						rule:    r.id()
-						line:    words[0].line
-						col:     words[0].col
-						message: '"${text}" is not approved (use ${choices})'
-					}
+		if phrase := phrase_at(tokens, i, opts.words) {
+			if !phrase.entry.is_approved() {
+				choices := quote_choices(phrase.entry.alternatives, phrase.text)
+				problems << Problem{
+					rule:    r.id()
+					line:    tokens[i].line
+					col:     tokens[i].col
+					message: '"${phrase.text}" is not approved (use ${choices})'
 				}
-				i += n
-				continue outer
 			}
+			i += phrase.len
+			continue outer
 		}
 
 		if opts.strict && !is_known(tokens, i, opts) {
@@ -70,6 +62,35 @@ fn (r ApprovedWords) check_sentence(mut problems []Problem, tokens []document.To
 		}
 		i++
 	}
+}
+
+// Phrase is a word or phrase in a dictionary, found in a sentence.
+struct Phrase {
+	entry dictionary.Entry
+	// The phrase as it's written.
+	text string
+	// The number of tokens.
+	len int
+}
+
+// phrase_at is the longest phrase in words that starts at tokens[i], so that
+// "in order to" is found before "in".
+fn phrase_at(tokens []document.Token, i int, words dictionary.Dictionary) ?Phrase {
+	mut n := words.longest_phrase
+	if n > tokens.len - i {
+		n = tokens.len - i
+	}
+	for ; n > 0; n-- {
+		phrase := tokens[i..i + n]
+		if entry := words.lookup(form_of(phrase)) {
+			return Phrase{
+				entry: entry
+				text:  phrase.map(it.text).join(' ')
+				len:   n
+			}
+		}
+	}
+	return none
 }
 
 fn form_of(tokens []document.Token) string {

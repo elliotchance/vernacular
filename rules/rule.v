@@ -10,10 +10,19 @@ import document
 // Problem is one place where the text breaks a rule.
 pub struct Problem {
 pub:
-	rule    string
-	line    int
-	col     int
-	message string
+	rule     string
+	line     int
+	col      int
+	message  string
+	severity Severity
+}
+
+// Severity is how sure a rule is. An error always breaks the rule. A warning
+// is from a rule that guesses (usually about grammar), so a person must
+// decide.
+pub enum Severity {
+	error
+	warning
 }
 
 // Mode is the kind of text. STE has different limits for procedures
@@ -44,11 +53,16 @@ pub fn all() []Rule {
 	mut all_rules := []Rule{}
 	all_rules << ApprovedWords{}
 	all_rules << AmericanSpelling{}
+	all_rules << VerbTenses{}
+	all_rules << AuxiliaryVerbs{}
+	all_rules << IngForms{}
+	all_rules << ActiveVoice{}
 	all_rules << Contractions{}
 	all_rules << ProcedureSentenceLength{}
 	all_rules << DescriptionSentenceLength{}
 	all_rules << ParagraphLength{}
 	all_rules << Semicolons{}
+	all_rules << PhrasalVerbs{}
 	all_rules << LatinAbbreviations{}
 	return all_rules
 }

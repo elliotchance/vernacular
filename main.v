@@ -5,6 +5,7 @@ import parsers
 import report
 import rules
 import strings
+import tagger
 
 const help = 'Usage: vernacular [options] [file ...]
 
@@ -28,7 +29,9 @@ Options:
   -h, --help
       Show this help.
 
-Exit status is 0 if there are no problems, 1 if there are, and 2 for errors.
+Some rules guess, so they report warnings, which a person must check. Exit
+status is 0 if there are no problems or only warnings, 1 if there are other
+problems, and 2 for errors.
 '
 
 // Options that are followed by a value, as "--mode x" or "--mode=x".
@@ -54,6 +57,7 @@ fn run(args []string, read_stdin fn () string, mut out strings.Builder) int {
 	mut config_path := ''
 	mut use_config := true
 	mut show_dump := false
+	mut show_tags := false
 	mut paths := []string{}
 	mut i := 0
 	for i < args.len {
@@ -82,6 +86,10 @@ fn run(args []string, read_stdin fn () string, mut out strings.Builder) int {
 			'--dump' {
 				// Not in the help: it's for testing the parsers.
 				show_dump = true
+			}
+			'--tags' {
+				// Not in the help: it's for testing the tagger.
+				show_tags = true
 			}
 			'--mode' {
 				cli.mode = parse_mode(value) or { return fail(mut out, err.msg()) }
@@ -149,6 +157,11 @@ fn run(args []string, read_stdin fn () string, mut out strings.Builder) int {
 		doc := parsers.for_path(path).parse(src)
 		if show_dump {
 			out.write_string(doc.dump())
+		} else if show_tags {
+			for sentence in doc.unquoted_sentences() {
+				tags := tagger.tag(sentence, options[config].words)
+				out.write_string(tags.map(it.str()).join(' ') + '\n')
+			}
 		} else {
 			files << report.File{
 				path:     name
@@ -158,7 +171,7 @@ fn run(args []string, read_stdin fn () string, mut out strings.Builder) int {
 	}
 
 	out.write_string(report.text(files))
-	return if files.any(it.problems.len > 0) { 1 } else { 0 }
+	return if files.any(it.problems.any(it.severity == .error)) { 1 } else { 0 }
 }
 
 fn fail(mut out strings.Builder, message string) int {
