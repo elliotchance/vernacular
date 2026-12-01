@@ -39,13 +39,18 @@ jobs:
       - name: Checkout
         uses: actions/checkout@v7
 
-      # The same V release as ci.yml.
+      # The same V release as ci.yml. The macOS zips have symbolic links, which
+      # unzip on the macOS runners refuses to make, so ditto unpacks them.
       - name: Set up V
         env:
           V_VERSION: 0.5.2
         run: |
           curl -fsSL -o "$RUNNER_TEMP/v.zip" "https://github.com/vlang/v/releases/download/$V_VERSION/${{ matrix.v_zip }}"
-          unzip -q "$RUNNER_TEMP/v.zip" -d "$RUNNER_TEMP"
+          if [ "${{ matrix.os }}" = macos ]; then
+            ditto -x -k "$RUNNER_TEMP/v.zip" "$RUNNER_TEMP"
+          else
+            unzip -q "$RUNNER_TEMP/v.zip" -d "$RUNNER_TEMP"
+          fi
           echo "$RUNNER_TEMP/v" >> "$GITHUB_PATH"
 
       - name: Show version
