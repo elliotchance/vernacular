@@ -68,12 +68,12 @@ The parser is chosen from the file's extension, ignoring case, or with
 
 | Extension | Parser |
 |---|---|
-| `.md` | `markdown` |
+| `.htm` | `html` |
+| `.html` | `html` |
 | `.markdown` | `markdown` |
+| `.md` | `markdown` |
 | `.mdown` | `markdown` |
 | `.mkd` | `markdown` |
-| `.html` | `html` |
-| `.htm` | `html` |
 | `.xhtml` | `html` |
 | Any other extension | `text` |
 | No extension | `text` |
