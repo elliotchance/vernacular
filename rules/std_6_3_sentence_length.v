@@ -3,7 +3,7 @@ module rules
 import document
 
 // DescriptionSentenceLength is STE rule 6.3: at most 25 words in each
-// sentence of a description.
+// sentence of a description, and of a note (rule 5.5).
 pub struct DescriptionSentenceLength {}
 
 pub fn (r DescriptionSentenceLength) id() string {
@@ -11,8 +11,5 @@ pub fn (r DescriptionSentenceLength) id() string {
 }
 
 pub fn (r DescriptionSentenceLength) check(doc document.Document, opts Options) []Problem {
-	if opts.mode != .description {
-		return []
-	}
-	return check_sentence_length(doc, r.id(), 25, 'descriptive')
+	return check_sentence_length(doc, opts, .description, r.id(), 25, 'descriptive')
 }

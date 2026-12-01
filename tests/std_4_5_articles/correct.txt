@@ -1,0 +1,4 @@
+Tag circuit breaker 36L7.
+Install the nuts (2) and the bolts (3).
+Tighten the bolts to 20 Nm.
+--- expected ---

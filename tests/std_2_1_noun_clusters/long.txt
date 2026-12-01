@@ -1,0 +1,8 @@
+Remove the engine transmission housing attachment bolts.
+Install the forward turbine overheat thermocouple terminal tags.
+Adjust to get door operating rod alignment with the attachment point.
+--- expected ---
+<stdin>:1:12: STE 2.1 (warning): "engine transmission housing attachment bolts" is a multi-word noun of 5 words (max 3)
+<stdin>:2:13: STE 2.1 (warning): "forward turbine overheat thermocouple terminal tags" is a multi-word noun of 6 words (max 3)
+<stdin>:3:15: STE 2.1 (warning): "door operating rod alignment" is a multi-word noun of 4 words (max 3)
+3 problems (3 warnings)

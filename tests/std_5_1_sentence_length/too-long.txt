@@ -1,4 +1,5 @@
 Remove the four bolts from the cover and then carefully lift the cover away from the housing before you clean it.
 --- expected ---
 <stdin>:1:1: STE 5.1: procedural sentence has 21 words (max 20)
-1 problem
+<stdin>:1:57: STE 5.2 (warning): "lift" starts a second instruction (write it in a different step, unless the actions occur at the same time)
+2 problems (1 warning)

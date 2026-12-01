@@ -1,0 +1,6 @@
+Tag the circuit breaker 36L7.
+Open the panel CB12 and the door.
+--- expected ---
+<stdin>:1:5: STE 4.5 (warning): do not use "the" before a noun with an identifier (write "circuit breaker 36L7")
+<stdin>:2:6: STE 4.5 (warning): do not use "the" before a noun with an identifier (write "panel CB12")
+2 problems (2 warnings)

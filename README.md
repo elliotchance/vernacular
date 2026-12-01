@@ -24,8 +24,10 @@ install.txt:14:1: STE 5.1: procedural sentence has 23 words (max 20)
 
 Options:
 
-- `--mode procedure|description`: the kind of text, which changes some limits
-  (default: `procedure`).
+- `--mode auto|procedure|description`: the kind of text, which changes some
+  rules. With `auto` (the default), each paragraph is a procedure if at least
+  half of its sentences and list items are instructions, and a description if
+  not. A note (`NOTE:`) is always a description.
 - `--dictionary FILE`: also use the words in a dictionary file (see
   [Dictionaries](#dictionaries)). Can be given more than once.
 - `--strict`: also report words that aren't in a dictionary (rule 1.1). Needs a
@@ -59,14 +61,19 @@ Each rule is named after its number in the standard.
 |---|---|
 | 1.1 | Words that vernacular's dictionary knows are not approved, with approved alternatives (`"utilize" is not approved (use "use")`). |
 | 1.14 | American English spelling (`colour`, `centre`, `standardise`). |
+| 2.1 | Multi-word nouns of more than three words (`the engine transmission housing attachment bolts`). Warning. |
 | 3.2 | Progressive tenses (`is adjusting`, `was turning`). Warning. |
 | 3.4 | Perfect tenses (`has adjusted`), and the passive voice with another auxiliary verb (`can be adjusted`, `is to be installed`). Warning. |
 | 3.5 | The `-ing` form of a verb, other than in a technical noun (`before installing`). Warning. |
 | 3.6 | The passive voice with an agent (`is held by the side stay`). Without `by`, it's usually a condition (rule 3.3), such as `the valve is closed`. Warning. |
 | 4.2 | No contractions ("don't", "it's"). Leaving out words, the rest of the rule, isn't checked. |
-| 5.1 | At most 20 words in a sentence of a procedure (the default `--mode`). |
-| 6.3 | At most 25 words in a sentence of a description (`--mode description`). |
-| 6.6 | At most six sentences in a paragraph of a description (`--mode description`). |
+| 4.5 | `the` before a noun with an identifier (`the circuit breaker 36L7`). Missing articles aren't checked, since they can't be told apart from general statements. Warning. |
+| 5.1 | At most 20 words in a sentence of a procedure. |
+| 5.2 | One instruction in each sentence of a procedure (`Set the switch to ON and release the TEST switch`). Two actions at the same time can't be told apart, so it's a warning. |
+| 5.3 | Instructions in the imperative form, not `you must disconnect`. `must` in a safety instruction (`WARNING:`) or a condition (`If you must cut the wire`) isn't reported. Warning. |
+| 5.5 | Notes give information, not instructions or requirements (`NOTE: Make sure ...`, `must`). Warning. |
+| 6.3 | At most 25 words in a sentence of a description or a note. |
+| 6.6 | At most six sentences in a paragraph of a description. |
 | 8.1 | No semicolons. |
 | 9.3 | Phrasal verbs, from vernacular's list (`put out` is `extinguish`). Warning. |
 | GR-6 | No Latin abbreviations (`e.g.`, `i.e.`, `etc.`). |
@@ -77,8 +84,9 @@ sentence.
 
 The warnings come from rules about grammar. vernacular doesn't parse
 sentences: it guesses the part of speech of each word from a list of function
-words (such as "the", "by" and "is"), the dictionaries, and the word's ending
-(`-ly`, `-ing`, `-ed`). So it can be wrong, such as when a past participle is
+words (such as "the", "by" and "is"), the dictionaries, a list of common verbs
+in procedures (such as "remove" and "install"), and the word's ending (`-ly`,
+`-ing`, `-ed`). So it can be wrong, such as when a past participle is
 an adjective. A dictionary that gives a word's part of speech (`damaged | adj`)
 makes the guesses better.
 

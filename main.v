@@ -14,8 +14,10 @@ Checks that text follows Simplified Technical English (ASD-STE100). Reads
 stdin if no files are given, or for a file named "-".
 
 Options:
-  --mode procedure|description
-      The kind of text, which changes some limits (default: procedure).
+  --mode auto|procedure|description
+      The kind of text, which changes some rules. With auto (the default),
+      each paragraph is a procedure if most of its sentences are
+      instructions, and a description if not.
   --dictionary FILE
       Also use the words in a dictionary file. Can be given more than once.
   --strict

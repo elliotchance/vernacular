@@ -1,0 +1,4 @@
+Remove the bolts that attach the transmission housing to the engine.
+Adjust the door operating rod until it aligns with the attachment point.
+The fuel pump supplies fuel from the tank to the engine.
+--- expected ---

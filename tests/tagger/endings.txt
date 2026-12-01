@@ -2,5 +2,5 @@
 # exit: 0
 Quickly examine the adjustment and the adjustable valve. Feed the red cable at speed.
 --- expected ---
-Quickly/adverb examine/unknown the/determiner adjustment/noun and/conjunction the/determiner adjustable/adjective valve/unknown ./punctuation
+Quickly/adverb examine/verb+base the/determiner adjustment/noun and/conjunction the/determiner adjustable/adjective valve/unknown ./punctuation
 Feed/unknown the/determiner red/unknown cable/unknown at/preposition speed/unknown ./punctuation

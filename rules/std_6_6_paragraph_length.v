@@ -11,13 +11,9 @@ pub fn (r ParagraphLength) id() string {
 }
 
 pub fn (r ParagraphLength) check(doc document.Document, opts Options) []Problem {
-	if opts.mode != .description {
-		return []
-	}
-
 	mut problems := []Problem{}
 	for paragraph in doc.paragraphs {
-		if paragraph.sentences.len > 6 {
+		if paragraph_mode(paragraph, opts) == .description && paragraph.sentences.len > 6 {
 			first := paragraph.first() or { continue }
 			problems << Problem{
 				rule:    r.id()

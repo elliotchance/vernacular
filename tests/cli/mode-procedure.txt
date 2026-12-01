@@ -1,0 +1,5 @@
+# args: --mode procedure
+The pump moves the fuel from the tank to the engine through two filters and a valve that controls the pressure.
+--- expected ---
+<stdin>:1:1: STE 5.1: procedural sentence has 21 words (max 20)
+1 problem

@@ -51,7 +51,7 @@ fn (s Settings) options() !rules.Options {
 		return error('strict needs a dictionary with approved words (use --dictionary)')
 	}
 	return rules.Options{
-		mode:     s.mode or { rules.Mode.procedure }
+		mode:     s.mode or { rules.Mode.auto }
 		words:    words
 		strict:   s.strict
 		disabled: s.disabled
@@ -130,6 +130,7 @@ fn find_config(dir string) ?string {
 
 fn parse_mode(value string) !rules.Mode {
 	return match value {
+		'auto' { rules.Mode.auto }
 		'procedure' { rules.Mode.procedure }
 		'description' { rules.Mode.description }
 		else { error('unknown mode "${value}"') }
