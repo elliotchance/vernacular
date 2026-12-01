@@ -1,0 +1,22 @@
+# args: --input rst --dump
+# exit: 0
+This is an example::
+
+    vsql> SELECT 1;
+
+This is another example: ::
+
+    SELECT 2;
+
+::
+
+    SELECT 3;
+
+After the examples.
+--- expected ---
+paragraph 1
+  sentence 1:1 [4 words] This|is|an|example|:
+paragraph 2
+  sentence 5:1 [4 words] This|is|another|example|:
+paragraph 3
+  sentence 13:1 [3 words] After|the|examples|.
