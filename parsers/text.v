@@ -26,11 +26,15 @@ const bullets = [`-`, `*`, `•`, `–`, `—`]
 pub struct TextParser {}
 
 pub fn (p TextParser) parse(src string) Document {
+	return parse_text(plain_text(src))
+}
+
+// parse_text reads text, which keeps the position of each character in the
+// input. It's shared by every parser.
+fn parse_text(t Text) Document {
 	mut b := Builder{}
-	runes := src.runes()
+	runes := t.runes
 	mut i := 0
-	mut line := 1
-	mut col := 1
 	// The number of line breaks since the last token. Two or more is a blank
 	// line, which ends the paragraph.
 	mut newlines := 0
@@ -46,8 +50,6 @@ pub fn (p TextParser) parse(src string) Document {
 				b.end_paragraph()
 			}
 			i++
-			line++
-			col = 1
 			line_start = true
 			indented = false
 			continue
@@ -58,7 +60,6 @@ pub fn (p TextParser) parse(src string) Document {
 				indented = true
 			}
 			i++
-			col++
 			continue
 		}
 
@@ -70,7 +71,6 @@ pub fn (p TextParser) parse(src string) Document {
 			if marker > 0 {
 				b.start_item()
 				i += marker
-				col += marker
 				continue
 			}
 			if !indented {
@@ -79,14 +79,15 @@ pub fn (p TextParser) parse(src string) Document {
 		}
 
 		if is_word_char(r) {
-			// A word continues across ".", "'", "-" and "’" when a letter or
-			// digit follows, so "1.5", "don't" and "e.g" are one token. A
+			// A word continues across ".", "'", "-", "’" and "_" when a letter
+			// or digit follows, so "1.5", "don't", "e.g" and "snake_case" are
+			// one token. A
 			// number continues across "," before three digits: "2,000".
 			mut j := i + 1
 			for j < runes.len {
 				if is_word_char(runes[j]) {
 					j++
-				} else if runes[j] in [`.`, `'`, `-`, `’`] && j + 1 < runes.len
+				} else if runes[j] in [`.`, `'`, `-`, `’`, `_`] && j + 1 < runes.len
 					&& is_word_char(runes[j + 1]) {
 					j += 2
 				} else if runes[j] == `,` && is_digit(runes[j - 1]) && is_thousands(runes, j + 1) {
@@ -103,20 +104,17 @@ pub fn (p TextParser) parse(src string) Document {
 				j++
 			}
 
-			b.add(Token{text, line, col})
-			col += j - i
+			b.add(Token{text, t.lines[i], t.cols[i]})
 			i = j
 			continue
 		}
 
-		b.add(Token{r.str(), line, col})
+		b.add(Token{r.str(), t.lines[i], t.cols[i]})
 		i++
-		col++
 		if r in [`.`, `!`, `?`] {
 			for i < runes.len && runes[i] in closing_marks {
-				b.add(Token{runes[i].str(), line, col})
+				b.add(Token{runes[i].str(), t.lines[i], t.cols[i]})
 				i++
-				col++
 			}
 			b.end_sentence()
 		}

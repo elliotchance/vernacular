@@ -1,0 +1,5 @@
+# args: tests/cli/files/steps.html
+--- expected ---
+tests/cli/files/steps.html:1:27: STE 8.1: do not use a semicolon (write two sentences)
+tests/cli/files/steps.html:1:36: STE 1.1: "utilize" is not approved (use "use")
+2 problems

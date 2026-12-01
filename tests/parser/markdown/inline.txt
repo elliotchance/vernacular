@@ -1,0 +1,11 @@
+# args: --input markdown --dump
+# exit: 0
+Set the `TEST` switch to *OFF* and **remove** the [four bolts](https://example.com "Bolts").
+Use the snake_case name, \*stars\* and ~~strike~~ &amp; ![a picture](pic.png) text.
+See <https://example.com>, www.example.com. Use the [cover][ref] and the cap.[^1]
+--- expected ---
+paragraph 1
+  sentence 1:1 [11 words] Set|the|"|TEST|"|switch|to|OFF|and|remove|the|four|bolts|.
+  sentence 2:1 [8 words] Use|the|snake_case|name|,|*|stars|*|and|strike|&|text|.
+  sentence 3:1 [1 word] See|,|.
+  sentence 3:45 [6 words] Use|the|cover|and|the|cap|.

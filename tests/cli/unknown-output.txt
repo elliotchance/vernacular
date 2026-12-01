@@ -1,0 +1,3 @@
+# args: --output xml
+--- expected ---
+vernacular: unknown output "xml" (use text or json)

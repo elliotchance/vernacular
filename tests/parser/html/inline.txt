@@ -1,0 +1,7 @@
+# args: --input html --dump
+# exit: 0
+<p>Set the <code>TEST</code> switch to <em>OFF</em> and remove the <a href="x.html" title="a > b">four bolts</a>.<br>The pump&rsquo;s weight is 20&nbsp;kg &amp; it&#39;s heavy.</p>
+--- expected ---
+paragraph 1
+  sentence 1:4 [11 words] Set|the|"|TEST|"|switch|to|OFF|and|remove|the|four|bolts|.
+  sentence 1:118 [7 words] The|pump’s|weight|is|20|kg|&|it's|heavy|.

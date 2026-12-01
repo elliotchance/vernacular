@@ -1,0 +1,9 @@
+# args: --input markdown
+# Fuel **pump**
+
+Use the `TEST` switch; **don't** utilize the [other switch](https://example.com).
+--- expected ---
+<stdin>:3:22: STE 8.1: do not use a semicolon (write two sentences)
+<stdin>:3:26: STE 4.2: "don't" is a contraction (write "do not")
+<stdin>:3:34: STE 1.1: "utilize" is not approved (use "use")
+3 problems

@@ -1,0 +1,23 @@
+# args: --input html --dump
+# exit: 0
+<!DOCTYPE html>
+<html>
+<head><title>Fuel pump</title><style>p { color: red; }</style></head>
+<body>
+<h1>Removal of the Fuel Pump</h1>
+<p>The pump moves
+the fuel.</p><div>It is heavy.</div>
+<table><tr><td>Pump</td><td>It moves the fuel.</td></tr></table>
+</body>
+</html>
+--- expected ---
+paragraph 1
+  sentence 5:5 [4 words] Removal|of|the|Fuel|Pump
+paragraph 2
+  sentence 6:4 [5 words] The|pump|moves|the|fuel|.
+paragraph 3
+  sentence 7:19 [3 words] It|is|heavy|.
+paragraph 4
+  sentence 8:16 [1 word] Pump
+paragraph 5
+  sentence 8:29 [4 words] It|moves|the|fuel|.

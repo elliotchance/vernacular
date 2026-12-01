@@ -1,0 +1,29 @@
+# args: --output json
+# exit: 1
+The safety procedures are given by the manufacturer; obey them.
+--- expected ---
+{
+  "files": [
+    {
+      "path": "<stdin>",
+      "problems": [
+        {
+          "line": 1,
+          "column": 23,
+          "rule": "3.6",
+          "severity": "warning",
+          "message": "\"are given\" is the passive voice (make the agent after \"by\" the subject)"
+        },
+        {
+          "line": 1,
+          "column": 52,
+          "rule": "8.1",
+          "severity": "error",
+          "message": "do not use a semicolon (write two sentences)"
+        }
+      ]
+    }
+  ],
+  "problems": 2,
+  "warnings": 1
+}
