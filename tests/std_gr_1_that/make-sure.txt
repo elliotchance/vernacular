@@ -1,0 +1,8 @@
+Make sure the valve is open.
+Before you start the engine, make sure all the switches are OFF.
+Make sure that the valve is open.
+Make sure of the position of the valve.
+--- expected ---
+<stdin>:1:11: STE GR-1: use "that" after "Make sure" (write "Make sure that the ...")
+<stdin>:2:40: STE GR-1: use "that" after "make sure" (write "make sure that all ...")
+2 problems

@@ -145,9 +145,13 @@ Each rule is named after its number in the standard.
 | 5.5 | Notes give information, not instructions or requirements (`NOTE: Make sure ...`, `must`). Warning. |
 | 6.3 | At most 25 words in a sentence of a description or a note. |
 | 6.6 | At most six sentences in a paragraph of a description. |
+| 7.2 | A safety instruction (`WARNING:`, `CAUTION:` or `DANGER:`) starts with a command or a condition, not a description (`WARNING: SOLVENTS ARE POISONOUS. ...`). Warning. |
+| 7.3 | A safety instruction gives the risk or the possible result (`... CAN CAUSE INJURY`), in a second sentence or with words such as `cause`, `damage` and `because`. Warning. |
 | 8.1 | No semicolons. |
 | 9.3 | Phrasal verbs, from vernacular's list (`put out` is `extinguish`). Warning. |
+| GR-1 | `that` after `make sure` (`Make sure the valve is open`), and, as a warning, after `recommend` and `show` (`The gauge shows the reservoir is full`). |
 | GR-6 | No Latin abbreviations (`e.g.`, `i.e.`, `etc.`). |
+| GR-7 | Gender-specific pronouns (`he`, `she`, `his`, `her`, ...), and, as a warning, `man` and `woman`, which STE permits only when they're necessary. Names (`Isle of Man`) and strings (`'he'`) aren't reported. |
 
 Quoted text isn't checked for words or grammar, since it's usually a label or
 text on a screen that can't be changed. It still counts as one word in a

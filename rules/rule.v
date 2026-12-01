@@ -66,11 +66,15 @@ pub fn all() []Rule {
 	all_rules << OneInstruction{}
 	all_rules << Imperatives{}
 	all_rules << Notes{}
+	all_rules << SafetyInstructions{}
+	all_rules << Risks{}
 	all_rules << DescriptionSentenceLength{}
 	all_rules << ParagraphLength{}
 	all_rules << Semicolons{}
 	all_rules << PhrasalVerbs{}
+	all_rules << That{}
 	all_rules << LatinAbbreviations{}
+	all_rules << InclusiveLanguage{}
 	return all_rules
 }
 

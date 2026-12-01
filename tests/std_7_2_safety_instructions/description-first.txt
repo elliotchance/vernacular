@@ -1,0 +1,7 @@
+WARNING: SOLVENTS ARE POISONOUS. DO NOT SWALLOW THE SOLVENT.
+
+DANGER: THE VOLTAGE IS HIGH. DO NOT TOUCH THE TERMINALS.
+--- expected ---
+<stdin>:1:10: STE 7.2 (warning): start a safety instruction with a command or a condition, not "SOLVENTS"
+<stdin>:3:9: STE 7.2 (warning): start a safety instruction with a command or a condition, not "THE"
+2 problems (2 warnings)

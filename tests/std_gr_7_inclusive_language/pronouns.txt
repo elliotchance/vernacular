@@ -1,0 +1,10 @@
+# args: --mode description
+The operator must make sure that he closes the valve.
+She must record the pressure in her log.
+Give the tool to him.
+--- expected ---
+<stdin>:1:34: STE GR-7: "he" is gender-specific (use a neutral word, such as the role of the person)
+<stdin>:2:1: STE GR-7: "She" is gender-specific (use a neutral word, such as the role of the person)
+<stdin>:2:33: STE GR-7: "her" is gender-specific (use a neutral word, such as the role of the person)
+<stdin>:3:18: STE GR-7: "him" is gender-specific (use a neutral word, such as the role of the person)
+4 problems

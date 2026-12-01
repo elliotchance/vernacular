@@ -1,0 +1,6 @@
+# args: --mode description
+The parts come from the Isle of Man.
+Push the button labeled "MAN".
+The result is 'he' and 'her'.
+The operator must close the valve.
+--- expected ---

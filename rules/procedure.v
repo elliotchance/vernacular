@@ -8,7 +8,10 @@ import tagger
 // light comes on, set the switch to OFF." Descriptions give information.
 //
 // A note ("NOTE: ...") is always descriptive (rule 5.5). A safety instruction
-// ("WARNING: ..." or "CAUTION: ...") can use "must" (rule 5.3).
+// ("WARNING:", "CAUTION:" or "DANGER:") can use "must" (rule 5.3).
+
+// The labels of a safety instruction (rule 7.1).
+const safety_labels = ['warning', 'caution', 'danger']
 
 // Words that start a condition before an instruction (rule 5.4).
 const condition_words = ['if', 'when', 'before', 'after', 'until', 'while', 'as', 'during', 'to']
@@ -95,7 +98,7 @@ fn is_note(p document.Paragraph) bool {
 }
 
 fn is_safety_instruction(p document.Paragraph) bool {
-	return label(p) in ['warning', 'caution']
+	return label(p) in safety_labels
 }
 
 // instruction_start is the index of the verb in the imperative form that the
@@ -116,6 +119,10 @@ fn instruction_start(tags []tagger.Tag) int {
 		i++
 	}
 	if i < tags.len && tags[i].pos == .verb && tags[i].is_base {
+		return i
+	}
+	// "Don't touch", which rule 4.2 reports.
+	if i < tags.len && tags[i].word == "don't" {
 		return i
 	}
 	// "You must disconnect", which rule 5.3 reports.

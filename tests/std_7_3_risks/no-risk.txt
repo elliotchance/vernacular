@@ -1,0 +1,7 @@
+CAUTION: DO NOT LET THE PARTS FALL.
+
+WARNING: PUT ON GLOVES.
+--- expected ---
+<stdin>:1:1: STE 7.3 (warning): give the risk or the possible result in the safety instruction ("... CAN CAUSE INJURY")
+<stdin>:3:1: STE 7.3 (warning): give the risk or the possible result in the safety instruction ("... CAN CAUSE INJURY")
+2 problems (2 warnings)
