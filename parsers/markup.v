@@ -135,3 +135,41 @@ fn word_list(lines []string) []string {
 fn is_ascii_letter(r rune) bool {
 	return (r >= `a` && r <= `z`) || (r >= `A` && r <= `Z`)
 }
+
+// list_item_marker is the index after the marker of a list item ("- ", "* ",
+// "+ ", "1. ", "#. ", "a) ", "(1) "), if there is one.
+fn list_item_marker(runes []rune) ?int {
+	if runes.len < 2 {
+		return none
+	}
+	mut j := 0
+	if runes[0] in [`-`, `*`, `+`] {
+		j = 1
+	} else {
+		if runes[0] == `(` {
+			j = 1
+		}
+		start := j
+		if j < runes.len && runes[j] == `#` {
+			j++
+		} else {
+			for j < runes.len && j - start < 3 && is_digit(runes[j]) {
+				j++
+			}
+			if j == start && j < runes.len && is_ascii_letter(runes[j]) {
+				j++
+			}
+		}
+		if j == start || j >= runes.len || runes[j] !in [`.`, `)`] {
+			return none
+		}
+		if runes[0] == `(` && runes[j] != `)` {
+			return none
+		}
+		j++
+	}
+	if j >= runes.len || runes[j] != ` ` {
+		return none
+	}
+	return first_non_space(runes, j)
+}

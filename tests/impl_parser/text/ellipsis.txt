@@ -1,0 +1,9 @@
+# args: --dump
+# exit: 0
+Wait for it... Then stop. Use X BETWEEN ... AND ... to compare. It is … done.
+--- expected ---
+paragraph 1
+  sentence 1:1 [3 words] Wait|for|it|...
+  sentence 1:16 [2 words] Then|stop|.
+  sentence 1:27 [6 words] Use|X|BETWEEN|...|AND|...|to|compare|.
+  sentence 1:65 [3 words] It|is|…|done|.

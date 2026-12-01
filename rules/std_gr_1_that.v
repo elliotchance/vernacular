@@ -48,12 +48,11 @@ pub fn (r That) check(doc document.Document, opts Options) []Problem {
 // problem is for the verb tags[from..to], which "that" must follow.
 fn (r That) problem(tags []tagger.Tag, from int, to int, severity Severity) Problem {
 	verb := span(tags, from, to)
-	next := tags[to + 1].token.text
 	return Problem{
 		rule:     r.id()
 		line:     tags[to + 1].token.line
 		col:      tags[to + 1].token.col
-		message:  'use "that" after "${verb}" (write "${verb} that ${next} ...")'
+		message:  'use "that" after "${verb}" (write "${verb} that ...")'
 		severity: severity
 	}
 }

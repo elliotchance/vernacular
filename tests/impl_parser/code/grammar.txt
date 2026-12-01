@@ -1,0 +1,16 @@
+# args: --input code --dump
+# exit: 0
+// The grammar is:
+//
+//   <date value> ::=
+//     <years value> <minus sign> <months value>
+//
+// <regular primary> ::= <character specifier> | "%"
+//   | "(" <regular expression> ")"
+//
+// The lexer reads it.
+--- expected ---
+paragraph 1
+  sentence 1:4 [3 words] The|grammar|is|:
+paragraph 2
+  sentence 9:4 [4 words] The|lexer|reads|it|.

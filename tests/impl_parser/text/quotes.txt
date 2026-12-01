@@ -1,0 +1,10 @@
+# args: --dump
+# exit: 0
+Use "DROP SCHEMA ... CASCADE" to drop it. Then stop.
+Use a 5" pipe. Then stop.
+--- expected ---
+paragraph 1
+  sentence 1:1 [5 words] Use|"|DROP|SCHEMA|...|CASCADE|"|to|drop|it|.
+  sentence 1:43 [2 words] Then|stop|.
+  sentence 2:1 [4 words] Use|a|5|"|pipe|.
+  sentence 2:16 [2 words] Then|stop|.

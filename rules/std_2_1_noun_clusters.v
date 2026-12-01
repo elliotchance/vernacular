@@ -58,7 +58,9 @@ fn cluster_end(tags []tagger.Tag, i int) int {
 		is_modifier := t.pos in [.noun, .adjective, .unknown]
 			|| (t.pos == .verb && t.aux == .none && (t.is_ing || t.is_participle))
 			|| (j > i && is_head_noun(tags, j))
-		if !is_modifier || !t.token.is_word() || t.token.text.runes().any(it >= `0` && it <= `9`) {
+		// A word with digits ("36L7") or a contraction ("that's") ends the group.
+		if !is_modifier || !t.token.is_word() || t.token.text.runes().any(it >= `0` && it <= `9`)
+			|| t.word.contains("'") {
 			break
 		}
 		j++

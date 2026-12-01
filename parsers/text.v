@@ -40,6 +40,9 @@ fn parse_text(t Text) Document {
 	mut newlines := 0
 	mut line_start := true
 	mut indented := false
+	// The closing quotation mark, while in quoted text, whose ".", "!" and "?"
+	// don't end the sentence: "Use ``DROP SCHEMA ... CASCADE``."
+	mut closing_quote := rune(0)
 
 	for i < runes.len {
 		r := runes[i]
@@ -48,6 +51,7 @@ fn parse_text(t Text) Document {
 			newlines++
 			if newlines == 2 {
 				b.end_paragraph()
+				closing_quote = 0
 			}
 			i++
 			line_start = true
@@ -112,9 +116,32 @@ fn parse_text(t Text) Document {
 			continue
 		}
 
+		// An ellipsis ("..." or "…") is something left out, usually in the
+		// middle of a sentence ("X BETWEEN ... AND ..."). It ends the sentence
+		// only before a word that starts a sentence ("... The").
+		if (r == `.` && i + 1 < runes.len && runes[i + 1] == `.`) || r == `…` {
+			mut j := i + 1
+			for r == `.` && j < runes.len && runes[j] == `.` {
+				j++
+			}
+			b.add(Token{runes[i..j].string(), t.lines[i], t.cols[i]})
+			i = j
+			if starts_sentence(runes, i) {
+				b.end_sentence()
+			}
+			continue
+		}
 		b.add(Token{r.str(), t.lines[i], t.cols[i]})
 		i++
-		if r in [`.`, `!`, `?`] {
+		if closing_quote != 0 && r == closing_quote {
+			closing_quote = 0
+		} else if closing_quote == 0 && r in [`"`, `“`] {
+			close := if r == `"` { `"` } else { `”` }
+			if has_closing_quote(runes, i, close) {
+				closing_quote = close
+			}
+		}
+		if r in [`.`, `!`, `?`] && closing_quote == 0 {
 			for i < runes.len && runes[i] in closing_marks {
 				b.add(Token{runes[i].str(), t.lines[i], t.cols[i]})
 				i++
@@ -127,6 +154,36 @@ fn parse_text(t Text) Document {
 	return Document{
 		paragraphs: b.paragraphs
 	}
+}
+
+// starts_sentence is true if the next word after i (after spaces) is
+// capitalized, such as "The", but not "AND" or "and".
+fn starts_sentence(runes []rune, i int) bool {
+	mut j := i
+	for j < runes.len && runes[j] in [` `, `\t`, `\n`] {
+		j++
+	}
+	mut k := j
+	for k < runes.len && is_word_char(runes[k]) {
+		k++
+	}
+	word := runes[j..k]
+	return word.len > 1 && word[0].str() != word[0].str().to_lower()
+		&& word[1..].any(it.str() != it.str().to_upper())
+}
+
+// has_closing_quote is true if close is after i, in the same paragraph, so
+// that a single '"' (an inch mark) isn't the start of quoted text.
+fn has_closing_quote(runes []rune, i int, close rune) bool {
+	for j in i .. runes.len {
+		if runes[j] == close {
+			return true
+		}
+		if runes[j] == `\n` && j + 1 < runes.len && runes[j + 1] == `\n` {
+			return false
+		}
+	}
+	return false
 }
 
 fn is_word_char(r rune) bool {
@@ -234,13 +291,17 @@ mut:
 	in_item bool
 	item    []Token
 	// An item has ended with ".", "!" or "?". The list goes on if the next
-	// line is an item, and otherwise the sentence has ended.
+	// line is an item, or continues the item.
 	after_item bool
 }
 
 fn (mut b Builder) add(token Token) {
+	// After an item's ".", text on the same line or an indented line is
+	// another sentence of the item. (A line that isn't indented has already
+	// ended the list.) Each sentence of an item is an item of the list.
 	if b.after_item {
-		b.finish_sentence()
+		b.after_item = false
+		b.in_item = true
 	}
 	if b.in_item {
 		b.item << token
