@@ -1,0 +1,8 @@
+Change the colour of the centre panel.
+Colour codes are standardised.
+--- expected ---
+<stdin>:1:12: STE 1.14: "colour" is British English spelling (write "color")
+<stdin>:1:26: STE 1.14: "centre" is British English spelling (write "center")
+<stdin>:2:1: STE 1.14: "Colour" is British English spelling (write "Color")
+<stdin>:2:18: STE 1.14: "standardised" is British English spelling (write "standardized")
+4 problems

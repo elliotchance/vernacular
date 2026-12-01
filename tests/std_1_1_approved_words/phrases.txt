@@ -1,0 +1,5 @@
+Prior to the test, remove the cover in order to clean it.
+--- expected ---
+<stdin>:1:1: STE 1.1: "Prior to" is not approved (use "Before")
+<stdin>:1:37: STE 1.1: "in order to" is not approved (use "to")
+2 problems

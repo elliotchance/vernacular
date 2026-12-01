@@ -1,0 +1,4 @@
+ENSURE THAT THE VALVE IS CLOSED.
+--- expected ---
+<stdin>:1:1: STE 1.1: "ENSURE" is not approved (use "MAKE SURE")
+1 problem

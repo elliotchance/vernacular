@@ -91,7 +91,7 @@ fn run_tests(args []string, mut out strings.Builder) int {
 	dirs := os.ls(tests_dir) or { []string{} }
 	for rule in all_rules {
 		n++
-		prefix := 'std_${rule.id().replace('.', '_')}_'
+		prefix := rules.test_prefix(rule.id())
 		description := 'rule ${rule.id()} has tests in ${tests_dir}/${prefix}*/'
 		if dirs.any(it.starts_with(prefix) && os.is_dir(os.join_path(tests_dir, it))) {
 			out.write_string('ok ${n} - ${description}\n')

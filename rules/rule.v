@@ -1,6 +1,7 @@
 // Package rules has the checks. Each rule is an STE rule, with its number as
-// its id (such as "5.1"). Like vsql, its file and its directory in tests/ are
-// named after it: "std_5_1_sentence_length".
+// its id (such as "5.1", or "GR-6" for a general recommendation). Like vsql,
+// its file and its directory in tests/ are named after it:
+// "std_5_1_sentence_length".
 module rules
 
 import document
@@ -33,8 +34,16 @@ pub interface Rule {
 
 // all is every rule, in the order they're run.
 pub fn all() []Rule {
-	return [Rule(Contractions{}), ProcedureSentenceLength{}, DescriptionSentenceLength{},
-		ParagraphLength{}, Semicolons{}]
+	mut all_rules := []Rule{}
+	all_rules << ApprovedWords{}
+	all_rules << AmericanSpelling{}
+	all_rules << Contractions{}
+	all_rules << ProcedureSentenceLength{}
+	all_rules << DescriptionSentenceLength{}
+	all_rules << ParagraphLength{}
+	all_rules << Semicolons{}
+	all_rules << LatinAbbreviations{}
+	return all_rules
 }
 
 // check runs every rule and sorts the problems by where they are.
@@ -50,4 +59,27 @@ pub fn check(doc document.Document, opts Options) []Problem {
 		return a.col - b.col
 	})
 	return problems
+}
+
+// test_prefix is the start of the names of the rule's file and its directory
+// in tests/: "std_5_1_" for 5.1, and "std_gr_6_" for GR-6.
+pub fn test_prefix(id string) string {
+	return 'std_${id.to_lower().replace_each(['.', '_', '-', '_'])}_'
+}
+
+// match_case gives text the case of word: "Don't" and "do not" is "Do not",
+// and "DON'T" and "do not" is "DO NOT".
+fn match_case(text string, word string) string {
+	if word.len > 1 && word.to_upper() == word {
+		return text.to_upper()
+	}
+	if word.len > 0 && word[0].is_capital() {
+		return text.capitalize()
+	}
+	return text
+}
+
+// quote_choices is "\"a\"" or "\"a\" or \"b\"", in the case of word.
+fn quote_choices(choices []string, word string) string {
+	return choices.map('"${match_case(it, word)}"').join(' or ')
 }

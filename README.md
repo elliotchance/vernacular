@@ -40,11 +40,32 @@ Each rule is named after its number in the standard.
 
 | Rule | Checks |
 |---|---|
+| 1.1 | Words that vernacular's dictionary knows are not approved, with approved alternatives (`"utilize" is not approved (use "use")`). |
+| 1.14 | American English spelling (`colour`, `centre`, `standardise`). |
 | 4.2 | No contractions ("don't", "it's"). Leaving out words, the rest of the rule, isn't checked. |
 | 5.1 | At most 20 words in a sentence of a procedure (the default `--mode`). |
 | 6.3 | At most 25 words in a sentence of a description (`--mode description`). |
 | 6.6 | At most six sentences in a paragraph of a description (`--mode description`). |
 | 8.1 | No semicolons. |
+| GR-6 | No Latin abbreviations (`e.g.`, `i.e.`, `etc.`). |
+
+Quoted text isn't checked by 1.1, 1.14, 4.2, 8.1 or GR-6, since it's usually a
+label or text on a screen that can't be changed.
+
+### Dictionary
+
+STE permits only the words in its dictionary, and technical nouns and
+technical verbs (such as part names, and verbs like "ream"). The dictionary of
+ASD-STE100 can't be copied, so vernacular has its own lists in `dictionary/`:
+
+- `not_approved.txt` has words that are not approved, with approved
+  alternatives. They're common words that have a simpler alternative, such as
+  "utilize", "ensure" and "prior to".
+- `spelling.txt` has British English spellings and their American English
+  spellings.
+
+Words that aren't in these lists aren't reported, since they can be technical
+nouns or technical verbs.
 
 Words are counted for sentence length as rules 8.4 to 8.7 say:
 
