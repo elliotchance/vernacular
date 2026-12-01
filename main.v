@@ -1,5 +1,6 @@
 module main
 
+import io
 import os
 import parsers
 import report
@@ -39,11 +40,16 @@ const value_options = ['--mode', '--dictionary', '--disable', '--config']
 
 fn main() {
 	mut out := strings.new_builder(1024)
-	code := run(os.args[1..], fn () string {
-		return os.get_raw_stdin().bytestr()
-	}, mut out)
+	code := run(os.args[1..], read_all_stdin, mut out)
 	print(out.str())
 	exit(code)
+}
+
+// read_all_stdin is everything on stdin. os.get_raw_stdin() stops at the end of
+// the first line.
+fn read_all_stdin() string {
+	mut stdin := os.stdin()
+	return (io.read_all(reader: stdin) or { []u8{} }).bytestr()
 }
 
 // run is the whole command line. It reads stdin only through read_stdin and
