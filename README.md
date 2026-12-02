@@ -38,7 +38,7 @@ Options:
 - `--strict`: also report words that aren't in a dictionary (rule 1.1). Needs a
   dictionary with approved words.
 - `--disable RULE[,RULE...]`: don't check these rules, such as `6.6` or `GR-6`.
-- `--input text|markdown|html|rst|code`: the format of the input (see
+- `--input text|markdown|html|rst|code|notebook`: the format of the input (see
   [Formats](#formats)). By default, it's from the file's extension, and `text`
   for stdin.
 - `--output text|json`: the format of the report (see [JSON](#json)). The
@@ -89,6 +89,7 @@ The parser is chosen from the file's extension, ignoring case, or with
 | `.hs` | `code` |
 | `.htm` | `html` |
 | `.html` | `html` |
+| `.ipynb` | `notebook` |
 | `.java` | `code` |
 | `.jl` | `code` |
 | `.js` | `code` |
@@ -194,6 +195,11 @@ The parser is chosen from the file's extension, ignoring case, or with
     each language that has `code` comments. A comment before a call
     (`// Close the file.` before `close(f)`), or that uses the name as a verb
     (`// close the file first.`), is still an instruction.
+- **Jupyter notebooks** (`notebook`): Markdown cells are read as Markdown, and
+  code cells as code (only their comments and docstrings are checked), in the
+  notebook's language from its metadata (Python by default). Raw cells and
+  outputs aren't checked. Each problem is at its line and column in the
+  `.ipynb` file, inside the JSON string.
 - **HTML** (`html`): block elements (such as `<p>`, `<h1>`, `<td>` and
   `<div>`) are paragraphs of their own, and `<li>` is an item of a vertical
   list. `<head>`, `<script>`, `<style>`, `<pre>` and comments aren't checked.

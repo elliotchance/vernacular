@@ -1,0 +1,13 @@
+# args: tests/impl_parser/notebook/files/pump.ipynb
+--- expected ---
+tests/impl_parser/notebook/files/pump.ipynb:9:22: STE 8.1: do not use a semicolon (write two sentences)
+tests/impl_parser/notebook/files/pump.ipynb:9:24: STE 4.2: "don't" is a contraction (write "do not")
+tests/impl_parser/notebook/files/pump.ipynb:9:30: STE 1.1: "utilize" is not approved (use "use")
+tests/impl_parser/notebook/files/pump.ipynb:29:21: STE 8.1: do not use a semicolon (write two sentences)
+tests/impl_parser/notebook/files/pump.ipynb:29:23: STE 4.2: "it's" is a contraction (write "it is")
+tests/impl_parser/notebook/files/pump.ipynb:34:10: STE 4.2: "It's" is a contraction (write "It is")
+tests/impl_parser/notebook/files/pump.ipynb:34:15: STE 1.1: "utilized" is not approved (use "used")
+tests/impl_parser/notebook/files/pump.ipynb:36:42: STE 4.2: "don't" is a contraction (write "do not")
+tests/impl_parser/notebook/files/pump.ipynb:49:30: STE 8.1: do not use a semicolon (write two sentences)
+tests/impl_parser/notebook/files/pump.ipynb:49:35: STE 4.2: "isn't" is a contraction (write "is not")
+10 problems

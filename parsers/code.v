@@ -95,14 +95,18 @@ const haskell_syntax = CommentSyntax{
 }
 
 pub fn (p CodeParser) parse(src string) Document {
-	return parse_text(code_text(src, p.syntax))
+	return parse_text(code_text(plain_text(src), p.syntax))
 }
 
-fn code_text(src string, syntax CommentSyntax) Text {
-	runes := src.runes()
-	input := plain_text(src)
-	src_lines := src.split('\n')
+// code_text is the comments of the code in input, which has the position of
+// each character (as in a cell of a Jupyter notebook).
+fn code_text(input Text, syntax CommentSyntax) Text {
+	runes := input.runes
+	src_lines := runes.string().split('\n')
 	mut t := Text{}
+	// The line of each character, counted in the code, for which comments are
+	// on lines after each other.
+	mut line := 1
 	// The lines of the line comment so far, the line of its last line, and
 	// whether it's after code.
 	mut comment := []Text{}
@@ -112,17 +116,17 @@ fn code_text(src string, syntax CommentSyntax) Text {
 	mut code_on_line := false
 	mut i := 0
 	// A "#!" line at the start runs the file, and isn't a comment.
-	if src.starts_with('#!') {
+	if starts_with_runes(runes, 0, [`#`, `!`]) {
 		for i < runes.len && runes[i] != `\n` {
 			i++
 		}
 	}
 	for i < runes.len {
 		r := runes[i]
-		line := input.lines[i]
 
 		if r == `\n` {
 			code_on_line = false
+			line++
 			i++
 			continue
 		}
@@ -145,6 +149,7 @@ fn code_text(src string, syntax CommentSyntax) Text {
 					lines << span
 					span = Text{}
 					line_start = true
+					line++
 				} else if line_start && c in [` `, `\t`] {
 					// The indentation before the "*".
 				} else if line_start && c == `*` && block[0] == '/*' {
@@ -169,7 +174,7 @@ fn code_text(src string, syntax CommentSyntax) Text {
 				declared = if after.trim_space() != '' {
 					declared_names(after)
 				} else {
-					declaration_after(src_lines, input.lines[j])
+					declaration_after(src_lines, line)
 				}
 			}
 			add_comment(mut t, lines, false, declared)
@@ -195,7 +200,7 @@ fn code_text(src string, syntax CommentSyntax) Text {
 			}
 			mut span := Text{}
 			for j < runes.len && runes[j] != `\n` {
-				span.add(runes[j], line, input.cols[j])
+				span.add(runes[j], input.lines[j], input.cols[j])
 				j++
 			}
 			comment << span
@@ -212,11 +217,14 @@ fn code_text(src string, syntax CommentSyntax) Text {
 					last_comment_line = -1
 					add_comment(mut t, docstring_lines(input, i + 3, end - 3), true, [])
 				}
+				line += runes[i..end].count(it == `\n`)
 				i = end
 				code_on_line = true
 				continue
 			}
-			i = string_end(runes, i, syntax.doubled_quotes)
+			end := string_end(runes, i, syntax.doubled_quotes)
+			line += runes[i..end].count(it == `\n`)
+			i = end
 			code_on_line = true
 			continue
 		}
