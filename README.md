@@ -164,6 +164,12 @@ The parser is chosen from the file's extension, ignoring case, or with
   - `--` and `/* */`: SQL (`''` in a string is a quote). `--` and `--[[ ]]`:
     Lua. `--` and `{- -}`: Haskell and Elm.
 
+  A SQL file in the format of [vsql](https://github.com/elliotchance/vsql)'s
+  tests (a file with a line that starts with `-- #`) has only its descriptions
+  checked: the comments that start with `-- #`. The other lines that start with
+  `--` are the expected output of a statement (`-- COL1: 3`), and the lines
+  that start with `/*` are directives (`/* setup */`), so they aren't checked.
+
   Line comments on lines after each other are one comment, and a line with only
   the comment marker separates paragraphs. A comment after code on its line is
   a comment of its own. Comment markers in strings don't start comments, and an

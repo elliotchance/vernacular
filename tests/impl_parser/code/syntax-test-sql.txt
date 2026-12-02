@@ -1,0 +1,14 @@
+# args: --dump tests/impl_parser/code/files/test.sql
+# exit: 0
+--- expected ---
+paragraph 1
+  sentence 1:6 [3 words] Adding|two|numbers|.
+  sentence 1:26 [5 words] The|result|is|an|INTEGER|.
+paragraph 2
+  sentence 8:6 [8 words] A|quote|in|a|string|is|two|quotes|.
+paragraph 3
+  sentence 10:6 [5 words] The|output|is|the|string|,
+paragraph 4
+  sentence 12:6 [3 words] without|its|quotes|.
+paragraph 5
+  sentence 19:6 [6 words] A|description|after|a|blank|one|.
