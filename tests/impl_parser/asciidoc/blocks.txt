@@ -1,0 +1,35 @@
+# args: --input asciidoc --dump
+# exit: 0
+[source,sh]
+----
+rm -rf /
+----
+
+....
+A literal block.
+....
+
+////
+A comment block.
+////
+
+[source,sql]
+SELECT 1;
+
+ A literal paragraph.
+
+image::pump.png[The pump]
+include::other.adoc[]
+
+****
+A sidebar is checked.
+****
+
+--
+An open block is checked.
+--
+--- expected ---
+paragraph 1
+  sentence 23:1 [4 words] A|sidebar|is|checked|.
+paragraph 2
+  sentence 27:1 [5 words] An|open|block|is|checked|.
