@@ -54,6 +54,9 @@ pub struct CommentSyntax {
 	// Three quotes start a string, and one that starts a statement is a
 	// docstring, as in Python.
 	docstrings bool
+	// A file can be a test in the format of vsql's tests (see
+	// sql_test_source).
+	sql_tests bool
 }
 
 const c_syntax = CommentSyntax{
@@ -79,6 +82,7 @@ const sql_syntax = CommentSyntax{
 	blocks:         [['/*', '*/']]
 	quotes:         [`'`, `"`, `\``]
 	doubled_quotes: true
+	sql_tests:      true
 }
 
 const lua_syntax = CommentSyntax{
@@ -98,7 +102,8 @@ pub fn (p CodeParser) parse(src string) Document {
 	return parse_text(code_text(src, p.syntax))
 }
 
-fn code_text(src string, syntax CommentSyntax) Text {
+fn code_text(code string, syntax CommentSyntax) Text {
+	src := if syntax.sql_tests { sql_test_source(code) } else { code }
 	runes := src.runes()
 	input := plain_text(src)
 	src_lines := src.split('\n')
@@ -602,4 +607,30 @@ fn string_end(runes []rune, i int, doubled bool) int {
 		j++
 	}
 	return i + 1
+}
+
+// sql_test_source is the SQL of a test file in the format of vsql's tests,
+// with only its descriptions as comments. Other SQL is as it is.
+//
+// In a test file, a comment that starts with "-- #" is a description of the
+// tests, which is text. Each other line that starts with "--" is the output
+// that a statement must have ("-- COL1: 3", "-- msg: ..."), and each line that
+// starts with "/*" is a directive ("/* setup */", "/* types */"). They aren't
+// text, so they're replaced with spaces. "-- #" is replaced with "  --", so
+// that each word of a description is in its place.
+//
+// A file is a test file if a line starts with "-- #".
+fn sql_test_source(src string) string {
+	mut lines := src.split('\n')
+	if !lines.any(it.starts_with('-- #')) {
+		return src
+	}
+	for k, line in lines {
+		if line.starts_with('-- #') {
+			lines[k] = '  --' + line[4..]
+		} else if line.starts_with('--') || line.starts_with('/*') {
+			lines[k] = ' '.repeat(line.len)
+		}
+	}
+	return lines.join('\n')
 }
