@@ -1,0 +1,10 @@
+# args: --input markdown
+# How to Modify Pumps
+
+## The Terminate Key
+
+Use the Terminate key.
+--- expected ---
+<stdin>:1:10: STE 1.1: "Modify" is not approved (use "Change")
+<stdin>:3:8: STE 1.1: "Terminate" is not approved (use "Stop")
+2 problems
