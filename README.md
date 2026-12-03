@@ -213,7 +213,7 @@ Each rule is named after its number in the standard.
 | 8.1 | No semicolons. |
 | 9.3 | Phrasal verbs, from vernacular's list (`put out` is `extinguish`). Warning. |
 | GR-1 | `that` after `make sure` (`Make sure the valve is open`), and, as a warning, after `recommend` and `show` (`The gauge shows the reservoir is full`). |
-| GR-6 | No Latin abbreviations (`e.g.`, `i.e.`, `etc.`). |
+| GR-6 | No Latin abbreviations (`e.g.`, `i.e.`, `etc.`). `cf` and `viz` are only Latin abbreviations with their `.`. |
 | GR-7 | Gender-specific pronouns (`he`, `she`, `his`, `her`, ...), and, as a warning, `man` and `woman`, which STE permits only when they're necessary. Names (`Isle of Man`) and strings (`'he'`) aren't reported. |
 
 Quoted text isn't checked for words or grammar, since it's usually a label or
