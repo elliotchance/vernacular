@@ -1,0 +1,54 @@
+# args: --input code --dump
+# exit: 0
+/*
+ * The options are:
+ *
+ * ==========  ===========================
+ * Option      What it does
+ * ==========  ===========================
+ * CLOSE       It closes the cursor.
+ * REALLOCATE  It closes the cursor and it
+ *             forgets the statement.
+ * ==========  ===========================
+ *
+ * After the table.
+ */
+int x;
+
+// The modes are:
+//
+// ====== =================
+// Mode   Use
+// ====== =================
+// READ   It reads the file.
+// ====== =================
+// After the table.
+--- expected ---
+paragraph 1
+  sentence 2:4 [3 words] The|options|are|:
+paragraph 2
+  sentence 5:4 [1 word] Option
+paragraph 3
+  sentence 5:16 [3 words] What|it|does
+paragraph 4
+  sentence 7:4 [1 word] CLOSE
+paragraph 5
+  sentence 7:16 [4 words] It|closes|the|cursor|.
+paragraph 6
+  sentence 8:4 [1 word] REALLOCATE
+paragraph 7
+  sentence 8:16 [9 words] It|closes|the|cursor|and|it|forgets|the|statement|.
+paragraph 8
+  sentence 12:4 [3 words] After|the|table|.
+paragraph 9
+  sentence 16:4 [3 words] The|modes|are|:
+paragraph 10
+  sentence 19:4 [1 word] Mode
+paragraph 11
+  sentence 19:11 [1 word] Use
+paragraph 12
+  sentence 21:4 [1 word] READ
+paragraph 13
+  sentence 21:11 [4 words] It|reads|the|file|.
+paragraph 14
+  sentence 23:4 [3 words] After|the|table|.

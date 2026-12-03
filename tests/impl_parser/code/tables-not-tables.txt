@@ -1,0 +1,26 @@
+# args: --input code --dump
+# exit: 0
+// Title
+// =====
+//
+// ===== =====
+// The line above is not a table, because no line of "=" ends it.
+//
+// The value goes up by +-5.
+// +-- is not a table.
+//
+//   +-----+-------------------+
+//   | A   | It is an example. |
+//   +-----+-------------------+
+//
+// After the example.
+--- expected ---
+paragraph 1
+  sentence 1:4 [1 word] Title|=|=|=|=|=
+paragraph 2
+  sentence 4:4 [13 words] =|=|=|=|=|=|=|=|=|=|The|line|above|is|not|a|table|,|because|no|line|of|"|=|"|ends|it|.
+paragraph 3
+  sentence 7:4 [6 words] The|value|goes|up|by|+|-|5|.
+  sentence 8:4 [4 words] +|-|-|is|not|a|table|.
+paragraph 4
+  sentence 14:4 [3 words] After|the|example|.
