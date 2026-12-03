@@ -3,9 +3,21 @@ module parsers
 import document { Document, Paragraph, Sentence, Token }
 import encoding.utf8
 
-// Abbreviations without a "." inside them, whose "." doesn't end a sentence.
-// Abbreviations with one (such as "e.g.") are found without this list.
-const abbreviations = ['approx', 'fig', 'vs']
+// Abbreviations without a "." inside them, whose "." does not end a sentence.
+// Abbreviations with one (such as "U.S.") are found without this list.
+const abbreviations = ['approx', 'dr', 'fig', 'mr', 'mrs', 'ms', 'prof', 'vs']
+
+// Abbreviations with a "." inside them that do not end a sentence, because
+// more text always follows them ("e.g. The Foo class").
+const joining_abbreviations = ['e.g', 'i.e', 'n.b']
+
+// Words that usually start a sentence, and not a name. After an abbreviation
+// of single letters, they show that the "." ends the sentence ("such as T.A.
+// But ..."), but other words do not ("U.S. Army").
+const sentence_starts = ['A', 'All', 'An', 'And', 'As', 'At', 'But', 'Each', 'For', 'He', 'How',
+	'If', 'In', 'It', 'Its', 'No', 'On', 'Or', 'She', 'So', 'Some', 'That', 'The', 'Then', 'There',
+	'These', 'They', 'This', 'Those', 'To', 'We', 'What', 'When', 'Where', 'Which', 'While', 'Who',
+	'You']
 
 // Punctuation after a sentence's ".", "!" or "?" that is still part of it.
 const closing_marks = [`)`, `]`, `”`, `"`, `’`]
@@ -105,8 +117,8 @@ fn parse_text(t Text) Document {
 			}
 
 			mut text := runes[i..j].string()
-			if j < runes.len && runes[j] == `.`
-				&& (is_abbreviation(text) || is_number_abbreviation(text, runes, j + 1)) {
+			if j < runes.len && runes[j] == `.` && (is_abbreviation_before(text, runes, j + 1)
+				|| is_number_abbreviation(text, runes, j + 1)) {
 				text += '.'
 				j++
 			}
@@ -159,15 +171,7 @@ fn parse_text(t Text) Document {
 // starts_sentence is true if the next word after i (after spaces) is
 // capitalized, such as "The", but not "AND" or "and".
 fn starts_sentence(runes []rune, i int) bool {
-	mut j := i
-	for j < runes.len && runes[j] in [` `, `\t`, `\n`] {
-		j++
-	}
-	mut k := j
-	for k < runes.len && is_word_char(runes[k]) {
-		k++
-	}
-	word := runes[j..k]
+	word := following_word(runes, i).runes()
 	return word.len > 1 && word[0].str() != word[0].str().to_lower()
 		&& word[1..].any(it.str() != it.str().to_upper())
 }
@@ -208,17 +212,46 @@ fn is_thousands(runes []rune, i int) bool {
 	return i + 3 == runes.len || !is_digit(runes[i + 3])
 }
 
-// is_abbreviation is true if text followed by "." is an abbreviation. "e.g",
-// "U.S" and "Ph.D" are, because they have a "." between short parts, but
-// "1.5" and a file name ("config.toml", ".gitignore") aren't.
-fn is_abbreviation(text string) bool {
-	if text.to_lower() in abbreviations {
+// is_abbreviation_before is true if text followed by "." is an abbreviation,
+// and the "." does not end the sentence. The next word starts at i (after
+// spaces).
+//
+// - A word from the lists ("approx", "e.g") is always an abbreviation.
+// - Single letters with a "." between them ("U.S", "T.A") are an abbreviation,
+//   unless a word that usually starts a sentence follows ("T.A. But").
+// - Parts of one or two letters ("Ph.D", "b.id") are an abbreviation, unless
+//   a capitalized word follows ("b.id. The").
+// - Other text, such as "1.5", "v1.2" and a file name ("config.toml",
+//   ".gitignore"), is not an abbreviation.
+fn is_abbreviation_before(text string, runes []rune, i int) bool {
+	lower := text.to_lower()
+	if lower in abbreviations || lower in joining_abbreviations {
 		return true
 	}
-	if text.starts_with('.') || !text.contains('.') || !text.runes().any(utf8.is_letter(it)) {
+	if text.starts_with('.') || !text.contains('.') {
 		return false
 	}
-	return text.split('.').all(it.runes().len in [1, 2])
+	parts := text.split('.')
+	if !parts.all(it.runes().len in [1, 2] && it.runes().all(utf8.is_letter(it))) {
+		return false
+	}
+	if parts.all(it.runes().len == 1) {
+		return following_word(runes, i) !in sentence_starts
+	}
+	return !starts_sentence(runes, i)
+}
+
+// following_word is the word after i (after spaces and line breaks).
+fn following_word(runes []rune, i int) string {
+	mut j := i
+	for j < runes.len && runes[j] in [` `, `\t`, `\n`] {
+		j++
+	}
+	mut k := j
+	for k < runes.len && is_word_char(runes[k]) {
+		k++
+	}
+	return runes[j..k].string()
 }
 
 // is_number_abbreviation is true for the "No." of "No. 1", which a number

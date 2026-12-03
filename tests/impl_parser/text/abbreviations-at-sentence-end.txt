@@ -1,0 +1,25 @@
+# args: --dump
+# exit: 0
+Two columns can have one name, such as a.id and b.id. The row keeps both.
+Read the name, such as T.A. But the result has only the column name.
+Read Row.get_column. It gives the column.
+Use e.g. The Foo class. Ask the U.S. Army. Ask Dr. Smith.
+Edit config.toml. Install v1.2. Then start it. He has a Ph.D. in physics.
+The gate opens at 9 a.m. The gate closes at 5 p.m. each day.
+--- expected ---
+paragraph 1
+  sentence 1:1 [11 words] Two|columns|can|have|one|name|,|such|as|a.id|and|b.id|.
+  sentence 1:55 [4 words] The|row|keeps|both|.
+  sentence 2:1 [6 words] Read|the|name|,|such|as|T.A|.
+  sentence 2:29 [8 words] But|the|result|has|only|the|column|name|.
+  sentence 3:1 [2 words] Read|Row.get_column|.
+  sentence 3:22 [4 words] It|gives|the|column|.
+  sentence 4:1 [4 words] Use|e.g.|The|Foo|class|.
+  sentence 4:25 [4 words] Ask|the|U.S.|Army|.
+  sentence 4:44 [2 words] Ask|Dr.|Smith|.
+  sentence 5:1 [2 words] Edit|config.toml|.
+  sentence 5:19 [2 words] Install|v1.2|.
+  sentence 5:33 [3 words] Then|start|it|.
+  sentence 5:48 [6 words] He|has|a|Ph.D.|in|physics|.
+  sentence 6:1 [6 words] The|gate|opens|at|9|a.m|.
+  sentence 6:26 [7 words] The|gate|closes|at|5|p.m.|each|day|.
