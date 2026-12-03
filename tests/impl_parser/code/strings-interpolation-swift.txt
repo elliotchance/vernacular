@@ -1,0 +1,12 @@
+# args: --input swift --dump
+# exit: 0
+let a = "\(f("x // y")) // z" // After the string.
+let b = "\\" // After the backslash.
+// After the strings.
+--- expected ---
+paragraph 1
+  sentence 1:34 [3 words] After|the|string|.
+paragraph 2
+  sentence 2:17 [3 words] After|the|backslash|.
+paragraph 3
+  sentence 3:4 [3 words] After|the|strings|.

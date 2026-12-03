@@ -1,0 +1,12 @@
+# args: --input ts --dump
+# exit: 0
+const a = `${f(`x // y`, '}')} // z`; // After the template.
+const b = '${f('; // After a quote that isn't a template.
+// After the strings.
+--- expected ---
+paragraph 1
+  sentence 1:42 [3 words] After|the|template|.
+paragraph 2
+  sentence 2:22 [7 words] After|a|quote|that|isn't|a|template|.
+paragraph 3
+  sentence 3:4 [3 words] After|the|strings|.

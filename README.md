@@ -40,7 +40,9 @@ Options:
 - `--disable RULE[,RULE...]`: don't check these rules, such as `6.6` or `GR-6`.
 - `--input text|markdown|html|rst|code`: the format of the input (see
   [Formats](#formats)). By default, it's from the file's extension, and `text`
-  for stdin.
+  for stdin. It can also be an extension from the table in
+  [Formats](#formats), such as `md` or `v`, for the format of the files with
+  that extension (and, for code, the language).
 - `--output text|json`: the format of the report (see [JSON](#json)). The
   default is `text`.
 - `--config FILE`: use the settings in `FILE`, instead of the nearest
@@ -129,7 +131,19 @@ The parser is chosen from the file's extension, ignoring case, or with
   end of the line, and `/*` to `*/`. `//` comments on lines after each other
   are one comment, and a line with only `//` separates paragraphs. A comment
   after code on its line is a comment of its own. `//` and `/*` in strings
-  (`"..."`, `'...'` and `` `...` ``) don't start comments. In comments:
+  (`"..."`, `'...'` and `` `...` ``) don't start comments. The language, from
+  the extension, changes how strings are read:
+  - `` `...` `` can be on more than one line. `"..."` and `'...'` end at the
+    end of the line (so that a lifetime in Rust, `'a`, doesn't hide the
+    comments after it), but in V they can be on more than one line.
+  - The code in an interpolation, with its strings, is part of the string:
+    `${...}` in V and Dart (`"..."` and `'...'`), Kotlin (`"..."`), and
+    JavaScript and TypeScript (`` `...` ``), and `\(...)` in Swift (`"..."`).
+    Raw strings in V and Dart (`r'...'`) have no escapes or interpolations.
+  - With `--input code` and stdin, the language isn't known, so there are no
+    interpolations, and only `` `...` `` can be on more than one line.
+
+  In comments:
   - Lines indented by two or more spaces after a blank line, or after a line
     that ends with `:`, are an example (such as code or a table), which isn't
     checked. Indented lines after a list item (`- ...`) continue the item.

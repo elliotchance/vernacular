@@ -1,0 +1,15 @@
+# args: --input v --dump
+# exit: 0
+compile('-- A module.
+/* ; */ x // y
+"z"') // After the first string.
+s := "a
+// b" // After the second string.
+// After the strings.
+--- expected ---
+paragraph 1
+  sentence 3:10 [4 words] After|the|first|string|.
+paragraph 2
+  sentence 5:10 [4 words] After|the|second|string|.
+paragraph 3
+  sentence 6:4 [3 words] After|the|strings|.

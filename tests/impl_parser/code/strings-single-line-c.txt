@@ -1,0 +1,20 @@
+# args: --input c --dump
+# exit: 0
+char c = '\''; // A quote.
+char d = '"'; // A double quote.
+puts("don't"); // An apostrophe.
+/* An unterminated ' quote. */ x = '; // After it.
+// After the strings.
+--- expected ---
+paragraph 1
+  sentence 1:19 [2 words] A|quote|.
+paragraph 2
+  sentence 2:18 [3 words] A|double|quote|.
+paragraph 3
+  sentence 3:19 [2 words] An|apostrophe|.
+paragraph 4
+  sentence 4:4 [3 words] An|unterminated|'|quote|.
+paragraph 5
+  sentence 4:42 [2 words] After|it|.
+paragraph 6
+  sentence 5:4 [3 words] After|the|strings|.
