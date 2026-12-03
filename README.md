@@ -220,6 +220,12 @@ Quoted text isn't checked for words or grammar, since it's usually a label or
 text on a screen that can't be changed. It still counts as one word in a
 sentence.
 
+A character in single quotes, with no letters or digits (`';'`, `'*/'`), or an
+escape sequence (`'\n'`), names the character, in every format. So `the ';' at
+the end` doesn't have a semicolon, and `'.'` doesn't end the sentence. Words in
+single quotes (`'quoted words'`) and apostrophes (`it's`, `users' files`) are
+checked as usual.
+
 The warnings come from rules about grammar. vernacular doesn't parse
 sentences: it guesses the part of speech of each word from a list of function
 words (such as "the", "by" and "is"), the dictionaries, a list of common verbs

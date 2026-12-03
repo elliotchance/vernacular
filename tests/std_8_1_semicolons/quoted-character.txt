@@ -1,0 +1,9 @@
+# args: --input code
+// str returns the CREATE SCHEMA statement for this schema, with the ';' at the end.
+// Put a ‘;’ after it. The users' files; the ' ; ' has spaces; 'x'; ok.
+--- expected ---
+<stdin>:2:40: STE 8.1: do not use a semicolon (write two sentences)
+<stdin>:2:48: STE 8.1: do not use a semicolon (write two sentences)
+<stdin>:2:62: STE 8.1: do not use a semicolon (write two sentences)
+<stdin>:2:67: STE 8.1: do not use a semicolon (write two sentences)
+4 problems
