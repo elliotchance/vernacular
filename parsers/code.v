@@ -11,6 +11,8 @@ import document { Document }
 // - A "//" comment after code on its line is a comment of its own.
 // - In a "/* */" comment, a "*" at the start of each line is removed.
 // - "//" and "/*" in strings ("...", '...' and `...`) don't start comments.
+//   The language (from the extension of the file) changes how strings are
+//   read (see string_end).
 //
 // Comments have their own formatting, which isn't checked:
 //
@@ -29,13 +31,18 @@ import document { Document }
 //
 // Each comment is read as plain text, with each word at its place in the
 // file.
-pub struct CodeParser {}
-
-pub fn (p CodeParser) parse(src string) Document {
-	return parse_text(code_text(src))
+pub struct CodeParser {
+pub:
+	// language is the extension of the files of the language, such as "v" or
+	// "rs". It is empty if the language is not known.
+	language string
 }
 
-fn code_text(src string) Text {
+pub fn (p CodeParser) parse(src string) Document {
+	return parse_text(p.code_text(src))
+}
+
+fn (p CodeParser) code_text(src string) Text {
 	runes := src.runes()
 	input := plain_text(src)
 	src_lines := src.split('\n')
@@ -135,7 +142,7 @@ fn code_text(src string) Text {
 		}
 
 		if r in [`"`, `'`, `\``] {
-			i = string_end(runes, i)
+			i = p.string_end(runes, i)
 			code_on_line = true
 			continue
 		}
@@ -314,25 +321,93 @@ fn is_citation(s string) bool {
 	return words[0].bytes().all(it.is_capital() || it in [`/`, `-`])
 }
 
-// string_end is the index after the string that starts at i. "..." and '...'
-// end at the end of the line, so that a "'" that isn't a quote (such as a
-// lifetime in Rust) doesn't hide the comments after it. `...` can be on more
-// than one line.
-fn string_end(runes []rune, i int) int {
+// string_end is the index after the string that starts at i, or i + 1 if the
+// string does not end. These are the rules:
+//
+// - `...` can be on more than one line.
+// - "..." and '...' end at the end of the line, so that a "'" that is not a
+//   quote (such as a lifetime in Rust) does not hide the comments after it. In
+//   V, they can be on more than one line.
+// - The code in an interpolation, such as "${f('x')}", is part of the string,
+//   with the strings in it. This is "${...}" in V and Dart ("..." and '...'),
+//   in Kotlin ("...") and in JavaScript and TypeScript (`...`), and "\(...)"
+//   in Swift ("...").
+// - A raw string in V and Dart (r'...') has no escapes or interpolations.
+fn (p CodeParser) string_end(runes []rune, i int) int {
 	quote := runes[i]
+	multi_line := quote == `\`` || (p.language in ['v', 'vsh'] && quote in [`"`, `'`])
+	raw := p.language in ['v', 'vsh', 'dart'] && i > 0 && runes[i - 1] == `r`
+		&& (i < 2 || !is_name_char(runes[i - 2]))
+	interpolation := !raw && match p.language {
+		'v', 'vsh', 'dart' { quote in [`"`, `'`] }
+		'kt', 'kts' { quote == `"` }
+		'js', 'jsx', 'mjs', 'ts', 'tsx' { quote == `\`` }
+		else { false }
+	}
+
 	mut j := i + 1
 	for j < runes.len {
-		if runes[j] == `\\` {
+		r := runes[j]
+		next := if j + 1 < runes.len { runes[j + 1] } else { rune(0) }
+		if r == `\\` && !raw {
+			if p.language == 'swift' && quote == `"` && next == `(` {
+				j = p.interpolation_end(runes, j + 1, multi_line) or { return i + 1 }
+				continue
+			}
 			j += 2
 			continue
 		}
-		if runes[j] == quote {
+		if r == `$` && next == `{` && interpolation {
+			j = p.interpolation_end(runes, j + 1, multi_line) or { return i + 1 }
+			continue
+		}
+		if r == quote {
 			return j + 1
 		}
-		if runes[j] == `\n` && quote != `\`` {
+		if r == `\n` && !multi_line {
 			return i + 1
 		}
 		j++
 	}
 	return i + 1
+}
+
+// interpolation_end is the index after the code in an interpolation, from the
+// "{" or "(" at i to the bracket that closes it. The brackets and strings in
+// the code are skipped. It is none if the code does not end, or if the code is
+// on more than one line and multi_line is false.
+fn (p CodeParser) interpolation_end(runes []rune, i int, multi_line bool) ?int {
+	open := runes[i]
+	close := if open == `(` { `)` } else { `}` }
+	mut depth := 0
+	mut j := i
+	for j < runes.len {
+		r := runes[j]
+		if r == `\n` && !multi_line {
+			return none
+		}
+		if r in [`"`, `'`, `\``] {
+			end := p.string_end(runes, j)
+			if end == j + 1 {
+				return none
+			}
+			j = end
+			continue
+		}
+		if r == open {
+			depth++
+		} else if r == close {
+			depth--
+			if depth == 0 {
+				return j + 1
+			}
+		}
+		j++
+	}
+	return none
+}
+
+// is_name_char is true if r can be in a name, such as "x_1".
+fn is_name_char(r rune) bool {
+	return r == `_` || (r >= `a` && r <= `z`) || (r >= `A` && r <= `Z`) || (r >= `0` && r <= `9`)
 }

@@ -1,0 +1,12 @@
+# args: --input kt --dump
+# exit: 0
+val a = "${f("x // y")} // z" // After the string.
+val c = '$' // A character.
+// After the strings.
+--- expected ---
+paragraph 1
+  sentence 1:34 [3 words] After|the|string|.
+paragraph 2
+  sentence 2:16 [2 words] A|character|.
+paragraph 3
+  sentence 3:4 [3 words] After|the|strings|.

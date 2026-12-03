@@ -1,0 +1,9 @@
+# args: --input v --dump
+# exit: 0
+s := 'not closed // A comment, since the string has no end.
+// After it.
+--- expected ---
+paragraph 1
+  sentence 1:21 [8 words] A|comment|,|since|the|string|has|no|end|.
+paragraph 2
+  sentence 2:4 [2 words] After|it|.

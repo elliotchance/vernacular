@@ -1,0 +1,15 @@
+# args: --input rs --dump
+# exit: 0
+fn f<'a>(x: &'a str) -> &'a str { x } // A lifetime.
+let c = '\''; // A quote.
+let s = "${a // b"; // Not an interpolation in Rust.
+// After the strings.
+--- expected ---
+paragraph 1
+  sentence 1:42 [2 words] A|lifetime|.
+paragraph 2
+  sentence 2:18 [2 words] A|quote|.
+paragraph 3
+  sentence 3:24 [5 words] Not|an|interpolation|in|Rust|.
+paragraph 4
+  sentence 4:4 [3 words] After|the|strings|.

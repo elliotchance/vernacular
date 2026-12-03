@@ -33,7 +33,9 @@ Options:
       file: .md, .markdown, .mdown and .mkd are markdown, .html, .htm and
       .xhtml are html, .rst and .rest are rst, source code such as .v, .c,
       .go and .js is code (only its comments are checked), and .txt, other
-      files and stdin are text.
+      files and stdin are text. It can also be an extension, such as md or
+      v, for the format of the files with that extension. Code is read in the
+      language of the extension, which changes how strings are read.
   --output text|json
       The format of the report (default: text).
   --config FILE
@@ -141,9 +143,9 @@ fn run(args []string, read_stdin fn () string, mut out strings.Builder, mut erro
 				}
 			}
 			'--input' {
-				if value !in parsers.names {
+				if !parsers.is_input(value) {
 					return fail(mut errors,
-						'unknown input "${value}" (use ${parsers.names.join(', ')})')
+						'unknown input "${value}" (use ${parsers.names.join(', ')} or an extension such as v)')
 				}
 				input = value
 			}
@@ -211,7 +213,7 @@ fn run(args []string, read_stdin fn () string, mut out strings.Builder, mut erro
 			...options[config]
 			words: options[config].words.for_path(if path == '-' { '' } else { path })
 		}
-		parser := parsers.for_name(input) or { parsers.for_path(path) }
+		parser := parsers.for_input(input, path)
 		doc := parser.parse(src)
 		if show_dump {
 			out.write_string(doc.dump())
