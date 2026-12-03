@@ -192,7 +192,7 @@ Each rule is named after its number in the standard.
 
 | Rule | Checks |
 |---|---|
-| 1.1 | Words that vernacular's dictionary knows are not approved, with approved alternatives (`"utilize" is not approved (use "use")`). |
+| 1.1 | Words that vernacular's dictionary knows are not approved, with approved alternatives (`"utilize" is not approved (use "use")`). Names aren't reported: a word in uppercase in a sentence with lowercase letters (`MODIFIES SQL DATA`), or a capitalized word that doesn't start the sentence or the text after a `:` (`a Terminate message`). In a sentence all in uppercase, or a heading in title case (`How to Modify Pumps`), every word is checked. |
 | 1.14 | American English spelling (`colour`, `centre`, `standardise`). |
 | 2.1 | Multi-word nouns of more than three words (`the engine transmission housing attachment bolts`). Warning. |
 | 3.2 | Progressive tenses (`is adjusting`, `was turning`). Warning. |
@@ -297,8 +297,8 @@ its files.
 
 Words that aren't in any dictionary are only reported with `--strict`, since
 they can be technical nouns or technical verbs. Even then, numbers, units,
-words in uppercase (`NASA`) and capitalized words that don't start a sentence
-(names) aren't reported. `--strict` needs a dictionary with approved words,
+words in uppercase (`NASA`) and names (as for the words that aren't approved)
+aren't reported. `--strict` needs a dictionary with approved words,
 such as one that you have permission to make from ASD-STE100.
 
 ### Configuration

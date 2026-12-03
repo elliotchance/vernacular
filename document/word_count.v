@@ -225,7 +225,8 @@ pub fn is_number(text string) bool {
 	return text.bytes().all(it.is_digit() || it == `.` || it == `,`)
 }
 
-fn has_lowercase(text string) bool {
+// has_lowercase is true if text has a lowercase letter.
+pub fn has_lowercase(text string) bool {
 	return text.runes().any(is_lower(it))
 }
 
@@ -241,13 +242,13 @@ fn is_upper(r rune) bool {
 
 // is_uppercase is true for a word of two or more letters, all uppercase:
 // "NASA", "SHORT-CIRCUIT".
-fn is_uppercase(text string) bool {
+pub fn is_uppercase(text string) bool {
 	letters := text.runes().filter(utf8.is_letter(it))
 	return letters.len >= 2 && letters.all(is_upper(it))
 }
 
 // is_capitalized is true for "George", but not "GEORGE" or "george".
-fn is_capitalized(text string) bool {
+pub fn is_capitalized(text string) bool {
 	runes := text.runes()
 	return runes.len > 1 && is_upper(runes[0]) && has_lowercase(text)
 }

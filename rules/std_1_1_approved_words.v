@@ -5,7 +5,17 @@ import document
 
 // ApprovedWords is STE rule 1.1: use only approved words, technical nouns and
 // technical verbs. It reports words that the dictionary knows are not
-// approved, with their approved alternatives.
+// approved, with their approved alternatives. It does not report names,
+// because you must write a name as it is:
+//
+// - A word in uppercase, in a sentence with lowercase letters, is an
+//   abbreviation, a label or a name in code ("MODIFIES SQL DATA").
+// - A capitalized word that is not the first word of the sentence (or of the
+//   text after a ":") is a name ("a Terminate message").
+//
+// A sentence in uppercase ("ENSURE THAT THE VALVE IS CLOSED") has no names.
+// A heading in title case ("Utilize The Wrench") also has no names. In a
+// heading, all words except the small words have a capital letter.
 //
 // Words that aren't in the dictionary are only reported with --strict, since
 // they can be technical nouns or technical verbs (rules 1.5 and 1.12), which
@@ -13,8 +23,8 @@ import document
 //
 // - Numbers, and words with digits ("36L7").
 // - Units after a number ("20 kg").
+// - Names, as above.
 // - Words in uppercase, which are usually abbreviations or labels ("NASA").
-// - Capitalized words that don't start a sentence, which are usually names.
 // - Contractions, which rule 4.2 reports.
 //
 // A possessive is looked up without its "'s", and a hyphenated word is known
@@ -38,6 +48,10 @@ fn (r ApprovedWords) check_sentence(mut problems []Problem, tokens []document.To
 	mut i := 0
 	outer: for i < tokens.len {
 		if phrase := phrase_at(tokens, i, opts.words) {
+			if is_name_at(tokens, i) {
+				i++
+				continue outer
+			}
 			if !phrase.entry.is_approved() {
 				choices := quote_choices(phrase.entry.alternatives, phrase.text)
 				problems << Problem{
@@ -108,11 +122,7 @@ fn is_known(tokens []document.Token, i int, opts Options) bool {
 	if i > 0 && document.is_number(tokens[i - 1].text) && document.is_unit(text) {
 		return true
 	}
-	letters := text.runes().filter(it.str().to_upper() != it.str().to_lower())
-	if letters.len >= 2 && text.to_upper() == text {
-		return true
-	}
-	if i > 0 && text[0].is_capital() {
+	if document.is_uppercase(text) || is_name_at(tokens, i) {
 		return true
 	}
 
@@ -129,4 +139,43 @@ fn is_known(tokens []document.Token, i int, opts Options) bool {
 		return word.split('-').all(opts.words.lookup(it) != none)
 	}
 	return false
+}
+
+// small_words are the words that do not have a capital letter in a heading.
+const small_words = ['a', 'an', 'the', 'and', 'or', 'nor', 'but', 'as', 'at', 'by', 'for', 'from',
+	'in', 'into', 'of', 'on', 'onto', 'per', 'to', 'via', 'vs', 'with']
+
+// is_name_at is true if the word at i is a name. Do not find a name in the
+// dictionary. Refer to ApprovedWords.
+fn is_name_at(tokens []document.Token, i int) bool {
+	text := tokens[i].text
+	if !tokens.any(it.is_word() && document.has_lowercase(it.text)) {
+		return false
+	}
+	if document.is_uppercase(text) {
+		return true
+	}
+	if !text[0].is_capital() || starts_sentence(tokens, i) || is_title_case(tokens) {
+		return false
+	}
+	return true
+}
+
+// starts_sentence is true if there is no word before i. It is also true if
+// the word at i is after a ":".
+fn starts_sentence(tokens []document.Token, i int) bool {
+	if i > 0 && tokens[i - 1].text == ':' {
+		return true
+	}
+	return !tokens[..i].any(it.is_word())
+}
+
+// is_title_case is true for a heading, such as "Testing and Fault Isolation".
+// All words except the small words must have a capital letter. Two or more
+// words must have a capital letter.
+fn is_title_case(tokens []document.Token) bool {
+	words := tokens.filter(it.is_word() && !document.is_number(it.text))
+	capitalized := words.filter(it.text[0].is_capital())
+	return capitalized.len >= 2 && words.all(it.text[0].is_capital()
+		|| it.text.to_lower() in small_words)
 }
