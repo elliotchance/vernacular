@@ -109,7 +109,10 @@ The parser is chosen from the file's extension, ignoring case, or with
 
 - **Plain text** (`text`): paragraphs are separated by blank lines. A line
   that starts with a list marker (`-`, `1.`, `a)`, `A.`, `(1)`) is an item of
-  a vertical list.
+  a vertical list. Sentences end with `.`, `!` or `?`, but the `.` of an
+  abbreviation (`e.g.`, `approx.`, `Dr.`, `U.S.`, `Ph.D.`) doesn't end one.
+  It does end one when a word that usually starts a sentence follows a
+  dotted name (`such as T.A. But ...`, `and b.id. The ...`).
 - **Markdown** (`markdown`): headings, table cells and block quotes are
   paragraphs of their own, and list items are items of a vertical list. Code
   blocks, front matter, HTML comments, images and URLs aren't checked. Inline
