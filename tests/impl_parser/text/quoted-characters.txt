@@ -1,0 +1,17 @@
+# args: --dump
+# exit: 0
+Put a ';' or a '*/' at the end. Use '.' to stop it. Then stop.
+Write '\n' or '\'' here. Use ‘;’ in a label.
+It's the users' files, not rock 'n' roll.
+The 'quoted words' and 'x' are words.
+The ' ; ' has spaces, and the ';'s has a letter after it.
+--- expected ---
+paragraph 1
+  sentence 1:1 [7 words] Put|a|';'|or|a|'*/'|at|the|end|.
+  sentence 1:33 [4 words] Use|'.'|to|stop|it|.
+  sentence 1:53 [2 words] Then|stop|.
+  sentence 2:1 [4 words] Write|'\n'|or|'\''|here|.
+  sentence 2:26 [4 words] Use|‘;’|in|a|label|.
+  sentence 3:1 [8 words] It's|the|users|'|files|,|not|rock|'|n|'|roll|.
+  sentence 4:1 [7 words] The|'|quoted|words|'|and|'|x|'|are|words|.
+  sentence 5:1 [11 words] The|'|;|'|has|spaces|,|and|the|'|;|'|s|has|a|letter|after|it|.

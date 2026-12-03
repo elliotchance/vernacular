@@ -23,6 +23,9 @@ const bullets = [`-`, `*`, `•`, `–`, `—`]
 // before them, unless it has ended. An item continues on the indented lines
 // after it, and can end with ".", "!" or "?". The list ends at a blank line, or
 // a line that isn't indented and isn't an item.
+//
+// A character in single quotes, such as ';' or '*/', is one token, which
+// names the character (see quoted_character_end).
 pub struct TextParser {}
 
 pub fn (p TextParser) parse(src string) Document {
@@ -116,6 +119,16 @@ fn parse_text(t Text) Document {
 			continue
 		}
 
+		// A character in single quotes (';', '*/', '\n') is one token. It is
+		// the name of the character, not punctuation of the sentence. Thus a
+		// ';' is not a semicolon, and a '.' does not end the sentence.
+		quoted_end := quoted_character_end(runes, i)
+		if quoted_end > 0 {
+			b.add(Token{runes[i..quoted_end].string(), t.lines[i], t.cols[i]})
+			i = quoted_end
+			continue
+		}
+
 		// An ellipsis ("..." or "…") is something left out, usually in the
 		// middle of a sentence ("X BETWEEN ... AND ..."). It ends the sentence
 		// only before a word that starts a sentence ("... The").
@@ -184,6 +197,45 @@ fn has_closing_quote(runes []rune, i int, close rune) bool {
 		}
 	}
 	return false
+}
+
+// quoted_character_end is the index after the quoted character at i, or 0
+// if there is no quoted character at i. A quoted character is one or more
+// characters in single quotes ("'" or "‘ ’"), with no spaces, letters or
+// digits, such as ';' or '*/'. An escape sequence, such as '\n' or '\'', is
+// also a quoted character.
+//
+// Text with letters is not a quoted character. Thus an apostrophe stays as it
+// is: "it's", "users' files", "rock 'n' roll". Words in single quotes ('quoted
+// words') are also checked as usual, because they are usually part of the
+// sentence. A "'" after a letter or a digit is an apostrophe ("users'"), so it
+// cannot start a quoted character.
+fn quoted_character_end(runes []rune, i int) int {
+	r := runes[i]
+	if r !in [`'`, `‘`] || (i > 0 && is_word_char(runes[i - 1])) {
+		return 0
+	}
+	close := if r == `'` { `'` } else { `’` }
+	mut j := i + 1
+	if j + 2 < runes.len && runes[j] == `\\` && runes[j + 2] == close
+		&& runes[j + 1] !in [` `, `\t`, `\n`] {
+		// An escape sequence.
+		j += 2
+	} else {
+		for j < runes.len && runes[j] != close {
+			if is_word_char(runes[j]) || runes[j] in [` `, `\t`, `\r`, `\n`] {
+				return 0
+			}
+			j++
+		}
+		if j == i + 1 || j >= runes.len {
+			return 0
+		}
+	}
+	if j + 1 < runes.len && is_word_char(runes[j + 1]) {
+		return 0
+	}
+	return j + 1
 }
 
 fn is_word_char(r rune) bool {
