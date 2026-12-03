@@ -1,0 +1,13 @@
+Use the colors that the data viz shows.
+
+Characters in the Unicode category Cf are not letters.
+
+The flag CF is the carry flag.
+
+Compare the two results (cf. the table).
+
+Viz. the red wire.
+--- expected ---
+<stdin>:7:26: STE GR-6: "cf." is a Latin abbreviation (write "refer to")
+<stdin>:9:1: STE GR-6: "Viz." is a Latin abbreviation (write "that is")
+2 problems
