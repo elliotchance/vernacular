@@ -1,0 +1,41 @@
+# args: --input code --dump
+# exit: 0
+// The pumps are:
+//
+// +------+--------------------+
+// | Name | Description        |
+// +======+====================+
+// | Pump | It moves the fuel  |
+// |      | to the engine.     |
+// +------+--------------------+
+// | Tank | It holds the fuel. |
+// +------+--------------------+
+//
+// After the table.
+
+/*
+ * +-----+------------------+
+ * | A   | It is the first. |
+ * +-----+------------------+
+ */
+--- expected ---
+paragraph 1
+  sentence 1:4 [3 words] The|pumps|are|:
+paragraph 2
+  sentence 4:6 [1 word] Name
+paragraph 3
+  sentence 4:13 [1 word] Description
+paragraph 4
+  sentence 6:6 [1 word] Pump
+paragraph 5
+  sentence 6:13 [7 words] It|moves|the|fuel|to|the|engine|.
+paragraph 6
+  sentence 9:6 [1 word] Tank
+paragraph 7
+  sentence 9:13 [4 words] It|holds|the|fuel|.
+paragraph 8
+  sentence 12:4 [3 words] After|the|table|.
+paragraph 9
+  sentence 16:6 [1 word] A
+paragraph 10
+  sentence 16:12 [4 words] It|is|the|first|.

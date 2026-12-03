@@ -17,6 +17,10 @@ import document { Document }
 // - Lines indented by two or more spaces after a blank line, or after a line
 //   that ends with ":", are an example (such as code or a table). Indented
 //   lines after a list item ("- ...") continue the item.
+// - Each cell of a table of reStructuredText is a paragraph of its own, as
+//   in rst.v. The table comes after a blank line, or after a line that ends
+//   with ":". It's a simple table ("===== =====", the rows, then "=====
+//   ====="), or a grid table ("+-----+-----+", then "|").
 // - A line with "::=" is a grammar rule, with its indented lines.
 // - A line that starts with a citation of a standard ("ISO/IEC 9075-2:2023,
 //   ...", "RFC 3986") is the title of a part of another document.
@@ -176,7 +180,10 @@ fn add_comment(mut t Text, lines []Text, declared []string) {
 	mut in_citation := false
 	// Only the first line of text can start with the name.
 	mut first_text := true
-	for line in lines {
+	mut idx := 0
+	for idx < lines.len {
+		line := lines[idx]
+		idx++
 		// The space after "//".
 		start := if line.runes.len > 0 && line.runes[0] == ` ` { 1 } else { 0 }
 		indent := first_non_space(line.runes, start) - start
@@ -213,6 +220,13 @@ fn add_comment(mut t Text, lines []Text, declared []string) {
 			in_example = true
 			continue
 		}
+		if previous_blank || previous_colon {
+			if end := comment_table(mut t, lines, idx - 1) {
+				idx = end
+				previous_blank, previous_colon, in_item, first_text = false, false, false, false
+				continue
+			}
+		}
 		if indent == 0 && is_citation(content) {
 			previous_blank = false
 			previous_colon = false
@@ -245,6 +259,54 @@ fn add_comment(mut t Text, lines []Text, declared []string) {
 		previous_colon = content.ends_with(':')
 	}
 	t.end_block()
+}
+
+// comment_table adds each cell of the table that starts at lines[i] as a
+// paragraph, and is the index of the line after it. The tables are those of
+// reStructuredText: a simple table ("===== =====", the rows, and a line of
+// "=" at the end), or a grid table ("+-----+-----+", then "|"). It's none if
+// lines[i] doesn't start a table.
+fn comment_table(mut t Text, lines []Text, i int) ?int {
+	mut table := []RstLine{}
+	for line in lines[i..] {
+		start := if line.runes.len > 0 && line.runes[0] == ` ` { 1 } else { 0 }
+		if start >= line.runes.len {
+			table << RstLine{}
+			continue
+		}
+		table << RstLine{
+			number: line.lines[start]
+			col:    line.cols[start]
+			text:   line.runes[start..]
+		}
+	}
+	first := table[0].str().trim_space()
+	mut cells := []Text{}
+	mut end := 0
+	if is_simple_table_border(first) {
+		// The table must end with a border.
+		if !table[1..].any(is_simple_table_border(it.str())) {
+			return none
+		}
+		cells, end = simple_table_cells(table, 0)
+	} else if is_grid_table_border(first) && table.len > 1
+		&& table[1].str().trim_space().starts_with('|') {
+		cells, end = grid_table_cells(table, 0)
+	} else {
+		return none
+	}
+	for cell in cells {
+		t.end_block()
+		comment_inline(mut t, cell, 0)
+	}
+	t.end_block()
+	return i + end
+}
+
+// is_grid_table_border is true for a line of a grid table between its rows,
+// such as "+-----+=====+".
+fn is_grid_table_border(s string) bool {
+	return s.len >= 3 && s.starts_with('+') && s.ends_with('+') && s.trim('+-=') == ''
 }
 
 // comment_inline adds the line from i, with `code` and <names> as quoted text,
