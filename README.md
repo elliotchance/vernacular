@@ -38,9 +38,10 @@ Options:
 - `--strict`: also report words that aren't in a dictionary (rule 1.1). Needs a
   dictionary with approved words.
 - `--disable RULE[,RULE...]`: don't check these rules, such as `6.6` or `GR-6`.
-- `--input text|markdown|html|rst|code`: the format of the input (see
-  [Formats](#formats)). By default, it's from the file's extension, and `text`
-  for stdin.
+- `--input NAME`: the format of the input: `text`, `markdown`, `html`, `rst`,
+  or a programming language such as `cpp`, `go` or `v` (see
+  [Formats](#formats)). By default, it's from the file's extension, and
+  `text` for stdin.
 - `--output text|json`: the format of the report (see [JSON](#json)). The
   default is `text`.
 - `--config FILE`: use the settings in `FILE`, instead of the nearest
@@ -65,47 +66,29 @@ It isn't included in this repository, since ASD keeps the copyright.
 
 ### Formats
 
-The parser is chosen from the file's extension, ignoring case, or with
-`--input`:
+The format is chosen from the file's extension, ignoring case, or with
+`--input`. Each programming language is read by the code parser (C is read as
+C++), so `cat pump.v | vernacular --input v` reads stdin as `pump.v` is read.
 
-| Extension | Parser |
+| `--input` | Extensions |
 |---|---|
-| `.c` | `code` |
-| `.cc` | `code` |
-| `.cpp` | `code` |
-| `.cs` | `code` |
-| `.cxx` | `code` |
-| `.dart` | `code` |
-| `.go` | `code` |
-| `.h` | `code` |
-| `.hpp` | `code` |
-| `.htm` | `html` |
-| `.html` | `html` |
-| `.java` | `code` |
-| `.js` | `code` |
-| `.jsx` | `code` |
-| `.kt` | `code` |
-| `.kts` | `code` |
-| `.markdown` | `markdown` |
-| `.md` | `markdown` |
-| `.mdown` | `markdown` |
-| `.mjs` | `code` |
-| `.mkd` | `markdown` |
-| `.rest` | `rst` |
-| `.rs` | `code` |
-| `.rst` | `rst` |
-| `.scala` | `code` |
-| `.swift` | `code` |
-| `.ts` | `code` |
-| `.tsx` | `code` |
-| `.txt` | `text` |
-| `.v` | `code` |
-| `.vsh` | `code` |
-| `.xhtml` | `html` |
-| `.zig` | `code` |
-| Any other extension | `text` |
-| No extension | `text` |
-| stdin | `text` |
+| `cpp` | `.c`, `.cc`, `.cpp`, `.cxx`, `.h`, `.hpp` |
+| `csharp` | `.cs` |
+| `dart` | `.dart` |
+| `go` | `.go` |
+| `html` | `.htm`, `.html`, `.xhtml` |
+| `java` | `.java` |
+| `javascript` | `.js`, `.jsx`, `.mjs` |
+| `kotlin` | `.kt`, `.kts` |
+| `markdown` | `.markdown`, `.md`, `.mdown`, `.mkd` |
+| `rst` | `.rest`, `.rst` |
+| `rust` | `.rs` |
+| `scala` | `.scala` |
+| `swift` | `.swift` |
+| `text` | `.text`, `.txt`, any other extension, no extension, stdin |
+| `typescript` | `.ts`, `.tsx` |
+| `v` | `.v`, `.vsh` |
+| `zig` | `.zig` |
 
 - **Plain text** (`text`): paragraphs are separated by blank lines. A line
   that starts with a list marker (`-`, `1.`, `a)`, `A.`, `(1)`) is an item of
@@ -125,11 +108,12 @@ The parser is chosen from the file's extension, ignoring case, or with
   checked, and a description, which is. Inline literals (``` ``x`` ```) and roles
   for code (`` :func:`x` ``) are quoted text, and `` :ref:`Title <label>` ``
   and `` `text <url>`_ `` are their text.
-- **Code** (`code`): only the comments in source code are checked: `//` to the
-  end of the line, and `/*` to `*/`. `//` comments on lines after each other
-  are one comment, and a line with only `//` separates paragraphs. A comment
-  after code on its line is a comment of its own. `//` and `/*` in strings
-  (`"..."`, `'...'` and `` `...` ``) don't start comments. In comments:
+- **Code** (the programming languages, such as `cpp`, `go` and `v`): only the
+  comments in source code are checked: `//` to the end of the line, and `/*`
+  to `*/`. `//` comments on lines after each other are one comment, and a line
+  with only `//` separates paragraphs. A comment after code on its line is a
+  comment of its own. `//` and `/*` in strings (`"..."`, `'...'` and
+  `` `...` ``) don't start comments. In comments:
   - Lines indented by two or more spaces after a blank line, or after a line
     that ends with `:`, are an example (such as code or a table), which isn't
     checked. Indented lines after a list item (`- ...`) continue the item.
@@ -146,7 +130,7 @@ The parser is chosen from the file's extension, ignoring case, or with
     line after the comment declares (after any attributes, such as `@[heap]`
     or `#[derive(Debug)]`), and it can come after `A`, `An` or `The`. This
     works for functions, methods, types, fields, constants and enum values in
-    each language that has `code` comments. A comment before a call
+    each language that has `//` comments. A comment before a call
     (`// Close the file.` before `close(f)`), or that uses the name as a verb
     (`// close the file first.`), is still an instruction.
 - **HTML** (`html`): block elements (such as `<p>`, `<h1>`, `<td>` and
@@ -373,6 +357,10 @@ The pump moves the fuel from the tank to the engine through two filters.
   Every rule must have a test directory. Tests of vernacular itself start with
   `impl_`: `tests/impl_cli/` (options and output), `tests/impl_parser/` and
   `tests/impl_tagger/`.
+- A test of source code has the language of its code at the end of its name,
+  such as `tests/impl_parser/code/strings-v.txt` (`--input v`), so that each
+  language can have its own test of the same thing. A test of C is
+  `declared-names-c.txt`, though it uses `--input cpp`.
 - `--dump` (used by `tests/impl_parser/` and the word count tests) prints how
   the input was split into paragraphs, sentences, list items, text in
   parentheses and tokens, and the word count of each. `--tags` (used by

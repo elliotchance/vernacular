@@ -1,4 +1,4 @@
-# args: --input code --dump
+# args: --input scala --dump
 # exit: 0
 // close closes the file.
 def close(file: File): Unit = {}

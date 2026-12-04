@@ -1,4 +1,4 @@
-# args: --input code --dump
+# args: --input v --dump
 # exit: 0
 // vorm is a driver for the ORM:
 //

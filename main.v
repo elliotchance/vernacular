@@ -28,12 +28,12 @@ Options:
       with approved words.
   --disable RULE[,RULE...]
       Do not check these rules, such as "6.6" or "GR-6".
-  --input text|markdown|html|rst|code
+  --input NAME
       The format of the input. The default is from the extension of the
-      file: .md, .markdown, .mdown and .mkd are markdown, .html, .htm and
-      .xhtml are html, .rst and .rest are rst, source code such as .v, .c,
-      .go and .js is code (only its comments are checked), and .txt, other
-      files and stdin are text.
+      file, and text for other files and stdin. Only the comments of source
+      code (such as cpp, go and v) are checked. The names, and the
+      extensions that have them, are:
+{inputs}
   --output text|json
       The format of the report (default: text).
   --config FILE
@@ -105,7 +105,7 @@ fn run(args []string, read_stdin fn () string, mut out strings.Builder, mut erro
 
 		match arg {
 			'-h', '--help' {
-				out.write_string(help)
+				out.write_string(help.replace('{inputs}', parsers.input_list('        ')))
 				return 0
 			}
 			'--dump' {

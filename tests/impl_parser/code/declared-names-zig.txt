@@ -1,4 +1,4 @@
-# args: --input code --dump
+# args: --input zig --dump
 # exit: 0
 // close closes the file.
 pub fn close(file: File) void {}

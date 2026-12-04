@@ -1,4 +1,4 @@
-# args: --input code --dump
+# args: --input cpp --dump
 # exit: 0
 // Close closes the file.
 void File::Close() {}
