@@ -1,4 +1,4 @@
-# args: --input code --dump
+# args: --input javascript --dump
 # exit: 0
 // close closes the file.
 export function close(file) {}

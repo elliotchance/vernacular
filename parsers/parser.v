@@ -8,49 +8,89 @@ pub interface Parser {
 	parse(src string) document.Document
 }
 
-// names are the parsers for --input.
-pub const names = ['text', 'markdown', 'html', 'rst', 'code']
+// names are the names for --input, in alphabetical order: a format, or a
+// programming language. Each language is read by the code parser, so that a
+// language can get rules of its own later.
+pub const names = ['cpp', 'csharp', 'dart', 'go', 'html', 'java', 'javascript', 'kotlin', 'markdown',
+	'rst', 'rust', 'scala', 'swift', 'text', 'typescript', 'v', 'zig']
+
+// extensions are the names of files, from their extension (ignoring case). A
+// file with another extension, or none, is text. One name can be the input
+// of several extensions: C is read as C++.
+const extensions = {
+	'c':        'cpp'
+	'cc':       'cpp'
+	'cpp':      'cpp'
+	'cs':       'csharp'
+	'cxx':      'cpp'
+	'dart':     'dart'
+	'go':       'go'
+	'h':        'cpp'
+	'hpp':      'cpp'
+	'htm':      'html'
+	'html':     'html'
+	'java':     'java'
+	'js':       'javascript'
+	'jsx':      'javascript'
+	'kt':       'kotlin'
+	'kts':      'kotlin'
+	'markdown': 'markdown'
+	'md':       'markdown'
+	'mdown':    'markdown'
+	'mjs':      'javascript'
+	'mkd':      'markdown'
+	'rest':     'rst'
+	'rs':       'rust'
+	'rst':      'rst'
+	'scala':    'scala'
+	'swift':    'swift'
+	'text':     'text'
+	'ts':       'typescript'
+	'tsx':      'typescript'
+	'txt':      'text'
+	'v':        'v'
+	'vsh':      'v'
+	'xhtml':    'html'
+	'zig':      'zig'
+}
+
+// input_list is a line for each name in names, with the extensions that have
+// it: "cpp: .c .cc .cpp".
+pub fn input_list(indent string) string {
+	mut lines := []string{}
+	for name in names {
+		mut exts := extensions.keys().filter(extensions[it] == name)
+		exts.sort()
+		lines << '${indent}${name}: .' + exts.join(' .')
+	}
+	return lines.join('\n')
+}
 
 // for_name is the parser for a name in names.
 pub fn for_name(name string) ?Parser {
+	if name !in names {
+		return none
+	}
 	return match name {
 		'text' { Parser(TextParser{}) }
 		'markdown' { Parser(MarkdownParser{}) }
 		'html' { Parser(HtmlParser{}) }
 		'rst' { Parser(RstParser{}) }
-		'code' { Parser(CodeParser{}) }
-		else { none }
+		else { Parser(CodeParser{}) }
 	}
 }
 
-// code_extensions are the files of languages that have "//" and "/* */"
-// comments, which the code parser reads.
-const code_extensions = ['c', 'cc', 'cpp', 'cs', 'cxx', 'dart', 'go', 'h', 'hpp', 'java', 'js',
-	'jsx', 'kt', 'kts', 'mjs', 'rs', 'scala', 'swift', 'ts', 'tsx', 'v', 'vsh', 'zig']
+// name_for_path is the name of a file's input, from its extension.
+pub fn name_for_path(path string) string {
+	file := path.all_after_last('/')
+	if !file.contains('.') {
+		return 'text'
+	}
+	return extensions[file.all_after_last('.').to_lower()] or { 'text' }
+}
 
 // for_path chooses the parser for a file from its extension. Other files and
 // stdin are plain text.
 pub fn for_path(path string) Parser {
-	ext := path.all_after_last('.').to_lower()
-	return match ext {
-		'md', 'markdown', 'mdown', 'mkd' {
-			Parser(MarkdownParser{})
-		}
-		'html', 'htm', 'xhtml' {
-			Parser(HtmlParser{})
-		}
-		'rst', 'rest' {
-			Parser(RstParser{})
-		}
-		'txt' {
-			Parser(TextParser{})
-		}
-		else {
-			if ext in code_extensions {
-				Parser(CodeParser{})
-			} else {
-				Parser(TextParser{})
-			}
-		}
-	}
+	return for_name(name_for_path(path)) or { Parser(TextParser{}) }
 }
