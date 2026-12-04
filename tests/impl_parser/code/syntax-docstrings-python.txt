@@ -1,0 +1,20 @@
+# args: --dump tests/impl_parser/code/files/docstrings.py
+# exit: 0
+--- expected ---
+paragraph 1
+  sentence 2:4 [4 words] Implementation|of|the|decoder|.
+paragraph 2
+  sentence 4:14 [3 words] the|regular|expressions
+paragraph 3
+  sentence 7:8 [6 words] Subclass|of|ValueError|with|these|properties|:
+    item 9:5 [5 words] msg|:|The|unformatted|error|message
+    item 10:5 [8 words] pos|(|int|)|:|The|start|index|of|the|document
+      parentheses 10:10 [1 word] int
+paragraph 4
+  sentence 12:5 [2 words] For|example|:
+paragraph 5
+  sentence 19:5 [4 words] It's|raised|by|decode|(|)|.
+paragraph 6
+  sentence 25:13 [3 words] Decode|the|document|.
+paragraph 7
+  sentence 27:34 [3 words] but|this|is

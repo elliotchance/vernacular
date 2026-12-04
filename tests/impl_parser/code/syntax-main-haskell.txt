@@ -1,0 +1,7 @@
+# args: --dump tests/impl_parser/code/files/Main.hs
+# exit: 0
+--- expected ---
+paragraph 1
+  sentence 1:4 [5 words] A|block|comment|in|Haskell|.
+paragraph 2
+  sentence 3:14 [3 words] it's|a|comment

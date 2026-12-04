@@ -1,0 +1,9 @@
+# args: --dump tests/impl_parser/code/files/query.sql
+# exit: 0
+--- expected ---
+paragraph 1
+  sentence 1:4 [7 words] Get|the|users|that|haven't|logged|in|.
+paragraph 2
+  sentence 2:44 [3 words] a|trailing|comment
+paragraph 3
+  sentence 3:4 [3 words] A|block|comment|.

@@ -1,0 +1,7 @@
+# args: --dump tests/impl_parser/code/files/script.sh
+# exit: 0
+--- expected ---
+paragraph 1
+  sentence 2:3 [7 words] Build|the|project|;|it's|run|by|CI|.
+paragraph 2
+  sentence 3:21 [3 words] count|the|args

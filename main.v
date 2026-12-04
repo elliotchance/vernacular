@@ -29,10 +29,10 @@ Options:
   --disable RULE[,RULE...]
       Do not check these rules, such as "6.6" or "GR-6".
   --input NAME
-      The format of the input. The default is from the extension of the
-      file, and text for other files and stdin. Only the comments of source
-      code (such as cpp, go and v) are checked. The names, and the
-      extensions that have them, are:
+      The format of the input. The default is from the name of the file,
+      with the globs below (ignoring case), and text for other files and
+      stdin. Only the comments of source code (such as cpp, python and v)
+      are checked. The names, and the globs of the files that have them, are:
 {inputs}
   --output text|json
       The format of the report (default: text).
