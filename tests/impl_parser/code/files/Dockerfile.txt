@@ -1,0 +1,2 @@
+# Build the image; it's small.
+FROM alpine

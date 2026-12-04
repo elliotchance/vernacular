@@ -1,3 +1,3 @@
 # args: --input code
 --- expected ---
-vernacular: unknown input "code" (use cpp, csharp, dart, go, html, java, javascript, kotlin, markdown, rst, rust, scala, swift, text, typescript, v, zig)
+vernacular: unknown input "code" (use cmake, cpp, crystal, csharp, dart, dockerfile, elixir, elm, go, haskell, html, java, javascript, julia, kotlin, lua, makefile, markdown, nim, perl, python, r, rst, ruby, rust, scala, shell, sql, swift, text, toml, typescript, v, yaml, zig)

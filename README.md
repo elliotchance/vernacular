@@ -66,29 +66,50 @@ It isn't included in this repository, since ASD keeps the copyright.
 
 ### Formats
 
-The format is chosen from the file's extension, ignoring case, or with
-`--input`. Each programming language is read by the code parser (C is read as
-C++), so `cat pump.v | vernacular --input v` reads stdin as `pump.v` is read.
+The format is chosen from the file's name, with the globs below (ignoring
+case, and `*` is any characters), or with `--input`. If more than one glob
+matches, the one with the most characters other than `*` is used, so
+`Dockerfile.txt` is a `dockerfile`. Each programming language is read by the
+code parser with its comment syntax (C is read as C++), so
+`cat pump.v | vernacular --input v` reads stdin as `pump.v` is read.
 
-| `--input` | Extensions |
+| `--input` | Files |
 |---|---|
-| `cpp` | `.c`, `.cc`, `.cpp`, `.cxx`, `.h`, `.hpp` |
-| `csharp` | `.cs` |
-| `dart` | `.dart` |
-| `go` | `.go` |
-| `html` | `.htm`, `.html`, `.xhtml` |
-| `java` | `.java` |
-| `javascript` | `.js`, `.jsx`, `.mjs` |
-| `kotlin` | `.kt`, `.kts` |
-| `markdown` | `.markdown`, `.md`, `.mdown`, `.mkd` |
-| `rst` | `.rest`, `.rst` |
-| `rust` | `.rs` |
-| `scala` | `.scala` |
-| `swift` | `.swift` |
-| `text` | `.text`, `.txt`, any other extension, no extension, stdin |
-| `typescript` | `.ts`, `.tsx` |
-| `v` | `.v`, `.vsh` |
-| `zig` | `.zig` |
+| `cmake` | `*.cmake` |
+| `cpp` | `*.c`, `*.cc`, `*.cpp`, `*.cxx`, `*.h`, `*.hpp` |
+| `crystal` | `*.cr` |
+| `csharp` | `*.cs` |
+| `dart` | `*.dart` |
+| `dockerfile` | `Containerfile`, `Dockerfile`, `Dockerfile.*` |
+| `elixir` | `*.ex`, `*.exs` |
+| `elm` | `*.elm` |
+| `go` | `*.go` |
+| `haskell` | `*.hs` |
+| `html` | `*.htm`, `*.html`, `*.xhtml` |
+| `java` | `*.java` |
+| `javascript` | `*.js`, `*.jsx`, `*.mjs` |
+| `julia` | `*.jl` |
+| `kotlin` | `*.kt`, `*.kts` |
+| `lua` | `*.lua` |
+| `makefile` | `GNUmakefile`, `Makefile`, `*.mk` |
+| `markdown` | `*.markdown`, `*.md`, `*.mdown`, `*.mkd` |
+| `nim` | `*.nim` |
+| `perl` | `*.pl`, `*.pm` |
+| `python` | `*.py`, `*.pyi`, `*.pyw` |
+| `r` | `*.r` |
+| `rst` | `*.rest`, `*.rst` |
+| `ruby` | `*.rake`, `*.rb` |
+| `rust` | `*.rs` |
+| `scala` | `*.scala` |
+| `shell` | `*.bash`, `*.fish`, `*.ksh`, `*.sh`, `*.zsh` |
+| `sql` | `*.sql` |
+| `swift` | `*.swift` |
+| `text` | `*.text`, `*.txt`, any other file, stdin |
+| `toml` | `*.toml` |
+| `typescript` | `*.ts`, `*.tsx` |
+| `v` | `*.v`, `*.vsh` |
+| `yaml` | `*.yaml`, `*.yml` |
+| `zig` | `*.zig` |
 
 - **Plain text** (`text`): paragraphs are separated by blank lines. A line
   that starts with a list marker (`-`, `1.`, `a)`, `A.`, `(1)`) is an item of
@@ -108,12 +129,30 @@ C++), so `cat pump.v | vernacular --input v` reads stdin as `pump.v` is read.
   checked, and a description, which is. Inline literals (``` ``x`` ```) and roles
   for code (`` :func:`x` ``) are quoted text, and `` :ref:`Title <label>` ``
   and `` `text <url>`_ `` are their text.
-- **Code** (the programming languages, such as `cpp`, `go` and `v`): only the
-  comments in source code are checked: `//` to the end of the line, and `/*`
-  to `*/`. `//` comments on lines after each other are one comment, and a line
-  with only `//` separates paragraphs. A comment after code on its line is a
-  comment of its own. `//` and `/*` in strings (`"..."`, `'...'` and
-  `` `...` ``) don't start comments. In comments:
+- **Code** (the programming languages, such as `cpp`, `python` and `sql`):
+  only the comments in source code are checked. Each language has its comment
+  syntax:
+  - `//` and `/* */`: `cpp` (and C), `csharp`, `dart`, `go`, `java`,
+    `javascript`, `kotlin`, `rust`, `scala`, `swift`, `typescript`, `v` and
+    `zig`.
+  - `#`: `cmake`, `crystal`, `dockerfile`, `elixir`, `julia`, `makefile`,
+    `nim`, `perl`, `python`, `r`, `ruby`, `shell`, `toml` and `yaml`. In all
+    but `python`, `#` starts a comment only at the start of a line or after a
+    space (`$#` isn't one).
+  - `--` and `/* */`: `sql` (`''` in a string is a quote). `--` and
+    `--[[ ]]`: `lua`. `--` and `{- -}`: `haskell` and `elm`.
+
+  Line comments on lines after each other are one comment, and a line with only
+  the comment marker separates paragraphs. A comment after code on its line is
+  a comment of its own. Comment markers in strings don't start comments, and an
+  apostrophe in a word (`don't`) isn't a quote. A first line that starts with
+  `#!` isn't checked, nor is a comment with no space after its marker that looks
+  like code (`#x = f(y)`, `//foo();`).
+
+  In Python, a docstring (a string in triple quotes that starts a statement) is
+  checked like a comment. In it, indented lines are text, `name: what it is`
+  is a list item (as in `Args:`), and doctests (`>>>` to a blank line) and
+  literal blocks (after `::`) aren't checked. In comments:
   - Lines indented by two or more spaces after a blank line, or after a line
     that ends with `:`, are an example (such as code or a table), which isn't
     checked. Indented lines after a list item (`- ...`) continue the item.
