@@ -11,18 +11,22 @@ struct LatinAbbreviation {
 	tokens []string
 	// What to write instead.
 	instead string
+	// Whether a "." must be after the tokens. Without the ".", "viz" and "cf"
+	// are usually other words or names, such as "data viz" or the Unicode
+	// category "Cf".
+	needs_period bool
 }
 
 // "etc", "viz" and "cf" are tokens without their ".", since the parser lets a
 // "." after them end a sentence.
 const latin_abbreviations = [
-	LatinAbbreviation{['e.g.'], 'write "for example"'},
-	LatinAbbreviation{['i.e.'], 'write "that is"'},
-	LatinAbbreviation{['etc'], 'write all the items, or "and other ..."'},
-	LatinAbbreviation{['viz'], 'write "that is"'},
-	LatinAbbreviation{['cf'], 'write "refer to"'},
-	LatinAbbreviation{['et', 'al'], 'write "and others"'},
-	LatinAbbreviation{['n.b.'], 'write "note"'},
+	LatinAbbreviation{['e.g.'], 'write "for example"', false},
+	LatinAbbreviation{['i.e.'], 'write "that is"', false},
+	LatinAbbreviation{['etc'], 'write all the items, or "and other ..."', false},
+	LatinAbbreviation{['viz'], 'write "that is"', true},
+	LatinAbbreviation{['cf'], 'write "refer to"', true},
+	LatinAbbreviation{['et', 'al'], 'write "and others"', false},
+	LatinAbbreviation{['n.b.'], 'write "note"', false},
 ]
 
 pub fn (r LatinAbbreviations) id() string {
@@ -39,8 +43,12 @@ pub fn (r LatinAbbreviations) check(doc document.Document, opts Options) []Probl
 				continue
 			}
 			if tokens[i..i + n].map(it.text.to_lower()) == abbreviation.tokens {
+				has_period := i + n < tokens.len && tokens[i + n].text == '.'
+				if abbreviation.needs_period && !has_period {
+					continue
+				}
 				mut text := tokens[i..i + n].map(it.text).join(' ')
-				if !text.ends_with('.') && i + n < tokens.len && tokens[i + n].text == '.' {
+				if !text.ends_with('.') && has_period {
 					text += '.'
 				}
 				problems << Problem{
