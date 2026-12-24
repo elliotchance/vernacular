@@ -1,4 +1,4 @@
-# args: --input code --dump
+# args: --input v --dump
 # exit: 0
 // select is used for `SELECT` queries, and a <direct SQL statement> or a <select>.
 // A sequence is called "<table>_<field>_seq" by the ORM.

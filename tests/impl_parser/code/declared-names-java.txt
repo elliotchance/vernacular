@@ -1,4 +1,4 @@
-# args: --input code --dump
+# args: --input java --dump
 # exit: 0
 // close closes the file.
 @Override

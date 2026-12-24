@@ -1,0 +1,8 @@
+# args: --input go
+// Close the valve; don't utilize the pump.
+x := "// it's a string"
+--- expected ---
+<stdin>:1:19: STE 8.1: do not use a semicolon (write two sentences)
+<stdin>:1:21: STE 4.2: "don't" is a contraction (write "do not")
+<stdin>:1:27: STE 1.1: "utilize" is not approved (use "use")
+3 problems

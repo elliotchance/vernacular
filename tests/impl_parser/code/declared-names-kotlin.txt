@@ -1,4 +1,4 @@
-# args: --input code --dump
+# args: --input kotlin --dump
 # exit: 0
 // close closes the file.
 fun close(file: File) {}

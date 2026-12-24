@@ -1,0 +1,5 @@
+# args: --input go
+# exit: 0
+// Recording is true while a savepoint exists.
+var Recording bool
+--- expected ---

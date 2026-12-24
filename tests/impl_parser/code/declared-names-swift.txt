@@ -1,4 +1,4 @@
-# args: --input code --dump
+# args: --input swift --dump
 # exit: 0
 // close closes the file.
 func close(_ file: File) {}

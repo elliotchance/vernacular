@@ -1,4 +1,4 @@
-# args: --input code --dump
+# args: --input v --dump
 # exit: 0
 /// The pump moves the fuel.
 //! It is heavy.

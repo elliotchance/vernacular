@@ -1,0 +1,5 @@
+# args: --input csharp
+# exit: 0
+// Release unlocks the lock, if the connection holds it.
+public void Release() {}
+--- expected ---
