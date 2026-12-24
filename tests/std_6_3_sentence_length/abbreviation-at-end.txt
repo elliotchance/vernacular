@@ -1,0 +1,8 @@
+# args: --mode description
+A result can have more than one column with the same name, such as a.id and
+b.id. The row keeps each column after the first with a different key, see
+Row.get_column.
+
+A column of the query has the name of the column that it refers to, such as
+T.A. But the result has only the column name, without the name of the table.
+--- expected ---
