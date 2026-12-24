@@ -1,0 +1,6 @@
+DO NOT MODIFY THE VALVE.
+CAUTION: Do not modify the valve.
+--- expected ---
+<stdin>:1:8: STE 1.1: "MODIFY" is not approved (use "CHANGE")
+<stdin>:2:17: STE 1.1: "modify" is not approved (use "change")
+2 problems

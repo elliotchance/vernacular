@@ -1,0 +1,12 @@
+Examples are CONTAINS SQL and MODIFIES SQL DATA.
+A client can stop without a Terminate message.
+Do NOT utilize the Modify key.
+Terminate the pump.
+- Modify the cover.
+Make sure of this: Modify the cover.
+--- expected ---
+<stdin>:3:8: STE 1.1: "utilize" is not approved (use "use")
+<stdin>:4:1: STE 1.1: "Terminate" is not approved (use "Stop")
+<stdin>:5:3: STE 1.1: "Modify" is not approved (use "Change")
+<stdin>:6:20: STE 1.1: "Modify" is not approved (use "Change")
+4 problems
