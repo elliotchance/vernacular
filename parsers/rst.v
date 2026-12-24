@@ -335,9 +335,35 @@ fn rst_list_table(mut t Text, lines []RstLine) {
 	t.end_block()
 }
 
-// rst_simple_table adds each cell of a simple table as a paragraph, and is the
-// index after the table. A line whose first column is blank continues the
-// cells of the row before it:
+// rst_simple_table adds each cell of a simple table as a paragraph (see
+// simple_table_cells), and is the index after the table.
+fn rst_simple_table(mut t Text, lines []RstLine, i int) int {
+	cells, j := simple_table_cells(lines, i)
+	for cell in cells {
+		t.end_block()
+		rst_inline(mut t, cell)
+	}
+	t.end_block()
+	return j
+}
+
+// rst_grid_table adds each cell of a grid table as a paragraph (see
+// grid_table_cells), and is the index after the table.
+fn rst_grid_table(mut t Text, lines []RstLine, i int) int {
+	cells, j := grid_table_cells(lines, i)
+	for cell in cells {
+		t.end_block()
+		rst_inline(mut t, cell)
+	}
+	t.end_block()
+	return j
+}
+
+// simple_table_cells is the text of each cell of the simple table that starts
+// at lines[i] (row by row), and the index after the table. The table ends at a
+// border with a blank line after it, or at its third border (after the
+// header). A line whose first column is blank continues the cells of the row
+// before it:
 //
 //   =====  ===============
 //   A      B
@@ -345,7 +371,7 @@ fn rst_list_table(mut t Text, lines []RstLine) {
 //   TRUE   FALSE, and more
 //          on another line.
 //   =====  ===============
-fn rst_simple_table(mut t Text, lines []RstLine, i int) int {
+fn simple_table_cells(lines []RstLine, i int) ([]Text, int) {
 	border := lines[i].dedent(lines[i].indent())
 	mut columns := [][]int{}
 	mut k := 0
@@ -363,12 +389,13 @@ fn rst_simple_table(mut t Text, lines []RstLine, i int) int {
 	offset := lines[i].indent()
 	mut rows := [][]Text{}
 	mut j := i + 1
+	mut borders := 1
 	for j < lines.len {
 		line := lines[j]
 		if is_simple_table_border(line.str()) {
 			j++
-			// The last border is followed by a blank line or the end.
-			if j >= lines.len || lines[j].is_blank() {
+			borders++
+			if j >= lines.len || lines[j].is_blank() || borders == 3 {
 				break
 			}
 			continue
@@ -401,39 +428,61 @@ fn rst_simple_table(mut t Text, lines []RstLine, i int) int {
 		rows[rows.len - 1] = row
 		j++
 	}
+	mut cells := []Text{}
 	for row in rows {
-		for cell in row {
-			t.end_block()
-			rst_inline(mut t, cell)
-		}
+		cells << row
 	}
-	t.end_block()
-	return j
+	return cells, j
 }
 
-// rst_grid_table adds each cell of each row of a grid table as a paragraph,
-// and is the index after the table.
-fn rst_grid_table(mut t Text, lines []RstLine, i int) int {
+// grid_table_cells is the text of each cell of the grid table that starts at
+// lines[i] (row by row), and the index after the table. The "+" of the border
+// above a row separate its cells, and a cell can be on more than one line:
+//
+//   +------+-----------------+
+//   | Pump | It moves the    |
+//   |      | fuel.           |
+//   +------+-----------------+
+fn grid_table_cells(lines []RstLine, i int) ([]Text, int) {
+	mut cells := []Text{}
+	mut row := []Text{}
+	// The place of each "+" in the last border.
+	mut columns := []int{}
 	mut j := i
 	for j < lines.len {
 		line := lines[j].dedent(lines[j].indent())
 		if line.text.len == 0 || line.text[0] !in [`+`, `|`] {
 			break
 		}
-		if line.text[0] == `|` {
-			for cell in table_cells(line.text, 0) {
-				rst_inline(mut t, RstLine{
-					number: line.number
-					col:    line.col + cell[0]
-					text:   line.text[cell[0]..cell[1]]
-				}.span())
-				t.end_block()
+		if line.text[0] == `+` {
+			cells << row
+			row = []Text{}
+			columns = []int{}
+			for k, r in line.text {
+				if r == `+` {
+					columns << k
+				}
+			}
+		} else {
+			if row.len == 0 {
+				row = []Text{len: columns.len - 1}
+			}
+			for c in 0 .. row.len {
+				start := columns[c] + 1
+				end := if columns[c + 1] < line.text.len { columns[c + 1] } else { line.text.len }
+				if start >= end {
+					continue
+				}
+				for x in start .. end {
+					row[c].add(line.text[x], line.number, line.col + x)
+				}
+				row[c].add(`\n`, line.number, line.col + end)
 			}
 		}
 		j++
 	}
-	t.end_block()
-	return j
+	cells << row
+	return cells, j
 }
 
 // rst_inline adds span (a line, or a paragraph) without inline markup.

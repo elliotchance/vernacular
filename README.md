@@ -159,6 +159,11 @@ code parser with its comment syntax (C is read as C++), so
   - Lines indented by two or more spaces after a blank line, or after a line
     that ends with `:`, are an example (such as code or a table), which isn't
     checked. Indented lines after a list item (`- ...`) continue the item.
+  - Each cell of a table of reStructuredText is a paragraph of its own, as in
+    `rst`. The table comes after a blank line, or after a line that ends with
+    `:`. It's a simple table (`===== =====`, the rows, then `===== =====`), or
+    a grid table (`+-----+-----+`, then `|`). A cell can be on more than one
+    line.
   - A line with `::=` (a grammar rule), and its indented lines, isn't checked.
   - A line that starts with a citation of a standard (`ISO/IEC 9075-2:2023,
     17.5, ...`, `RFC 3986`) isn't checked, since it's the title of a part of
