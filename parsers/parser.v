@@ -100,6 +100,11 @@ fn syntax_for(name string) CommentSyntax {
 		'sql' { sql_syntax }
 		'lua' { lua_syntax }
 		'haskell', 'elm' { haskell_syntax }
+		'v' { v_syntax }
+		'dart' { dart_syntax }
+		'kotlin' { kotlin_syntax }
+		'javascript', 'typescript' { javascript_syntax }
+		'swift' { swift_syntax }
 		else { c_syntax }
 	}
 }

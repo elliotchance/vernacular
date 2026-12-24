@@ -12,7 +12,8 @@ import document { Document }
 //   text.
 // - A comment after code on its line is a comment of its own.
 // - In a "/* */" comment, a "*" at the start of each line is removed.
-// - Comment markers in strings don't start comments.
+// - Comment markers in strings don't start comments. The language changes how
+//   strings are read (see string_end).
 // - In Python, a docstring (a string in triple quotes that starts a statement)
 //   is read like a comment. Doctests (">>>") and literal blocks (after "::")
 //   in it aren't checked.
@@ -54,12 +55,48 @@ pub struct CommentSyntax {
 	// Three quotes start a string, and one that starts a statement is a
 	// docstring, as in Python.
 	docstrings bool
+	// The quotes, other than "`", of strings that can be on more than one line.
+	multi_line_quotes []rune
+	// The quotes of strings that can have "${...}", with code in it.
+	dollar_quotes []rune
+	// The quotes of strings that can have "\(...)", with code in it.
+	paren_quotes []rune
+	// An "r" before the quote (r'...') is a raw string.
+	raw_strings bool
 }
 
 const c_syntax = CommentSyntax{
 	line:   ['//']
 	blocks: [['/*', '*/']]
 	quotes: [`"`, `'`, `\``]
+}
+
+const v_syntax = CommentSyntax{
+	...c_syntax
+	multi_line_quotes: [`"`, `'`]
+	dollar_quotes:     [`"`, `'`]
+	raw_strings:       true
+}
+
+const dart_syntax = CommentSyntax{
+	...c_syntax
+	dollar_quotes: [`"`, `'`]
+	raw_strings:   true
+}
+
+const kotlin_syntax = CommentSyntax{
+	...c_syntax
+	dollar_quotes: [`"`]
+}
+
+const javascript_syntax = CommentSyntax{
+	...c_syntax
+	dollar_quotes: [`\``]
+}
+
+const swift_syntax = CommentSyntax{
+	...c_syntax
+	paren_quotes: [`"`]
 }
 
 const hash_syntax = CommentSyntax{
@@ -216,7 +253,7 @@ fn code_text(src string, syntax CommentSyntax) Text {
 				code_on_line = true
 				continue
 			}
-			i = string_end(runes, i, syntax.doubled_quotes)
+			i = string_end(runes, i, syntax)
 			code_on_line = true
 			continue
 		}
@@ -577,29 +614,88 @@ fn is_citation(s string) bool {
 	return words[0].bytes().all(it.is_capital() || it in [`/`, `-`])
 }
 
-// string_end is the index after the string that starts at i. "..." and '...'
-// end at the end of the line, so that a "'" that isn't a quote (such as a
-// lifetime in Rust) doesn't hide the comments after it. `...` can be on more
-// than one line. With doubled, two quotes are a quote ('it''s').
-fn string_end(runes []rune, i int, doubled bool) int {
+// string_end is the index after the string that starts at i, or i + 1 if the
+// string does not end. These are the rules:
+//
+// - `...` can be on more than one line.
+// - "..." and '...' end at the end of the line, so that a "'" that isn't a
+//   quote (such as a lifetime in Rust) doesn't hide the comments after it. In
+//   some languages (see multi_line_quotes), they can be on more than one line.
+// - The code in an interpolation, such as "${f('x')}", is part of the string,
+//   with the strings in it (see dollar_quotes and paren_quotes).
+// - A raw string (r'...', see raw_strings) has no escapes or interpolations.
+// - With doubled_quotes, two quotes are a quote ('it''s').
+fn string_end(runes []rune, i int, syntax CommentSyntax) int {
 	quote := runes[i]
+	multi_line := quote == `\`` || quote in syntax.multi_line_quotes
+	raw := syntax.raw_strings && i > 0 && runes[i - 1] == `r`
+		&& (i < 2 || !is_name_char(runes[i - 2]))
+	escapes := !raw && !syntax.doubled_quotes
+
 	mut j := i + 1
 	for j < runes.len {
-		if runes[j] == `\\` && !doubled {
+		r := runes[j]
+		next := if j + 1 < runes.len { runes[j + 1] } else { rune(0) }
+		if (r == `$` && next == `{` && !raw && quote in syntax.dollar_quotes)
+			|| (r == `\\` && next == `(` && quote in syntax.paren_quotes) {
+			j = interpolation_end(runes, j + 1, multi_line, syntax) or { return i + 1 }
+			continue
+		}
+		if r == `\\` && escapes {
 			j += 2
 			continue
 		}
-		if runes[j] == quote {
-			if doubled && j + 1 < runes.len && runes[j + 1] == quote {
+		if r == quote {
+			if syntax.doubled_quotes && next == quote {
 				j += 2
 				continue
 			}
 			return j + 1
 		}
-		if runes[j] == `\n` && quote != `\`` {
+		if r == `\n` && !multi_line {
 			return i + 1
 		}
 		j++
 	}
 	return i + 1
+}
+
+// interpolation_end is the index after the code in an interpolation, from the
+// "{" or "(" at i to the bracket that closes it. The brackets and strings in
+// the code are skipped. It is none if the code does not end, or if the code is
+// on more than one line and multi_line is false.
+fn interpolation_end(runes []rune, i int, multi_line bool, syntax CommentSyntax) ?int {
+	open := runes[i]
+	close := if open == `(` { `)` } else { `}` }
+	mut depth := 0
+	mut j := i
+	for j < runes.len {
+		r := runes[j]
+		if r == `\n` && !multi_line {
+			return none
+		}
+		if r in syntax.quotes {
+			end := string_end(runes, j, syntax)
+			if end == j + 1 {
+				return none
+			}
+			j = end
+			continue
+		}
+		if r == open {
+			depth++
+		} else if r == close {
+			depth--
+			if depth == 0 {
+				return j + 1
+			}
+		}
+		j++
+	}
+	return none
+}
+
+// is_name_char is true if r can be in a name, such as "x_1".
+fn is_name_char(r rune) bool {
+	return r == `_` || (r >= `a` && r <= `z`) || (r >= `A` && r <= `Z`) || (r >= `0` && r <= `9`)
 }

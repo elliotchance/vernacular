@@ -1,0 +1,15 @@
+# args: --input v --dump
+# exit: 0
+s := '<a href="${link('https://example.com/a', 'A')}">x</a>; y' // After it.
+t := "${f("a // b", '}')} // not a comment" // Also after it.
+u := '${m['k']}' + r'\' // A raw string.
+// After the strings.
+--- expected ---
+paragraph 1
+  sentence 1:68 [2 words] After|it|.
+paragraph 2
+  sentence 2:48 [3 words] Also|after|it|.
+paragraph 3
+  sentence 3:28 [3 words] A|raw|string|.
+paragraph 4
+  sentence 4:4 [3 words] After|the|strings|.
