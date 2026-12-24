@@ -152,6 +152,15 @@ code parser with its comment syntax (C is read as C++), so
   `#!` isn't checked, nor is a comment with no space after its marker that looks
   like code (`#x = f(y)`, `//foo();`).
 
+  The language changes how strings are read:
+  - `` `...` `` can be on more than one line. `"..."` and `'...'` end at the
+    end of the line (so that a lifetime in Rust, `'a`, doesn't hide the
+    comments after it), but in V they can be on more than one line.
+  - The code in an interpolation, with its strings, is part of the string:
+    `${...}` in V and Dart (`"..."` and `'...'`), Kotlin (`"..."`), and
+    JavaScript and TypeScript (`` `...` ``), and `\(...)` in Swift (`"..."`).
+    Raw strings in V and Dart (`r'...'`) have no escapes or interpolations.
+
   In Python, a docstring (a string in triple quotes that starts a statement) is
   checked like a comment. In it, indented lines are text, `name: what it is`
   is a list item (as in `Args:`), and doctests (`>>>` to a blank line) and
