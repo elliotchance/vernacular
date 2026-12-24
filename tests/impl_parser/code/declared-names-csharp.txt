@@ -1,4 +1,4 @@
-# args: --input code --dump
+# args: --input csharp --dump
 # exit: 0
 // Close closes the file.
 public void Close() {}

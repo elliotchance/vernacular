@@ -1,4 +1,4 @@
-# args: --input code --dump
+# args: --input v --dump
 # exit: 0
 url := 'https://example.com' // The URL has two slashes.
 s := "not // a comment"

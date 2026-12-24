@@ -1,4 +1,4 @@
-# args: --input code --dump
+# args: --input rust --dump
 # exit: 0
 /// close closes the file.
 pub fn close(f: File) -> io::Result<()> {}

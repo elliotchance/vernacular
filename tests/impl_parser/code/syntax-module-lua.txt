@@ -1,0 +1,7 @@
+# args: --dump tests/impl_parser/code/files/module.lua
+# exit: 0
+--- expected ---
+paragraph 1
+  sentence 1:6 [5 words] A|block|comment|in|Lua|.
+paragraph 2
+  sentence 3:23 [3 words] it's|a|comment

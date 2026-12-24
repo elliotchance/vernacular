@@ -1,4 +1,4 @@
-# args: --input code
+# args: --input v
 x := 1 // Do not utilize the cover; it is heavy.
 --- expected ---
 <stdin>:1:18: STE 1.1: "utilize" is not approved (use "use")

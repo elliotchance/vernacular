@@ -1,4 +1,4 @@
-# args: --input code --dump
+# args: --input dart --dump
 # exit: 0
 // close closes the file.
 void close(File file) {}

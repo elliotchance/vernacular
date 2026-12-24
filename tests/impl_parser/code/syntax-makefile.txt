@@ -1,0 +1,7 @@
+# args: --dump tests/impl_parser/code/files/Makefile
+# exit: 0
+--- expected ---
+paragraph 1
+  sentence 1:3 [3 words] Build|the|binary|.
+paragraph 2
+  sentence 3:8 [2 words] build|it

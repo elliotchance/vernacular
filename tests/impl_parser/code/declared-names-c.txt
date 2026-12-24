@@ -1,4 +1,4 @@
-# args: --input code --dump
+# args: --input cpp --dump
 # exit: 0
 // close_file closes the file.
 int close_file(FILE *f);

@@ -1,0 +1,9 @@
+# args: --dump tests/impl_parser/code/files/config.yaml
+# exit: 0
+--- expected ---
+paragraph 1
+  sentence 1:3 [5 words] The|settings|for|the|server|.
+paragraph 2
+  sentence 2:19 [4 words] the|name|of|it
+paragraph 3
+  sentence 3:21 [3 words] it's|a|value

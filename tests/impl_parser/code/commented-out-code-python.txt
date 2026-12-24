@@ -1,0 +1,8 @@
+# args: --input python --dump
+# exit: 0
+#x = 1
+# The value is one.
+x = 1
+--- expected ---
+paragraph 1
+  sentence 2:3 [4 words] The|value|is|one|.

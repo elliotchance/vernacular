@@ -1,4 +1,4 @@
-# args: --input code --dump
+# args: --input go --dump
 # exit: 0
 // Close closes the file.
 func (f *File) Close() error {}
